@@ -20,7 +20,7 @@ CONSIDERA
         Mucha vida: Sion y Garen
 WIN CONDITION
 Equipo: Akali 17/3 y Yone 13/3
-Enemigo: Vladimir 7/10 (Escala mejor) · 2 dragones
+Enemigo: Vladimir 7/10 (Escala mejor - 2 Dragones)
 TIPS
 Tienen 2 cortacuras: más curación te rinde menos
 ──────────────────────────────
@@ -41,7 +41,7 @@ Siempre visible desde la fase de consejos, con una línea por equipo («Equipo»
 
 - **Quién es, en este orden:**
   1. el que va por delante: 2 asesinatos más que muertes, o 2 objetivos sin ir negativo;
-  2. si nadie va por delante, el que mejor escala (`SCALERS`), con «(Escala mejor)» entre paréntesis, nunca con punto (pedido del usuario);
+  2. si nadie va por delante, el que mejor escala (`SCALERS`), con «(Escala mejor)»;
   3. si tampoco, el de más poder (el mismo cálculo de oro en ítems y K/D/A que usa el motor).
 - **Equipo:** con dos por delante y casi iguales, van los dos, el de más asesinatos primero.
   - Si soy yo, la línea dice «Tú eres la win condition»; si además hay otro, «Tú eres la win condition, con Akali 17/3».
@@ -49,6 +49,7 @@ Siempre visible desde la fase de consejos, con una línea por equipo («Equipo»
   - Los objetivos salen de los eventos del juego (dragones, Barón, Heraldo, larvas, torres e inhibidores), los mismos que muestra el registro de muertes.
   - En mi equipo los objetivos no suman: unas torres no superan a una Akali 17/3.
 - **Historial o MMR del jugador:** el usuario lo propuso como tercer criterio, pero queda fuera. El MMR no es público, y el historial pide una clave de producción de Riot con un servidor propio: la clave no puede ir dentro de la app.
+- Los detalles van entre paréntesis, separados con « - » y con mayúscula inicial: «(Escala mejor - 2 Dragones)». El usuario pidió no usar «·» en ningún texto.
 - Se escribe como observación, no como orden, por la política de Riot.
 
 ### 3. Tips

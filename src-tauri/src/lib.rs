@@ -107,8 +107,8 @@ const TEXTS: &[(&str, [&str; 3])] = &[
     ("open", ["Abrir", "Open", "Abrir"]),
     ("toggle", ["Mostrar u ocultar panel", "Show or hide panel", "Mostrar ou ocultar painel"]),
     ("quit", ["Salir", "Quit", "Sair"]),
-    ("in_game", ["L Coach · En partida", "L Coach · In game", "L Coach · Em partida"]),
-    ("waiting", ["L Coach · Esperando partida", "L Coach · Waiting for a game", "L Coach · Aguardando partida"]),
+    ("in_game", ["L Coach (En partida)", "L Coach (In game)", "L Coach (Em partida)"]),
+    ("waiting", ["L Coach (Esperando partida)", "L Coach (Waiting for a game)", "L Coach (Aguardando partida)"]),
 ];
 
 fn t(lang: &str, key: &str) -> &'static str {

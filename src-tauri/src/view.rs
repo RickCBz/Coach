@@ -43,9 +43,9 @@ pub fn reason(lang: &str, r: &Reason) -> String {
     if let Some(m) = &r.mixed {
         let (p, g) = (m.physical.join(", "), m.magic.join(", "));
         return match lang {
-            "en" => format!("Physical damage: {p} · magic damage: {g}"),
-            "pt" => format!("Dano físico: {p} · dano mágico: {g}"),
-            _ => format!("Daño físico: {p} · daño mágico: {g}"),
+            "en" => format!("Physical damage: {p} - Magic damage: {g}"),
+            "pt" => format!("Dano físico: {p} - Dano mágico: {g}"),
+            _ => format!("Daño físico: {p} - Daño mágico: {g}"),
         };
     }
     // Con comas y sin «y»: «Nunu y Willump» ya lleva una.
@@ -108,15 +108,15 @@ fn kd(p: &Player) -> String {
     format!("{} {}/{}", p.champ, p.kills, p.deaths)
 }
 
-/// «2 dragones».
+/// «2 Dragones».
 fn objective(lang: &str, o: Objective, n: u32) -> String {
     let (es, en, pt) = match o {
-        Objective::Dragon => (("dragón", "dragones"), ("dragon", "dragons"), ("dragão", "dragões")),
+        Objective::Dragon => (("Dragón", "Dragones"), ("Dragon", "Dragons"), ("Dragão", "Dragões")),
         Objective::Baron => (("Barón", "Barones"), ("Baron", "Barons"), ("Barão", "Barões")),
         Objective::Herald => (("Heraldo", "Heraldos"), ("Herald", "Heralds"), ("Arauto", "Arautos")),
-        Objective::Grubs => (("larva", "larvas"), ("grub", "grubs"), ("larva", "larvas")),
-        Objective::Tower => (("torre", "torres"), ("tower", "towers"), ("torre", "torres")),
-        Objective::Inhibitor => (("inhibidor", "inhibidores"), ("inhibitor", "inhibitors"), ("inibidor", "inibidores")),
+        Objective::Grubs => (("Larva", "Larvas"), ("Grub", "Grubs"), ("Larva", "Larvas")),
+        Objective::Tower => (("Torre", "Torres"), ("Tower", "Towers"), ("Torre", "Torres")),
+        Objective::Inhibitor => (("Inhibidor", "Inhibidores"), ("Inhibitor", "Inhibitors"), ("Inibidor", "Inibidores")),
     };
     let (one, many) = match lang {
         "en" => en,
@@ -126,7 +126,7 @@ fn objective(lang: &str, o: Objective, n: u32) -> String {
     format!("{n} {}", if n == 1 { one } else { many })
 }
 
-/// «Equipo: Akali 17/3 y Yone 13/3» y «Enemigo: Vladimir 7/10 (Escala mejor) · 2 dragones».
+/// «Equipo: Akali 17/3 y Yone 13/3» y «Enemigo: Vladimir 7/10 (Escala mejor - 2 Dragones)». Sin «·»: lo pidió el usuario.
 pub fn win_lines(lang: &str, w: &WinCondition) -> Vec<String> {
     let allies = w.allies.iter().map(kd).collect::<Vec<_>>().join(pick(lang, " y ", " and ", " e "));
     let mut team = match (w.me, allies.is_empty()) {
@@ -137,11 +137,15 @@ pub fn win_lines(lang: &str, w: &WinCondition) -> Vec<String> {
     if w.ours == Carry::Scales {
         team += if w.me { pick(lang, " (Escalas mejor)", " (You scale best)", " (Você escala melhor)") } else { pick(lang, " (Escala mejor)", " (Scales best)", " (Escala melhor)") };
     }
-    let mut enemy = kd(&w.enemy);
+    let mut more: Vec<String> = vec![];
     if w.theirs == Carry::Scales {
-        enemy += pick(lang, " (Escala mejor)", " (Scales best)", " (Escala melhor)");
+        more.push(pick(lang, "Escala mejor", "Scales best", "Escala melhor").into());
     }
-    enemy += &w.objectives.iter().map(|&(o, n)| format!(" · {}", objective(lang, o, n))).collect::<String>();
+    more.extend(w.objectives.iter().map(|&(o, n)| objective(lang, o, n)));
+    let mut enemy = kd(&w.enemy);
+    if !more.is_empty() {
+        enemy += &format!(" ({})", more.join(" - "));
+    }
     vec![format!("{}: {team}", pick(lang, "Equipo", "Team", "Equipe")), format!("{}: {enemy}", pick(lang, "Enemigo", "Enemy", "Inimigo"))]
 }
 
@@ -216,7 +220,7 @@ pub fn advice(lang: &str, a: &Advice) -> Option<Card> {
         icons: s.items.iter().map(|i| i.icon.clone()).collect(),
         big: false,
         title: names(s),
-        sub: Some(format!("{} · {}", general(lang), share(lang, s.share))),
+        sub: Some(format!("{} ({})", general(lang), share(lang, s.share))),
     });
     let tips = a.tips.iter().map(|t| {
         let why = t.reason.as_ref().map_or(general(lang).to_string(), |r| reason(lang, r));
@@ -225,7 +229,7 @@ pub fn advice(lang: &str, a: &Advice) -> Option<Card> {
             big: false,
             title: t.name.clone(),
             sub: Some(match t.share {
-                Some(n) => format!("{why} · {}", share(lang, n)),
+                Some(n) => format!("{why} ({})", share(lang, n)),
                 None => why,
             }),
         }
@@ -355,7 +359,7 @@ mod tests {
             theirs: Carry::Scales,
             objectives: vec![(Objective::Dragon, 2), (Objective::Tower, 1)],
         };
-        assert_eq!(win_lines("es", &w), ["Equipo: Akali 17/3 y Yone 13/3", "Enemigo: Vladimir 7/10 (Escala mejor) · 2 dragones · 1 torre"]);
+        assert_eq!(win_lines("es", &w), ["Equipo: Akali 17/3 y Yone 13/3", "Enemigo: Vladimir 7/10 (Escala mejor - 2 Dragones - 1 Torre)"]);
         let me = WinCondition { me: true, allies: vec![p("Akali", 17.0, 3.0, "ORDER")], theirs: Carry::Best, objectives: vec![], ..w.clone() };
         assert_eq!(win_lines("es", &me), ["Equipo: Tú eres la win condition, con Akali 17/3", "Enemigo: Vladimir 7/10"]);
         let alone = WinCondition { allies: vec![], ours: Carry::Scales, ..me };
@@ -375,7 +379,7 @@ mod tests {
         assert_eq!(reason("es", &r(Threat::Crit, "Vayne", true)), "Vayne está fedeado y pega con críticos");
         assert_eq!(reason("en", &r(Threat::Healing, "Aatrox", false)), "Aatrox heals a lot");
         let mixed = Reason { mixed: Some(Mixed { physical: vec!["Zed".into(), "Vayne".into()], magic: vec!["Fizz".into()] }), ..r(Threat::Physical, "Zed", false) };
-        assert_eq!(reason("es", &mixed), "Daño físico: Zed, Vayne · daño mágico: Fizz");
+        assert_eq!(reason("es", &mixed), "Daño físico: Zed, Vayne - Daño mágico: Fizz");
     }
 
     #[test]
@@ -391,7 +395,7 @@ mod tests {
         };
         let card = advice("es", &a).unwrap();
         assert_eq!(card.rows[0].title, "Anillo de Doran + Poción de Vida ×2");
-        assert_eq!(card.rows[0].sub.as_deref(), Some("Elección general · 62 %"));
+        assert_eq!(card.rows[0].sub.as_deref(), Some("Elección general (62 %)"));
         assert_eq!(card.rows[0].icons.len(), 3);
     }
 
@@ -401,7 +405,7 @@ mod tests {
         let a = Advice { title: Title::First, start: vec![], tips: vec![tip], gold: Some(Gold::Next { part: "Arco".into(), item: "Matakrakens".into(), gold: 1250.0 }), win: None, notes: vec![] };
         let card = advice("en", &a).unwrap();
         assert_eq!(card.head, "Your first item");
-        assert_eq!(card.rows[0].sub.as_deref(), Some("Most common choice · 45%"));
+        assert_eq!(card.rows[0].sub.as_deref(), Some("Most common choice (45%)"));
         assert_eq!(card.foot.as_deref(), Some("With your gold (1250): Arco → Matakrakens"));
     }
 
