@@ -35,10 +35,18 @@ pub struct Row {
     pub sub: Option<String>,
 }
 
+/// Bloque de texto bajo las filas: «Win condition», «Tips». Sin título, solo las líneas.
+#[derive(Clone, PartialEq, Default, Debug)]
+pub struct Section {
+    pub head: String,
+    pub lines: Vec<String>,
+}
+
 #[derive(Clone, PartialEq, Default, Debug)]
 pub struct Card {
     pub head: String,
     pub rows: Vec<Row>,
+    pub sections: Vec<Section>,
     /// Línea de abajo: el oro, o un aviso.
     pub foot: Option<String>,
     /// Ejemplo para arrastrar: borde punteado y recibe el mouse.
@@ -285,7 +293,7 @@ unsafe fn layout(dc: HDC, w: &Wanted, width: i32, draw: bool) -> (i32, Vec<(Stri
     let mut y = 1 + pad_y;
     unsafe {
         y += text(dc, fonts.head, ACCENT, &card.head.to_uppercase(), x0, y, inner, draw);
-        if !card.rows.is_empty() || card.foot.is_some() {
+        if !card.rows.is_empty() || !card.sections.is_empty() || card.foot.is_some() {
             y += px(6.0, s);
         }
         for row in &card.rows {
@@ -314,6 +322,15 @@ unsafe fn layout(dc: HDC, w: &Wanted, width: i32, draw: bool) -> (i32, Vec<(Stri
                 }
             }
             y += row_h + px(4.0, s);
+        }
+        for (i, sec) in card.sections.iter().enumerate() {
+            if !sec.head.is_empty() {
+                y += px(if i == 0 && card.rows.is_empty() { 0.0 } else { 8.0 }, s);
+                y += text(dc, fonts.head, ACCENT, &sec.head.to_uppercase(), x0, y, inner, draw) + px(3.0, s);
+            }
+            for line in &sec.lines {
+                y += text(dc, fonts.sub, TEXT, line, x0, y, inner, draw) + px(2.0, s);
+            }
         }
         if let Some(foot) = &card.foot {
             y += px(6.0, s);

@@ -147,6 +147,30 @@ fn reasons_name_every_enemy_that_counts() {
     assert_eq!(why("Espada del Rey Arruinado").first().map(String::as_str), Some("Sion"));
 }
 
+#[test]
+fn win_condition_names_who_carries_each_team() {
+    let cat = catalog();
+    let g = real("belveth-min27-2.json");
+    let win = |g: &LiveGame| coach::advise(g, &cat, crate::ddragon::builds()).unwrap().win.unwrap();
+    let champs = |v: &[coach::Player]| v.iter().map(|p| p.champ.clone()).collect::<Vec<_>>();
+    // Akali 17/3 y Yone 13/3; Bel'Veth (yo) va 5/5. Los enemigos van todos negativos: Nunu tiene 2 dragones pero va 2/11.
+    let w = win(&g);
+    assert!(!w.me);
+    assert_eq!(champs(&w.allies), ["Akali", "Yone"]);
+    assert_eq!(w.enemy, None);
+    // En el minuto 13, Morgana iba 3/0.
+    let early = win(&real("belveth-min13-2.json"));
+    assert_eq!(early.enemy.map(|e| (e.champ, e.team)), Some(("Morgana".into(), "CHAOS".into())));
+    // Si la que la lleva soy yo, lo dice.
+    let mut g2 = g.clone();
+    let akali = g2.all_players.iter().find(|p| p.champion_name == "Akali").unwrap().riot_id.clone();
+    let ap = g2.active_player.as_mut().unwrap();
+    (ap.riot_id, ap.summoner_name) = (akali.clone(), akali);
+    let w2 = win(&g2);
+    assert!(w2.me);
+    assert_eq!(champs(&w2.allies), ["Yone"]);
+}
+
 /// Para afinar reglas: muestra el panel de cada captura de una carpeta (las de `%LOCALAPPDATA%\pe.lcoach.app\capturas`).
 /// `LCOACH_REPLAY=<carpeta> cargo test replay -- --ignored --nocapture`
 #[test]
@@ -164,6 +188,7 @@ fn replay() {
         println!("== {}", f.file_name().unwrap().to_string_lossy());
         if let Some(c) = card {
             for r in c.rows { println!("  {} | {}", r.title, r.sub.unwrap_or_default()); }
+            for sec in c.sections { println!("  [{}] {}", sec.head, sec.lines.join(" / ")); }
             if let Some(foot) = c.foot { println!("  > {foot}"); }
         }
     }

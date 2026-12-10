@@ -1,8 +1,8 @@
 //! Lo que muestra el panel, ya en el idioma elegido: el motor da datos y aquí se arman las frases.
 
-use crate::coach::{Advice, Catalog, Gold, Reason, StartSet, Threat, Title};
+use crate::coach::{Advice, Catalog, Gold, Objective, Player, Reason, StartSet, Threat, Title, WinCondition};
 use crate::draft::{Draft, Why};
-use crate::panel::{Card, Row};
+use crate::panel::{Card, Row, Section};
 
 /// Data Dragon en el idioma del panel.
 pub fn locale(lang: &str) -> &'static str {
@@ -103,6 +103,48 @@ fn gold(lang: &str, g: &Gold) -> String {
     }
 }
 
+/// «Akali 17/3».
+fn kd(p: &Player) -> String {
+    format!("{} {}/{}", p.champ, p.kills, p.deaths)
+}
+
+/// «2 dragones».
+fn objective(lang: &str, o: Objective, n: u32) -> String {
+    let (es, en, pt) = match o {
+        Objective::Dragon => (("dragón", "dragones"), ("dragon", "dragons"), ("dragão", "dragões")),
+        Objective::Baron => (("Barón", "Barones"), ("Baron", "Barons"), ("Barão", "Barões")),
+        Objective::Herald => (("Heraldo", "Heraldos"), ("Herald", "Heralds"), ("Arauto", "Arautos")),
+        Objective::Grubs => (("larva", "larvas"), ("grub", "grubs"), ("larva", "larvas")),
+        Objective::Tower => (("torre", "torres"), ("tower", "towers"), ("torre", "torres")),
+        Objective::Inhibitor => (("inhibidor", "inhibidores"), ("inhibitor", "inhibitors"), ("inibidor", "inibidores")),
+    };
+    let (one, many) = match lang {
+        "en" => en,
+        "pt" => pt,
+        _ => es,
+    };
+    format!("{n} {}", if n == 1 { one } else { many })
+}
+
+/// «Equipo: Yone 13/3 y Akali 17/3» y «Enemigos: Vladimir 7/10 · 2 dragones».
+pub fn win_lines(lang: &str, w: &WinCondition) -> Vec<String> {
+    let mut lines = vec![];
+    let allies = w.allies.iter().map(kd).collect::<Vec<_>>().join(pick(lang, " y ", " and ", " e "));
+    if w.me || !allies.is_empty() {
+        let team = match (w.me, allies.is_empty()) {
+            (true, true) => pick(lang, "Tú eres la win condition", "You are the win condition", "Você é a win condition").to_string(),
+            (true, false) => format!("{}{allies}", pick(lang, "Tú eres la win condition, con ", "You are the win condition, with ", "Você é a win condition, com ")),
+            _ => allies,
+        };
+        lines.push(format!("{}: {team}", pick(lang, "Equipo", "Team", "Equipe")));
+    }
+    if let Some(e) = &w.enemy {
+        let done = w.objectives.iter().map(|&(o, n)| format!(" · {}", objective(lang, o, n))).collect::<String>();
+        lines.push(format!("{}: {}{done}", pick(lang, "Enemigos", "Enemies", "Inimigos"), kd(e)));
+    }
+    lines
+}
+
 /// «Sortija de Doran + Poción de Vida ×2».
 fn names(s: &StartSet) -> String {
     let mut count: Vec<(&str, usize)> = vec![];
@@ -117,7 +159,11 @@ fn names(s: &StartSet) -> String {
 
 /// Consejo de ítems; None si no hay nada que mostrar.
 pub fn advice(lang: &str, a: &Advice) -> Option<Card> {
-    if a.start.is_empty() && a.tips.is_empty() {
+    let mut sections: Vec<Section> = vec![];
+    if let Some(lines) = a.win.as_ref().map(|w| win_lines(lang, w)).filter(|l| !l.is_empty()) {
+        sections.push(Section { head: "Win condition".into(), lines });
+    }
+    if a.start.is_empty() && a.tips.is_empty() && sections.is_empty() {
         return None;
     }
     let start = a.start.iter().map(|s| Row {
@@ -138,12 +184,10 @@ pub fn advice(lang: &str, a: &Advice) -> Option<Card> {
             }),
         }
     });
-    Some(Card {
-        head: title(lang, a.title).into(),
-        rows: start.chain(tips).collect(),
-        foot: a.gold.as_ref().map(|g| gold(lang, g)),
-        moving: false,
-    })
+    let rows: Vec<Row> = start.chain(tips).collect();
+    // Sin ítems que mostrar, la primera sección hace de título.
+    let head = if rows.is_empty() { std::mem::take(&mut sections[0].head) } else { title(lang, a.title).into() };
+    Some(Card { head, rows, sections, foot: a.gold.as_ref().map(|g| gold(lang, g)), moving: false })
 }
 
 fn why(lang: &str, w: &Why) -> String {
@@ -183,7 +227,7 @@ pub fn draft(lang: &str, d: &Draft) -> Card {
         foot: d.options.is_empty().then(|| {
             pick(lang, "Agrega campeones en Champion pool", "Add champions in Champion pool", "Adicione campeões em Champion pool").into()
         }),
-        moving: false,
+        ..Default::default()
     }
 }
 
@@ -215,16 +259,32 @@ pub fn sample(lang: &str, cat: Option<&Catalog>) -> Card {
             }
         })
         .collect();
-    Card { head: pick(lang, "Arrástrame", "Drag me", "Arraste-me").into(), rows, foot: None, moving: true }
+    Card { head: pick(lang, "Arrástrame", "Drag me", "Arraste-me").into(), rows, moving: true, ..Default::default() }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::coach::{ItemRef, Mixed, Tip};
+    use crate::coach::{ItemRef, Mixed, Objective, Player, Tip, WinCondition};
 
     fn r(threat: Threat, champ: &str, fed: bool) -> Reason {
         Reason { threat, champs: vec![champ.into()], fed, mixed: None }
+    }
+
+    #[test]
+    fn win_condition_lines() {
+        let p = |champ: &str, kills: f64, deaths: f64, team: &str| Player { champ: champ.into(), team: team.into(), kills, deaths };
+        let w = WinCondition {
+            me: false,
+            allies: vec![p("Yone", 13.0, 3.0, "ORDER"), p("Akali", 17.0, 3.0, "ORDER")],
+            enemy: Some(p("Vladimir", 7.0, 10.0, "CHAOS")),
+            objectives: vec![(Objective::Dragon, 2), (Objective::Tower, 1)],
+        };
+        assert_eq!(win_lines("es", &w), ["Equipo: Yone 13/3 y Akali 17/3", "Enemigos: Vladimir 7/10 · 2 dragones · 1 torre"]);
+        let me = WinCondition { me: true, allies: vec![p("Akali", 17.0, 3.0, "ORDER")], enemy: None, objectives: vec![] };
+        assert_eq!(win_lines("es", &me), ["Equipo: Tú eres la win condition, con Akali 17/3"]);
+        let alone = WinCondition { allies: vec![], ..me };
+        assert_eq!(win_lines("en", &alone), ["Team: You are the win condition"]);
     }
 
     #[test]
@@ -251,6 +311,7 @@ mod tests {
             start: vec![StartSet { items: vec![item("1056", "Anillo de Doran"), item("2003", "Poción de Vida"), item("2003", "Poción de Vida")], share: 0.62 }],
             tips: vec![],
             gold: None,
+            win: None,
         };
         let card = advice("es", &a).unwrap();
         assert_eq!(card.rows[0].title, "Anillo de Doran + Poción de Vida ×2");
@@ -261,7 +322,7 @@ mod tests {
     #[test]
     fn first_item_without_reason_says_general_and_share() {
         let tip = Tip { id: "6672".into(), name: "Matakrakens".into(), icon: String::new(), reason: None, share: Some(0.45) };
-        let a = Advice { title: Title::First, start: vec![], tips: vec![tip], gold: Some(Gold::Next { part: "Arco".into(), item: "Matakrakens".into(), gold: 1250.0 }) };
+        let a = Advice { title: Title::First, start: vec![], tips: vec![tip], gold: Some(Gold::Next { part: "Arco".into(), item: "Matakrakens".into(), gold: 1250.0 }), win: None };
         let card = advice("en", &a).unwrap();
         assert_eq!(card.head, "Your first item");
         assert_eq!(card.rows[0].sub.as_deref(), Some("Most common choice · 45%"));
@@ -270,7 +331,7 @@ mod tests {
 
     #[test]
     fn empty_advice_shows_nothing() {
-        assert!(advice("es", &Advice { title: Title::Counter, start: vec![], tips: vec![], gold: None }).is_none());
+        assert!(advice("es", &Advice { title: Title::Counter, start: vec![], tips: vec![], gold: None, win: None }).is_none());
     }
 
     #[test]
