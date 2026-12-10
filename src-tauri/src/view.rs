@@ -126,7 +126,7 @@ fn objective(lang: &str, o: Objective, n: u32) -> String {
     format!("{n} {}", if n == 1 { one } else { many })
 }
 
-/// «Equipo: Akali 17/3 y Yone 13/3» y «Enemigo: Vladimir 7/10 · escala mejor · 2 dragones».
+/// «Equipo: Akali 17/3 y Yone 13/3» y «Enemigo: Vladimir 7/10 (Escala mejor) · 2 dragones».
 pub fn win_lines(lang: &str, w: &WinCondition) -> Vec<String> {
     let allies = w.allies.iter().map(kd).collect::<Vec<_>>().join(pick(lang, " y ", " and ", " e "));
     let mut team = match (w.me, allies.is_empty()) {
@@ -135,11 +135,11 @@ pub fn win_lines(lang: &str, w: &WinCondition) -> Vec<String> {
         _ => allies,
     };
     if w.ours == Carry::Scales {
-        team += if w.me { pick(lang, " · escalas mejor", " · you scale best", " · você escala melhor") } else { pick(lang, " · escala mejor", " · scales best", " · escala melhor") };
+        team += if w.me { pick(lang, " (Escalas mejor)", " (You scale best)", " (Você escala melhor)") } else { pick(lang, " (Escala mejor)", " (Scales best)", " (Escala melhor)") };
     }
     let mut enemy = kd(&w.enemy);
     if w.theirs == Carry::Scales {
-        enemy += pick(lang, " · escala mejor", " · scales best", " · escala melhor");
+        enemy += pick(lang, " (Escala mejor)", " (Scales best)", " (Escala melhor)");
     }
     enemy += &w.objectives.iter().map(|&(o, n)| format!(" · {}", objective(lang, o, n))).collect::<String>();
     vec![format!("{}: {team}", pick(lang, "Equipo", "Team", "Equipe")), format!("{}: {enemy}", pick(lang, "Enemigo", "Enemy", "Inimigo"))]
@@ -355,11 +355,11 @@ mod tests {
             theirs: Carry::Scales,
             objectives: vec![(Objective::Dragon, 2), (Objective::Tower, 1)],
         };
-        assert_eq!(win_lines("es", &w), ["Equipo: Akali 17/3 y Yone 13/3", "Enemigo: Vladimir 7/10 · escala mejor · 2 dragones · 1 torre"]);
+        assert_eq!(win_lines("es", &w), ["Equipo: Akali 17/3 y Yone 13/3", "Enemigo: Vladimir 7/10 (Escala mejor) · 2 dragones · 1 torre"]);
         let me = WinCondition { me: true, allies: vec![p("Akali", 17.0, 3.0, "ORDER")], theirs: Carry::Best, objectives: vec![], ..w.clone() };
         assert_eq!(win_lines("es", &me), ["Equipo: Tú eres la win condition, con Akali 17/3", "Enemigo: Vladimir 7/10"]);
         let alone = WinCondition { allies: vec![], ours: Carry::Scales, ..me };
-        assert_eq!(win_lines("en", &alone)[0], "Team: You are the win condition · you scale best");
+        assert_eq!(win_lines("en", &alone)[0], "Team: You are the win condition (You scale best)");
     }
 
     #[test]
