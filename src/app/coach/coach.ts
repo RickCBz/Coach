@@ -44,7 +44,10 @@ export interface LiveGame {
 export interface Reason {
   threat: Threat;
   champ: string;
-  kda: string;
+  /** Lleva 3 asesinatos o más por encima de sus muertes. */
+  fed: boolean;
+  /** Ítems con armadura y RM a la vez (Jak'Sho): quién pega con cada tipo de daño. */
+  mixed?: { physical: string[]; magic: string[] };
 }
 export interface ItemRef {
   id: string;
@@ -350,10 +353,32 @@ export function advise(game: LiveGame, cat: Catalog, builds?: Builds): Advice | 
     .filter((x) => x.score >= MIN_SCORE)
     .sort((a, b) => b.score - a.score);
 
-  const reason = (best: Threat): Reason => {
-    const i = profiles.reduce((top, pr, j) => (weights[j] * pr[best] > weights[top] * profiles[top][best] ? j : top), 0);
+  const name = (e: LivePlayer) => champOf(e)?.name ?? e.championName;
+  // Se nombra al que más se nota en el marcador (K/D/A), no al que más oro lleva en ítems:
+  // una Lux 8/12/14 de soporte puede tener más oro que un Fizz 11/5/6.
+  const kda = ({ scores: s }: LivePlayer) => (s.kills + s.assists / 2 + 1) / (s.deaths + 1);
+  const reason = (id: string, best: Threat): Reason => {
+    const rank = (j: number) => [profiles[j][best] * kda(enemies[j]), weights[j]];
+    const i = enemies.reduce((top, _, j) => {
+      const [a, b] = rank(j);
+      const [x, y] = rank(top);
+      return a > x || (a === x && b > y) ? j : top;
+    }, 0);
     const e = enemies[i];
-    return { threat: best, champ: champOf(e)?.name ?? e.championName, kda: `${e.scores.kills}/${e.scores.deaths}/${e.scores.assists}` };
+    const r: Reason = { threat: best, champ: name(e), fed: e.scores.kills - e.scores.deaths >= 3 };
+    const st = cat.items[id]?.stats ?? {};
+    if ((best === "physical" || best === "magic") && st["FlatArmorMod"] && st["FlatSpellBlockMod"]) {
+      // Solo los que aportan al menos un 10 % de ese daño, del que más pega al que menos.
+      const who = (t: "physical" | "magic") =>
+        enemies
+          .map((e, j) => ({ e, v: weights[j] * profiles[j][t] }))
+          .filter((x) => x.v >= 0.1 * team[t] && (t === "physical") === profiles[enemies.indexOf(x.e)].physical >= 0.5)
+          .sort((a, b) => b.v - a.v)
+          .map((x) => name(x.e));
+      const mixed = { physical: who("physical"), magic: who("magic") };
+      if (mixed.physical.length && mixed.magic.length) r.mixed = mixed;
+    }
+    return r;
   };
   const gold = (tips: Tip[]) => (tips.length ? goldLine(tips[0].id, cat, owned, ap.currentGold) : null);
 
@@ -373,11 +398,11 @@ export function advise(game: LiveGame, cat: Catalog, builds?: Builds): Advice | 
     const tips = first.slice(0, MAX_TIPS).map((id): Tip => {
       const hit = scored.find((x) => x.id === id);
       const share = role.first.find((o) => String(o.items[0]) === id)!.games / role.games;
-      return { ...ref(id), share, ...(hit && { reason: reason(hit.best) }) };
+      return { ...ref(id), share, ...(hit && { reason: reason(id, hit.best) }) };
     });
     return { title: "first", start: [], tips, gold: gold(tips) };
   }
 
-  const tips = scored.slice(0, MAX_TIPS).map(({ id, best }): Tip => ({ ...ref(id), reason: reason(best) }));
+  const tips = scored.slice(0, MAX_TIPS).map(({ id, best }): Tip => ({ ...ref(id), reason: reason(id, best) }));
   return { title: "counter", start: [], tips, gold: gold(tips) };
 }

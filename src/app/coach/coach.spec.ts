@@ -5,6 +5,7 @@ import { CONQUEROR, GROUPS, RULES } from "./rules";
 import champs from "./fixtures/champion.json";
 import items from "./fixtures/item.json";
 import belveth22 from "./fixtures/belveth-min22.json";
+import yorick34 from "./fixtures/yorick-min34.json";
 
 const cat = { version: "16.24.1", items: items.data, champs: champs.data } as unknown as Catalog;
 
@@ -67,7 +68,7 @@ describe("advise", () => {
     expect(ids.some((id) => ["3110", "3143", "3047"].includes(id))).toBe(true);
     const heart = advise(game({ champ: "Malphite", items: [1001, 3068] }, allies, [jinx, ...quiet]), cat)!.tips.find((t) => t.id === "3110");
     // El motivo es lo que hace especial al ítem, no su armadura.
-    expect(heart?.reason).toEqual({ threat: "attackSpeed", champ: "Jinx", kda: "8/1/2" });
+    expect(heart?.reason).toEqual({ threat: "attackSpeed", champ: "Jinx", fed: true });
   });
 
   it("partida real: yo 10/4 con Bel'Veth y nadie me supera, no pide Ángel Guardián", () => {
@@ -296,5 +297,44 @@ describe("fases con estadísticas", () => {
     const ids = advise(g, cat, builds)!.tips.map((t) => t.id);
     expect(ids.length).toBeGreaterThan(0);
     expect(ids.every((id) => ["3071", "3053", "6333", "3156", "3742", "3065", "6610", "3047"].includes(id)), ids.join()).toBe(true);
+  });
+});
+
+describe("motivos que se entienden", () => {
+  // Del minuto 34 de una partida real: Lux 8/12/14 lleva más oro en ítems, pero el que va fedeado es Fizz 11/5/6.
+  const lux: Spec = { champ: "Lux", items: [3871, 3157, 4646, 3020, 3118, 6655], k: 8, d: 12, a: 14 };
+  const fizz: Spec = { champ: "Fizz", items: [3102, 6655, 4646, 3175, 1058], k: 11, d: 5, a: 6 };
+  const tank: Spec = { champ: "Malphite", items: [3068, 3047], k: 2, d: 3, a: 4 };
+  const magicTips = (g: LiveGame) =>
+    advise(g, cat)!.tips.filter((t) => t.reason && ["magic", "magicBurst"].includes(t.reason.threat));
+
+  it("nombra al que va fedeado, no al que más oro lleva en ítems", () => {
+    const tips = magicTips(game(tank, allies, [lux, fizz, ...quiet.slice(0, 3)]));
+    expect(tips.length).toBeGreaterThan(0);
+    for (const t of tips) expect(t.reason).toMatchObject({ champ: "Fizz", fed: true });
+  });
+
+  it("al que no va adelante no lo llama fedeado", () => {
+    const tips = magicTips(game({ ...tank, k: 0, d: 6 }, allies, [lux, ...quiet]));
+    expect(tips.length).toBeGreaterThan(0);
+    for (const t of tips) expect(t.reason).toMatchObject({ champ: "Lux", fed: false });
+  });
+
+  it("Jak'Sho contra daño mixto nombra a los de cada tipo (partida real)", () => {
+    const jak = advise(yorick34 as unknown as LiveGame, cat)!.tips.find((t) => t.id === "6665");
+    expect(jak?.reason?.mixed?.physical).toEqual(expect.arrayContaining(["Zed", "Vayne"]));
+    expect(jak?.reason?.mixed?.magic).toContain("Fizz");
+  });
+
+  it("contra daño casi todo físico no sugiere armadura y RM juntas", () => {
+    // El mismo minuto 34, pero Fizz y Lux con ítems de daño físico.
+    const g = structuredClone(yorick34) as unknown as LiveGame;
+    for (const p of g.allPlayers.filter((p) => ["Fizz", "Lux"].includes(p.championName))) {
+      p.championName = "Draven";
+      p.rawChampionName = "game_character_displayname_Draven";
+      p.items = [3031, 3036, 3072].map((itemID) => ({ itemID }));
+    }
+    const hybrid = ["6665", "3050", "3190", "2524", "663193", "667109"];
+    expect(tipIds(g).filter((id) => hybrid.includes(id))).toEqual([]);
   });
 });

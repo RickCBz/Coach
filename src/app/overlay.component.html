@@ -20,11 +20,16 @@
     <section class="coach" aria-live="polite" [class.moving]="moving" [style.opacity]="opacity()" (mousedown)="drag()">
       <p class="head">{{ moving ? t.home.dragMe : t.titles[a.title] }}</p>
       @for (s of a.start; track $index) {
-        <div class="start">
-          @for (i of s.items; track $index) {
-            <img [src]="i.icon" [alt]="i.name" [title]="i.name" width="32" height="32" />
-          }
-          <span>{{ t.share(s.share) }}</span>
+        <div class="tip start">
+          <span class="icons">
+            @for (i of s.items; track $index) {
+              <img [src]="i.icon" alt="" width="32" height="32" />
+            }
+          </span>
+          <div>
+            <b>{{ names(s) }}</b>
+            <span>{{ t.general }} · {{ t.share(s.share) }}</span>
+          </div>
         </div>
       }
       @for (tip of a.tips; track tip.id) {
@@ -37,9 +42,7 @@
                 <small>{{ t.share(tip.share) }}</small>
               }
             </b>
-            @if (tip.reason; as r) {
-              <span>{{ t.reason[r.threat](r.champ + " (" + r.kda + ")") }}</span>
-            }
+            <span>{{ tip.reason ? reason(tip.reason) : t.general }}</span>
           </div>
         </div>
       }
