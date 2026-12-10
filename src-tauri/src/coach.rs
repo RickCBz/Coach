@@ -232,12 +232,12 @@ pub struct Mixed {
     pub magic: Vec<String>,
 }
 
-/// El enemigo que más aporta a la amenaza que contrarresta el ítem. La vista arma la frase.
+/// Los enemigos que aportan la amenaza que contrarresta el ítem (hasta 3, el que más primero). La vista arma la frase.
 #[derive(Serialize, Clone, PartialEq, Debug)]
 pub struct Reason {
     pub threat: Threat,
-    pub champ: String,
-    /// Lleva 3 asesinatos o más por encima de sus muertes.
+    pub champs: Vec<String>,
+    /// Si es uno solo: lleva 3 asesinatos o más por encima de sus muertes.
     pub fed: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub mixed: Option<Mixed>,
@@ -783,13 +783,27 @@ pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>) -> Option
     // una Lux 8/12/14 de soporte puede tener más oro que un Fizz 11/5/6.
     let kda = |p: &LivePlayer| (p.scores.kills + p.scores.assists / 2.0 + 1.0) / (p.scores.deaths + 1.0);
     let reason = |id: &str, best: Threat| {
-        let rank = |j: usize| (profiles[j][best as usize] * kda(enemies[j]), weights[j]);
-        let i = (0..enemies.len()).fold(0, |top, j| {
-            let ((a, b), (x, y)) = (rank(j), rank(top));
-            if a > x || (a == x && b > y) { j } else { top }
-        });
-        let e = enemies[i];
-        let mut r = Reason { threat: best, champ: name(e), fed: e.scores.kills - e.scores.deaths >= 3.0, mixed: None };
+        let t = best as usize;
+        // Vida, armadura y RM: manda lo tanque que es, no cómo le va (un Sion 2/4 sigue teniendo más vida que una Morgana 3/0).
+        let tank = matches!(best, Armor | Mr | Health);
+        let rank = |j: usize| if tank { profiles[j][t] } else { profiles[j][t] * kda(enemies[j]) };
+        let mut order: Vec<usize> = (0..enemies.len()).collect();
+        order.sort_by(|&a, &b| desc(rank(a), rank(b)).then(desc(weights[a], weights[b])));
+        // Los que la aportan de verdad: buena parte de su perfil y, salvo en lo tanque, al menos un 10 % del total del equipo.
+        let mut named: Vec<usize> =
+            order.iter().copied().filter(|&j| profiles[j][t] >= 0.5 && (tank || weights[j] * profiles[j][t] >= 0.1 * team[t])).take(3).collect();
+        if named.is_empty() {
+            named.push(order[0]);
+        }
+        let e = enemies[named[0]];
+        let fed = named.len() == 1 && e.scores.kills - e.scores.deaths >= 3.0;
+        let mut champs: Vec<String> = vec![];
+        for n in named.iter().map(|&j| name(enemies[j])) {
+            if !champs.contains(&n) {
+                champs.push(n); // En «Uno para todos» puede haber dos con el mismo campeón.
+            }
+        }
+        let mut r = Reason { threat: best, champs, fed, mixed: None };
         let st = cat.item(id);
         let hybrid = st.is_some_and(|s| s.stat("FlatArmorMod") != 0.0 && s.stat("FlatSpellBlockMod") != 0.0);
         if (best == Physical || best == Magic) && hybrid {

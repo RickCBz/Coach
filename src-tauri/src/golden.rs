@@ -1,9 +1,9 @@
 //! Pruebas del motor con partidas grabadas.
 //!
-//! `fixtures/golden.jsonl` guarda, por escenario, la entrada y lo que respondía el motor cuando estaba en
-//! TypeScript (los escenarios de sus pruebas: tanque contra Jinx fedeada, partidas reales anonimizadas, bans,
-//! prioridades…). El motor de Rust tiene que responder exactamente lo mismo. Si un cambio de reglas lo mueve
-//! a propósito, el fallo dice qué escenario cambió: se revisa y se regraba con `LCOACH_GOLDEN_WRITE=1`.
+//! `fixtures/golden.jsonl` guarda, por escenario, la entrada y lo que responde el motor (nació de las pruebas
+//! del motor en TypeScript: tanque contra Jinx fedeada, partidas reales anonimizadas, bans, prioridades…).
+//! Si un cambio de reglas lo mueve a propósito, el fallo dice qué escenario cambió: se revisa y se regraba con
+//! `LCOACH_GOLDEN_WRITE=1`.
 //! `LCOACH_GOLDEN=<archivo>` corre otro archivo con el mismo formato (por ejemplo, capturas propias).
 
 use crate::coach::{self, Builds, Catalog, LiveGame, GROUPS, RULES};
@@ -128,4 +128,43 @@ fn counter_and_synergy_tables_hold_up() {
     assert!(by("Veigar").contains(&"Katarina".into()));
     assert!(by("Briar").contains(&"Warwick".into()) && by("Briar").contains(&"Nocturne".into()));
     assert!(c.len() >= 140 && synergies().len() >= 50);
+}
+
+fn real(name: &str) -> LiveGame {
+    serde_json::from_str(&fs::read_to_string(fixture(name)).unwrap()).unwrap()
+}
+
+/// Bel'Veth contra Garen, Nunu, Sion, Vladimir y Morgana (partida real anonimizada).
+#[test]
+fn reasons_name_every_enemy_that_counts() {
+    let a = coach::advise(&real("belveth-min13-2.json"), &catalog(), crate::ddragon::builds()).unwrap();
+    let why = |item: &str| a.tips.iter().find(|t| t.name == item).and_then(|t| t.reason.clone()).unwrap().champs;
+    let magic = why("Al Filo de la Cordura");
+    for c in ["Morgana", "Vladimir", "Nunu y Willump"] {
+        assert!(magic.contains(&c.to_string()), "{c} falta en {magic:?}");
+    }
+    // Sion es el tanque aunque vaya 2/4: va primero en «mucha vida».
+    assert_eq!(why("Espada del Rey Arruinado").first().map(String::as_str), Some("Sion"));
+}
+
+/// Para afinar reglas: muestra el panel de cada captura de una carpeta (las de `%LOCALAPPDATA%\pe.lcoach.app\capturas`).
+/// `LCOACH_REPLAY=<carpeta> cargo test replay -- --ignored --nocapture`
+#[test]
+#[ignore]
+fn replay() {
+    let dir = std::env::var("LCOACH_REPLAY").unwrap();
+    let cat = catalog();
+    let b = crate::ddragon::builds().cloned();
+    let mut files: Vec<_> = fs::read_dir(&dir).unwrap().map(|e| e.unwrap().path()).collect();
+    files.sort();
+    for f in files {
+        let g: LiveGame = serde_json::from_str(&fs::read_to_string(&f).unwrap()).unwrap();
+        let a = coach::advise(&g, &cat, b.as_ref());
+        let card = a.as_ref().and_then(|a| crate::view::advice("es", a));
+        println!("== {}", f.file_name().unwrap().to_string_lossy());
+        if let Some(c) = card {
+            for r in c.rows { println!("  {} | {}", r.title, r.sub.unwrap_or_default()); }
+            if let Some(foot) = c.foot { println!("  > {foot}"); }
+        }
+    }
 }

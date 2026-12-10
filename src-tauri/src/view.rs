@@ -38,7 +38,7 @@ fn general(lang: &str) -> &'static str {
     pick(lang, "Elección general", "Most common choice", "Escolha geral")
 }
 
-/// «Vayne está fedeado y pega con críticos»; en Jak'Sho, quién pega con cada tipo de daño.
+/// «Vayne está fedeado y pega con críticos»; con varios, «Mucha vida: Sion, Garen»; en Jak'Sho, quién pega con cada tipo de daño.
 pub fn reason(lang: &str, r: &Reason) -> String {
     if let Some(m) = &r.mixed {
         let (p, g) = (m.physical.join(", "), m.magic.join(", "));
@@ -48,14 +48,31 @@ pub fn reason(lang: &str, r: &Reason) -> String {
             _ => format!("Daño físico: {p} · daño mágico: {g}"),
         };
     }
+    // Con comas y sin «y»: «Nunu y Willump» ya lleva una.
+    if r.champs.len() > 1 {
+        let (es, en, pt) = match r.threat {
+            Threat::Physical => ("Daño físico", "Physical damage", "Dano físico"),
+            Threat::Magic => ("Daño mágico", "Magic damage", "Dano mágico"),
+            Threat::AttackSpeed => ("Velocidad de ataque", "Attack speed", "Velocidade de ataque"),
+            Threat::Crit => ("Críticos", "Crits", "Críticos"),
+            Threat::Healing => ("Se curan mucho", "Heavy healing", "Se curam muito"),
+            Threat::Armor => ("Mucha armadura", "High armor", "Muita armadura"),
+            Threat::Mr => ("Mucha resistencia mágica", "High magic resist", "Muita resistência mágica"),
+            Threat::Health => ("Mucha vida", "High health", "Muita vida"),
+            Threat::PhysicalBurst | Threat::MagicBurst => ("Te pueden matar de un combo", "Can kill you in one combo", "Podem te matar num combo"),
+            Threat::Squishy => ("Frágiles: los matas más rápido", "Squishy: you kill them faster", "Frágeis: você os mata mais rápido"),
+        };
+        return format!("{}: {}", pick(lang, es, en, pt), r.champs.join(", "));
+    }
+    let champ = r.champs.first().map_or("", String::as_str);
     let w = if r.fed {
         match lang {
-            "en" => format!("{} is fed and", r.champ),
-            "pt" => format!("{} está fedado e", r.champ),
-            _ => format!("{} está fedeado y", r.champ),
+            "en" => format!("{champ} is fed and"),
+            "pt" => format!("{champ} está fedado e"),
+            _ => format!("{champ} está fedeado y"),
         }
     } else {
-        r.champ.clone()
+        champ.to_string()
     };
     let (es, en, pt) = match r.threat {
         Threat::Physical => ("pega con daño físico", "deals physical damage", "causa dano físico"),
@@ -194,7 +211,7 @@ pub fn sample(lang: &str, cat: Option<&Catalog>) -> Card {
                 icons: vec![format!("{}/cdn/{version}/img/item/{id}.png", crate::coach::DDRAGON)],
                 big: false,
                 title: it.map_or(id.into(), |i| i.name.clone()),
-                sub: Some(reason(lang, &Reason { threat, champ: champ.into(), fed, mixed: None })),
+                sub: Some(reason(lang, &Reason { threat, champs: vec![champ.into()], fed, mixed: None })),
             }
         })
         .collect();
@@ -207,7 +224,15 @@ mod tests {
     use crate::coach::{ItemRef, Mixed, Tip};
 
     fn r(threat: Threat, champ: &str, fed: bool) -> Reason {
-        Reason { threat, champ: champ.into(), fed, mixed: None }
+        Reason { threat, champs: vec![champ.into()], fed, mixed: None }
+    }
+
+    #[test]
+    fn several_enemies_go_in_one_list() {
+        let many = Reason { champs: vec!["Morgana".into(), "Vladimir".into(), "Nunu y Willump".into()], ..r(Threat::Magic, "", false) };
+        assert_eq!(reason("es", &many), "Daño mágico: Morgana, Vladimir, Nunu y Willump");
+        let tanks = Reason { champs: vec!["Sion".into(), "Garen".into()], ..r(Threat::Health, "", false) };
+        assert_eq!(reason("en", &tanks), "High health: Sion, Garen");
     }
 
     #[test]

@@ -1,0 +1,1683 @@
+{
+ "activePlayer": {
+  "abilities": {
+   "E": {
+    "abilityLevel": 2,
+    "displayName": "Vorágine Imperial",
+    "id": "BelvethE",
+    "rawDescription": "GeneratedTip_Spell_BelvethE_Description",
+    "rawDisplayName": "GeneratedTip_Spell_BelvethE_DisplayName"
+   },
+   "Passive": {
+    "displayName": "Muerte Lavanda ",
+    "id": "BelvethPassive",
+    "rawDescription": "GeneratedTip_Passive_BelvethPassive_Description",
+    "rawDisplayName": "GeneratedTip_Passive_BelvethPassive_DisplayName"
+   },
+   "Q": {
+    "abilityLevel": 4,
+    "displayName": "Embate del Vacío",
+    "id": "BelvethQ",
+    "rawDescription": "GeneratedTip_Spell_BelvethQ_Description",
+    "rawDisplayName": "GeneratedTip_Spell_BelvethQ_DisplayName"
+   },
+   "R": {
+    "abilityLevel": 1,
+    "displayName": "Banquete Infinito",
+    "id": "BelvethR",
+    "rawDescription": "GeneratedTip_Spell_BelvethR_Description",
+    "rawDisplayName": "GeneratedTip_Spell_BelvethR_DisplayName"
+   },
+   "W": {
+    "abilityLevel": 1,
+    "displayName": "Ascenso y Descenso",
+    "id": "BelvethW",
+    "rawDescription": "GeneratedTip_Spell_BelvethW_Description",
+    "rawDisplayName": "GeneratedTip_Spell_BelvethW_DisplayName"
+   }
+  },
+  "championStats": {
+   "abilityHaste": 0.0,
+   "abilityPower": 0.0,
+   "aoeSizePercentage": 0.0,
+   "armor": 56.875,
+   "armorPenetrationFlat": 0.0,
+   "armorPenetrationPercent": 1.0,
+   "attackDamage": 134.46249389648438,
+   "attackRange": 150.0,
+   "attackSpeed": 1.211359977722168,
+   "bonusArmorPenetrationPercent": 1.0,
+   "bonusMagicPenetrationPercent": 1.0,
+   "critChance": 0.0,
+   "critDamage": 200.0,
+   "currentHealth": 1266.375,
+   "healShieldPower": 0.0,
+   "healthRegenRate": 1.8930001258850095,
+   "lifeSteal": 0.07000000029802322,
+   "magicLethality": 0.0,
+   "magicPenetrationFlat": 0.0,
+   "magicPenetrationPercent": 1.0,
+   "magicResist": 43.838748931884766,
+   "maxHealth": 1266.375,
+   "moveSpeed": 551.300048828125,
+   "omnivamp": 0.0,
+   "physicalLethality": 0.0,
+   "physicalVamp": 0.0,
+   "resourceMax": 1.0,
+   "resourceRegenRate": 0.0,
+   "resourceType": "OTHER",
+   "resourceValue": 0.0,
+   "spellVamp": 0.0,
+   "tenacity": 5.0
+  },
+  "currentGold": 977.5922241210938,
+  "fullRunes": {
+   "generalRunes": [
+    {
+     "displayName": "Cadencia Letal",
+     "id": 8008,
+     "rawDescription": "perk_tooltip_LethalTempo",
+     "rawDisplayName": "perk_displayname_LethalTempo"
+    },
+    {
+     "displayName": "Triunfo",
+     "id": 9111,
+     "rawDescription": "perk_tooltip_9111",
+     "rawDisplayName": "perk_displayname_9111"
+    },
+    {
+     "displayName": "Leyenda: Celeridad",
+     "id": 9104,
+     "rawDescription": "perk_tooltip_9104",
+     "rawDisplayName": "perk_displayname_9104"
+    },
+    {
+     "displayName": "Golpe de Gracia",
+     "id": 8014,
+     "rawDescription": "perk_tooltip_CoupDeGrace",
+     "rawDisplayName": "perk_displayname_CoupDeGrace"
+    },
+    {
+     "displayName": "Reembolso",
+     "id": 8321,
+     "rawDescription": "perk_tooltip_FuturesMarket",
+     "rawDisplayName": "perk_displayname_FuturesMarket"
+    },
+    {
+     "displayName": "Tónico Triple",
+     "id": 8313,
+     "rawDescription": "perk_tooltip_PerfectTiming",
+     "rawDisplayName": "perk_displayname_PerfectTiming"
+    }
+   ],
+   "keystone": {
+    "displayName": "Cadencia Letal",
+    "id": 8008,
+    "rawDescription": "perk_tooltip_LethalTempo",
+    "rawDisplayName": "perk_displayname_LethalTempo"
+   },
+   "primaryRuneTree": {
+    "displayName": "Precisión",
+    "id": 8000,
+    "rawDescription": "perkstyle_tooltip_7201",
+    "rawDisplayName": "perkstyle_displayname_7201"
+   },
+   "secondaryRuneTree": {
+    "displayName": "Inspiración",
+    "id": 8300,
+    "rawDescription": "perkstyle_tooltip_7203",
+    "rawDisplayName": "perkstyle_displayname_7203"
+   },
+   "statRunes": [
+    {
+     "id": 5008,
+     "rawDescription": "perk_tooltip_StatModAdaptive"
+    },
+    {
+     "id": 5008,
+     "rawDescription": "perk_tooltip_StatModAdaptive"
+    },
+    {
+     "id": 5001,
+     "rawDescription": "perk_tooltip_StatModHealthScaling"
+    }
+   ]
+  },
+  "level": 8,
+  "riotId": "P1#T",
+  "riotIdGameName": "P1",
+  "riotIdTagLine": "T",
+  "summonerName": "P1#T",
+  "teamRelativeColors": true
+ },
+ "allPlayers": [
+  {
+   "championName": "Yone",
+   "isBot": false,
+   "isDead": false,
+   "items": [
+    {
+     "canUse": false,
+     "consumable": false,
+     "count": 1,
+     "displayName": "Espada del Rey Arruinado",
+     "itemID": 3153,
+     "price": 725,
+     "rawDescription": "GeneratedTip_Item_3153_Description",
+     "rawDisplayName": "Item_3153_Name",
+     "slot": 0
+    },
+    {
+     "canUse": false,
+     "consumable": false,
+     "count": 1,
+     "displayName": "Grebas del Berserker",
+     "itemID": 3006,
+     "price": 300,
+     "rawDescription": "GeneratedTip_Item_3006_Description",
+     "rawDisplayName": "Item_3006_Name",
+     "slot": 1
+    },
+    {
+     "canUse": false,
+     "consumable": false,
+     "count": 1,
+     "displayName": "Último Suspiro",
+     "itemID": 3035,
+     "price": 750,
+     "rawDescription": "GeneratedTip_Item_3035_Description",
+     "rawDisplayName": "Item_3035_Name",
+     "slot": 2
+    },
+    {
+     "canUse": true,
+     "consumable": false,
+     "count": 1,
+     "displayName": "Centinela Invisible",
+     "itemID": 3340,
+     "price": 0,
+     "rawDescription": "GeneratedTip_Item_3340_Description",
+     "rawDisplayName": "Item_3340_Name",
+     "slot": 6
+    }
+   ],
+   "level": 12,
+   "position": "TOP",
+   "rawChampionName": "game_character_displayname_Yone",
+   "rawSkinName": "game_character_skin_displayname_Yone_55",
+   "respawnTimer": 0.0,
+   "riotId": "P0#T",
+   "riotIdGameName": "P0",
+   "riotIdTagLine": "T",
+   "runes": {
+    "keystone": {
+     "displayName": "Cadencia Letal",
+     "id": 8008,
+     "rawDescription": "perk_tooltip_LethalTempo",
+     "rawDisplayName": "perk_displayname_LethalTempo"
+    },
+    "primaryRuneTree": {
+     "displayName": "Precisión",
+     "id": 8000,
+     "rawDescription": "perkstyle_tooltip_7201",
+     "rawDisplayName": "perkstyle_displayname_7201"
+    },
+    "secondaryRuneTree": {
+     "displayName": "Valor",
+     "id": 8400,
+     "rawDescription": "perkstyle_tooltip_7204",
+     "rawDisplayName": "perkstyle_displayname_7204"
+    }
+   },
+   "scores": {
+    "assists": 0,
+    "creepScore": 110,
+    "deaths": 2,
+    "kills": 5,
+    "wardScore": 4.511140823364258
+   },
+   "skinID": 55,
+   "skinName": "Yone el Forajido",
+   "summonerName": "P0#T",
+   "summonerSpells": {
+    "summonerSpellOne": {
+     "displayName": "Destello",
+     "rawDescription": "GeneratedTip_SummonerSpell_SummonerFlash_Description",
+     "rawDisplayName": "GeneratedTip_SummonerSpell_SummonerFlash_DisplayName"
+    },
+    "summonerSpellTwo": {
+     "displayName": "Ignición",
+     "rawDescription": "GeneratedTip_SummonerSpell_SummonerDot_Description",
+     "rawDisplayName": "GeneratedTip_SummonerSpell_SummonerDot_DisplayName"
+    }
+   },
+   "team": "ORDER"
+  },
+  {
+   "championName": "Bel'Veth",
+   "isBot": false,
+   "isDead": false,
+   "items": [
+    {
+     "canUse": true,
+     "consumable": true,
+     "count": 1,
+     "displayName": "Elixir de Fuerza",
+     "itemID": 2152,
+     "price": 50,
+     "rawDescription": "GeneratedTip_Item_2152_Description",
+     "rawDisplayName": "Item_2152_Name",
+     "slot": 0
+    },
+    {
+     "canUse": false,
+     "consumable": false,
+     "count": 1,
+     "displayName": "Matakrakens",
+     "itemID": 6672,
+     "price": 325,
+     "rawDescription": "GeneratedTip_Item_6672_Description",
+     "rawDisplayName": "Item_6672_Name",
+     "slot": 1
+    },
+    {
+     "canUse": false,
+     "consumable": false,
+     "count": 1,
+     "displayName": "Cetro Vampírico",
+     "itemID": 1053,
+     "price": 550,
+     "rawDescription": "GeneratedTip_Item_1053_Description",
+     "rawDisplayName": "Item_1053_Name",
+     "slot": 3
+    },
+    {
+     "canUse": false,
+     "consumable": false,
+     "count": 1,
+     "displayName": "Cría de Trotabrisas",
+     "itemID": 1102,
+     "price": 450,
+     "rawDescription": "GeneratedTip_Item_1102_Description",
+     "rawDisplayName": "Item_1102_Name",
+     "slot": 5
+    },
+    {
+     "canUse": true,
+     "consumable": false,
+     "count": 1,
+     "displayName": "Centinela Invisible",
+     "itemID": 3340,
+     "price": 0,
+     "rawDescription": "GeneratedTip_Item_3340_Description",
+     "rawDisplayName": "Item_3340_Name",
+     "slot": 6
+    }
+   ],
+   "level": 8,
+   "position": "JUNGLE",
+   "rawChampionName": "game_character_displayname_Belveth",
+   "rawSkinName": "game_character_displayname_Belveth",
+   "respawnTimer": 0.0,
+   "riotId": "P1#T",
+   "riotIdGameName": "P1",
+   "riotIdTagLine": "T",
+   "runes": {
+    "keystone": {
+     "displayName": "Cadencia Letal",
+     "id": 8008,
+     "rawDescription": "perk_tooltip_LethalTempo",
+     "rawDisplayName": "perk_displayname_LethalTempo"
+    },
+    "primaryRuneTree": {
+     "displayName": "Precisión",
+     "id": 8000,
+     "rawDescription": "perkstyle_tooltip_7201",
+     "rawDisplayName": "perkstyle_displayname_7201"
+    },
+    "secondaryRuneTree": {
+     "displayName": "Inspiración",
+     "id": 8300,
+     "rawDescription": "perkstyle_tooltip_7203",
+     "rawDisplayName": "perkstyle_displayname_7203"
+    }
+   },
+   "scores": {
+    "assists": 4,
+    "creepScore": 80,
+    "deaths": 3,
+    "kills": 1,
+    "wardScore": 10.586973190307617
+   },
+   "skinID": 0,
+   "skinName": "Bel'Veth",
+   "summonerName": "P1#T",
+   "summonerSpells": {
+    "summonerSpellOne": {
+     "displayName": "Destello",
+     "rawDescription": "GeneratedTip_SummonerSpell_SummonerFlash_Description",
+     "rawDisplayName": "GeneratedTip_SummonerSpell_SummonerFlash_DisplayName"
+    },
+    "summonerSpellTwo": {
+     "displayName": "Castigo Desatado",
+     "rawDescription": "GeneratedTip_SummonerSpell_S5_SummonerSmitePlayerGanker_Description",
+     "rawDisplayName": "GeneratedTip_SummonerSpell_S5_SummonerSmitePlayerGanker_DisplayName"
+    }
+   },
+   "team": "ORDER"
+  },
+  {
+   "championName": "Akali",
+   "isBot": false,
+   "isDead": false,
+   "items": [
+    {
+     "canUse": false,
+     "consumable": false,
+     "count": 1,
+     "displayName": "Sortija de Doran",
+     "itemID": 1056,
+     "price": 400,
+     "rawDescription": "GeneratedTip_Item_1056_Description",
+     "rawDisplayName": "Item_1056_Name",
+     "slot": 0
+    },
+    {
+     "canUse": false,
+     "consumable": false,
+     "count": 1,
+     "displayName": "Zapatos de Lanzahechizos",
+     "itemID": 3175,
+     "price": 0,
+     "rawDescription": "GeneratedTip_Item_3175_Description",
+     "rawDisplayName": "Item_3175_Name",
+     "slot": 1
+    },
+    {
+     "canUse": false,
+     "consumable": false,
+     "count": 1,
+     "displayName": "Descarga Tormentosa",
+     "itemID": 4646,
+     "price": 800,
+     "rawDescription": "GeneratedTip_Item_4646_Description",
+     "rawDisplayName": "Item_4646_Name",
+     "slot": 3
+    },
+    {
+     "canUse": false,
+     "consumable": false,
+     "count": 1,
+     "displayName": "Libro Amplificador",
+     "itemID": 1052,
+     "price": 400,
+     "rawDescription": "GeneratedTip_Item_1052_Description",
+     "rawDisplayName": "Item_1052_Name",
+     "slot": 4
+    },
+    {
+     "canUse": true,
+     "consumable": false,
+     "count": 1,
+     "displayName": "Centinela Invisible",
+     "itemID": 3340,
+     "price": 0,
+     "rawDescription": "GeneratedTip_Item_3340_Description",
+     "rawDisplayName": "Item_3340_Name",
+     "slot": 6
+    }
+   ],
+   "level": 11,
+   "position": "MIDDLE",
+   "rawChampionName": "game_character_displayname_Akali",
+   "rawSkinName": "game_character_displayname_Akali",
+   "respawnTimer": 0.0,
+   "riotId": "P2#T",
+   "riotIdGameName": "P2",
+   "riotIdTagLine": "T",
+   "runes": {
+    "keystone": {
+     "displayName": "Electrocutar",
+     "id": 8112,
+     "rawDescription": "perk_tooltip_Electrocute",
+     "rawDisplayName": "perk_displayname_Electrocute"
+    },
+    "primaryRuneTree": {
+     "displayName": "Dominación",
+     "id": 8100,
+     "rawDescription": "perkstyle_tooltip_7200",
+     "rawDisplayName": "perkstyle_displayname_7200"
+    },
+    "secondaryRuneTree": {
+     "displayName": "Valor",
+     "id": 8400,
+     "rawDescription": "perkstyle_tooltip_7204",
+     "rawDisplayName": "perkstyle_displayname_7204"
+    }
+   },
+   "scores": {
+    "assists": 1,
+    "creepScore": 70,
+    "deaths": 2,
+    "kills": 6,
+    "wardScore": 7.379198551177979
+   },
+   "skinID": 0,
+   "skinName": "Akali",
+   "summonerName": "P2#T",
+   "summonerSpells": {
+    "summonerSpellOne": {
+     "displayName": "Destello",
+     "rawDescription": "GeneratedTip_SummonerSpell_SummonerFlash_Description",
+     "rawDisplayName": "GeneratedTip_SummonerSpell_SummonerFlash_DisplayName"
+    },
+    "summonerSpellTwo": {
+     "displayName": "Ignición",
+     "rawDescription": "GeneratedTip_SummonerSpell_SummonerDot_Description",
+     "rawDisplayName": "GeneratedTip_SummonerSpell_SummonerDot_DisplayName"
+    }
+   },
+   "team": "ORDER"
+  },
+  {
+   "championName": "Caitlyn",
+   "isBot": false,
+   "isDead": false,
+   "items": [
+    {
+     "canUse": false,
+     "consumable": false,
+     "count": 1,
+     "displayName": "Espada de Doran",
+     "itemID": 1055,
+     "price": 450,
+     "rawDescription": "GeneratedTip_Item_1055_Description",
+     "rawDisplayName": "Item_1055_Name",
+     "slot": 0
+    },
+    {
+     "canUse": false,
+     "consumable": false,
+     "count": 1,
+     "displayName": "Hexóptica C44",
+     "itemID": 2523,
+     "price": 275,
+     "rawDescription": "GeneratedTip_Item_2523_Description",
+     "rawDisplayName": "Item_2523_Name",
+     "slot": 1
+    },
+    {
+     "canUse": true,
+     "consumable": false,
+     "count": 1,
+     "displayName": "Centinela Invisible",
+     "itemID": 3340,
+     "price": 0,
+     "rawDescription": "GeneratedTip_Item_3340_Description",
+     "rawDisplayName": "Item_3340_Name",
+     "slot": 6
+    }
+   ],
+   "level": 8,
+   "position": "BOTTOM",
+   "rawChampionName": "game_character_displayname_Caitlyn",
+   "rawSkinName": "game_character_skin_displayname_Caitlyn_48",
+   "respawnTimer": 0.0,
+   "riotId": "P3#T",
+   "riotIdGameName": "P3",
+   "riotIdTagLine": "T",
+   "runes": {
+    "keystone": {
+     "displayName": "Sobre la Marcha",
+     "id": 8021,
+     "rawDescription": "perk_tooltip_FleetFootwork",
+     "rawDisplayName": "perk_displayname_FleetFootwork"
+    },
+    "primaryRuneTree": {
+     "displayName": "Precisión",
+     "id": 8000,
+     "rawDescription": "perkstyle_tooltip_7201",
+     "rawDisplayName": "perkstyle_displayname_7201"
+    },
+    "secondaryRuneTree": {
+     "displayName": "Brujería",
+     "id": 8200,
+     "rawDescription": "perkstyle_tooltip_7202",
+     "rawDisplayName": "perkstyle_displayname_7202"
+    }
+   },
+   "scores": {
+    "assists": 1,
+    "creepScore": 80,
+    "deaths": 3,
+    "kills": 3,
+    "wardScore": 5.823469161987305
+   },
+   "skinID": 48,
+   "skinName": "Caitlyn DRX",
+   "summonerName": "P3#T",
+   "summonerSpells": {
+    "summonerSpellOne": {
+     "displayName": "Destello",
+     "rawDescription": "GeneratedTip_SummonerSpell_SummonerFlash_Description",
+     "rawDisplayName": "GeneratedTip_SummonerSpell_SummonerFlash_DisplayName"
+    },
+    "summonerSpellTwo": {
+     "displayName": "Barrera",
+     "rawDescription": "GeneratedTip_SummonerSpell_SummonerBarrier_Description",
+     "rawDisplayName": "GeneratedTip_SummonerSpell_SummonerBarrier_DisplayName"
+    }
+   },
+   "team": "ORDER"
+  },
+  {
+   "championName": "Mel",
+   "isBot": false,
+   "isDead": false,
+   "items": [
+    {
+     "canUse": true,
+     "consumable": false,
+     "count": 1,
+     "displayName": "Brújula Rúnica",
+     "itemID": 3866,
+     "price": 400,
+     "rawDescription": "GeneratedTip_Item_3866_Description",
+     "rawDisplayName": "Item_3866_Name",
+     "slot": 0
+    },
+    {
+     "canUse": false,
+     "consumable": false,
+     "count": 1,
+     "displayName": "Cenizas Predestinadas",
+     "itemID": 2508,
+     "price": 500,
+     "rawDescription": "GeneratedTip_Item_2508_Description",
+     "rawDisplayName": "Item_2508_Name",
+     "slot": 1
+    },
+    {
+     "canUse": false,
+     "consumable": false,
+     "count": 1,
+     "displayName": "Botas",
+     "itemID": 1001,
+     "price": 300,
+     "rawDescription": "GeneratedTip_Item_1001_Description",
+     "rawDisplayName": "Item_1001_Name",
+     "slot": 2
+    },
+    {
+     "canUse": false,
+     "consumable": false,
+     "count": 1,
+     "displayName": "Antifaz Embrujado",
+     "itemID": 3147,
+     "price": 500,
+     "rawDescription": "GeneratedTip_Item_3147_Description",
+     "rawDisplayName": "Item_3147_Name",
+     "slot": 3
+    },
+    {
+     "canUse": true,
+     "consumable": false,
+     "count": 1,
+     "displayName": "Lente del Oráculo",
+     "itemID": 3364,
+     "price": 0,
+     "rawDescription": "GeneratedTip_Item_3364_Description",
+     "rawDisplayName": "Item_3364_Name",
+     "slot": 6
+    }
+   ],
+   "level": 6,
+   "position": "UTILITY",
+   "rawChampionName": "game_character_displayname_Mel",
+   "rawSkinName": "game_character_skin_displayname_Mel_12",
+   "respawnTimer": 0.0,
+   "riotId": "P4#T",
+   "riotIdGameName": "P4",
+   "riotIdTagLine": "T",
+   "runes": {
+    "keystone": {
+     "displayName": "Cosecha Oscura",
+     "id": 8128,
+     "rawDescription": "perk_tooltip_DarkHarvest",
+     "rawDisplayName": "perk_displayname_DarkHarvest"
+    },
+    "primaryRuneTree": {
+     "displayName": "Dominación",
+     "id": 8100,
+     "rawDescription": "perkstyle_tooltip_7200",
+     "rawDisplayName": "perkstyle_displayname_7200"
+    },
+    "secondaryRuneTree": {
+     "displayName": "Brujería",
+     "id": 8200,
+     "rawDescription": "perkstyle_tooltip_7202",
+     "rawDisplayName": "perkstyle_displayname_7202"
+    }
+   },
+   "scores": {
+    "assists": 1,
+    "creepScore": 10,
+    "deaths": 5,
+    "kills": 1,
+    "wardScore": 27.491334915161136
+   },
+   "skinID": 12,
+   "skinName": "Mel Aquelarre",
+   "summonerName": "P4#T",
+   "summonerSpells": {
+    "summonerSpellOne": {
+     "displayName": "Destello",
+     "rawDescription": "GeneratedTip_SummonerSpell_SummonerFlash_Description",
+     "rawDisplayName": "GeneratedTip_SummonerSpell_SummonerFlash_DisplayName"
+    },
+    "summonerSpellTwo": {
+     "displayName": "Extenuación",
+     "rawDescription": "GeneratedTip_SummonerSpell_SummonerExhaust_Description",
+     "rawDisplayName": "GeneratedTip_SummonerSpell_SummonerExhaust_DisplayName"
+    }
+   },
+   "team": "ORDER"
+  },
+  {
+   "championName": "Garen",
+   "isBot": false,
+   "isDead": false,
+   "items": [
+    {
+     "canUse": true,
+     "consumable": true,
+     "count": 1,
+     "displayName": "Centinela de Control",
+     "itemID": 2055,
+     "price": 75,
+     "rawDescription": "GeneratedTip_Item_2055_Description",
+     "rawDisplayName": "Item_2055_Name",
+     "slot": 0
+    },
+    {
+     "canUse": true,
+     "consumable": false,
+     "count": 1,
+     "displayName": "Poción Reutilizable",
+     "itemID": 2031,
+     "price": 150,
+     "rawDescription": "GeneratedTip_Item_2031_Description",
+     "rawDisplayName": "Item_2031_Name",
+     "slot": 1
+    },
+    {
+     "canUse": true,
+     "consumable": false,
+     "count": 1,
+     "displayName": "Tiamat",
+     "itemID": 3077,
+     "price": 500,
+     "rawDescription": "GeneratedTip_Item_3077_Description",
+     "rawDisplayName": "Item_3077_Name",
+     "slot": 2
+    },
+    {
+     "canUse": false,
+     "consumable": false,
+     "count": 1,
+     "displayName": "Escudo de Doran",
+     "itemID": 1054,
+     "price": 450,
+     "rawDescription": "GeneratedTip_Item_1054_Description",
+     "rawDisplayName": "Item_1054_Name",
+     "slot": 3
+    },
+    {
+     "canUse": false,
+     "consumable": false,
+     "count": 1,
+     "displayName": "Bacteriófago",
+     "itemID": 3044,
+     "price": 350,
+     "rawDescription": "GeneratedTip_Item_3044_Description",
+     "rawDisplayName": "Item_3044_Name",
+     "slot": 4
+    },
+    {
+     "canUse": false,
+     "consumable": false,
+     "count": 1,
+     "displayName": "Grebas del Berserker",
+     "itemID": 3006,
+     "price": 300,
+     "rawDescription": "GeneratedTip_Item_3006_Description",
+     "rawDisplayName": "Item_3006_Name",
+     "slot": 5
+    },
+    {
+     "canUse": true,
+     "consumable": false,
+     "count": 1,
+     "displayName": "Centinela Invisible",
+     "itemID": 3340,
+     "price": 0,
+     "rawDescription": "GeneratedTip_Item_3340_Description",
+     "rawDisplayName": "Item_3340_Name",
+     "slot": 6
+    }
+   ],
+   "level": 10,
+   "position": "TOP",
+   "rawChampionName": "game_character_displayname_Garen",
+   "rawSkinName": "game_character_skin_displayname_Garen_11",
+   "respawnTimer": 0.0,
+   "riotId": "P5#T",
+   "riotIdGameName": "P5",
+   "riotIdTagLine": "T",
+   "runes": {
+    "keystone": {
+     "displayName": "Conquistador",
+     "id": 8010,
+     "rawDescription": "perk_tooltip_Conqueror",
+     "rawDisplayName": "perk_displayname_Conqueror"
+    },
+    "primaryRuneTree": {
+     "displayName": "Precisión",
+     "id": 8000,
+     "rawDescription": "perkstyle_tooltip_7201",
+     "rawDisplayName": "perkstyle_displayname_7201"
+    },
+    "secondaryRuneTree": {
+     "displayName": "Brujería",
+     "id": 8200,
+     "rawDescription": "perkstyle_tooltip_7202",
+     "rawDisplayName": "perkstyle_displayname_7202"
+    }
+   },
+   "scores": {
+    "assists": 0,
+    "creepScore": 60,
+    "deaths": 4,
+    "kills": 3,
+    "wardScore": 7.765103340148926
+   },
+   "skinID": 11,
+   "skinName": "Garen Reinos en Guerra",
+   "summonerName": "P5#T",
+   "summonerSpells": {
+    "summonerSpellOne": {
+     "displayName": "Ignición",
+     "rawDescription": "GeneratedTip_SummonerSpell_SummonerDot_Description",
+     "rawDisplayName": "GeneratedTip_SummonerSpell_SummonerDot_DisplayName"
+    },
+    "summonerSpellTwo": {
+     "displayName": "Destello",
+     "rawDescription": "GeneratedTip_SummonerSpell_SummonerFlash_Description",
+     "rawDisplayName": "GeneratedTip_SummonerSpell_SummonerFlash_DisplayName"
+    }
+   },
+   "team": "CHAOS"
+  },
+  {
+   "championName": "Nunu y Willump",
+   "isBot": false,
+   "isDead": false,
+   "items": [
+    {
+     "canUse": false,
+     "consumable": false,
+     "count": 1,
+     "displayName": "Cría de Trotabrisas",
+     "itemID": 1102,
+     "price": 450,
+     "rawDescription": "GeneratedTip_Item_1102_Description",
+     "rawDisplayName": "Item_1102_Name",
+     "slot": 0
+    },
+    {
+     "canUse": false,
+     "consumable": false,
+     "count": 1,
+     "displayName": "Antifaz Embrujado",
+     "itemID": 3147,
+     "price": 500,
+     "rawDescription": "GeneratedTip_Item_3147_Description",
+     "rawDisplayName": "Item_3147_Name",
+     "slot": 1
+    },
+    {
+     "canUse": true,
+     "consumable": true,
+     "count": 2,
+     "displayName": "Poción de Vida",
+     "itemID": 2003,
+     "price": 50,
+     "rawDescription": "GeneratedTip_Item_2003_Description",
+     "rawDisplayName": "Item_2003_Name",
+     "slot": 2
+    },
+    {
+     "canUse": false,
+     "consumable": false,
+     "count": 1,
+     "displayName": "Cenizas Predestinadas",
+     "itemID": 2508,
+     "price": 500,
+     "rawDescription": "GeneratedTip_Item_2508_Description",
+     "rawDisplayName": "Item_2508_Name",
+     "slot": 3
+    },
+    {
+     "canUse": false,
+     "consumable": false,
+     "count": 1,
+     "displayName": "Botas",
+     "itemID": 1001,
+     "price": 300,
+     "rawDescription": "GeneratedTip_Item_1001_Description",
+     "rawDisplayName": "Item_1001_Name",
+     "slot": 5
+    },
+    {
+     "canUse": true,
+     "consumable": false,
+     "count": 1,
+     "displayName": "Lente del Oráculo",
+     "itemID": 3364,
+     "price": 0,
+     "rawDescription": "GeneratedTip_Item_3364_Description",
+     "rawDisplayName": "Item_3364_Name",
+     "slot": 6
+    }
+   ],
+   "level": 8,
+   "position": "JUNGLE",
+   "rawChampionName": "game_character_displayname_Nunu",
+   "rawSkinName": "game_character_displayname_Nunu",
+   "respawnTimer": 0.0,
+   "riotId": "P6#T",
+   "riotIdGameName": "P6",
+   "riotIdTagLine": "T",
+   "runes": {
+    "keystone": {
+     "displayName": "Arrebato del Cabalgatormentas",
+     "id": 8230,
+     "rawDescription": "perk_tooltip_PhaseRush",
+     "rawDisplayName": "perk_displayname_PhaseRush"
+    },
+    "primaryRuneTree": {
+     "displayName": "Brujería",
+     "id": 8200,
+     "rawDescription": "perkstyle_tooltip_7202",
+     "rawDisplayName": "perkstyle_displayname_7202"
+    },
+    "secondaryRuneTree": {
+     "displayName": "Dominación",
+     "id": 8100,
+     "rawDescription": "perkstyle_tooltip_7200",
+     "rawDisplayName": "perkstyle_displayname_7200"
+    }
+   },
+   "scores": {
+    "assists": 8,
+    "creepScore": 0,
+    "deaths": 4,
+    "kills": 1,
+    "wardScore": 12.661503791809082
+   },
+   "skinID": 0,
+   "skinName": "Nunu y Willump",
+   "summonerName": "P6#T",
+   "summonerSpells": {
+    "summonerSpellOne": {
+     "displayName": "Destello",
+     "rawDescription": "GeneratedTip_SummonerSpell_SummonerFlash_Description",
+     "rawDisplayName": "GeneratedTip_SummonerSpell_SummonerFlash_DisplayName"
+    },
+    "summonerSpellTwo": {
+     "displayName": "Castigo Desatado",
+     "rawDescription": "GeneratedTip_SummonerSpell_S5_SummonerSmitePlayerGanker_Description",
+     "rawDisplayName": "GeneratedTip_SummonerSpell_S5_SummonerSmitePlayerGanker_DisplayName"
+    }
+   },
+   "team": "CHAOS"
+  },
+  {
+   "championName": "Sion",
+   "isBot": false,
+   "isDead": false,
+   "items": [
+    {
+     "canUse": false,
+     "consumable": false,
+     "count": 1,
+     "displayName": "Resplandor Vacío",
+     "itemID": 6664,
+     "price": 650,
+     "rawDescription": "GeneratedTip_Item_6664_Description",
+     "rawDisplayName": "Item_6664_Name",
+     "slot": 0
+    },
+    {
+     "canUse": false,
+     "consumable": false,
+     "count": 1,
+     "displayName": "Cinturón de Gigante",
+     "itemID": 1011,
+     "price": 500,
+     "rawDescription": "GeneratedTip_Item_1011_Description",
+     "rawDisplayName": "Item_1011_Name",
+     "slot": 1
+    },
+    {
+     "canUse": false,
+     "consumable": false,
+     "count": 1,
+     "displayName": "Sacrificar",
+     "itemID": 1083,
+     "price": 450,
+     "rawDescription": "GeneratedTip_Item_1083_Description",
+     "rawDisplayName": "Item_1083_Name",
+     "slot": 2
+    },
+    {
+     "canUse": false,
+     "consumable": false,
+     "count": 1,
+     "displayName": "Botas",
+     "itemID": 1001,
+     "price": 300,
+     "rawDescription": "GeneratedTip_Item_1001_Description",
+     "rawDisplayName": "Item_1001_Name",
+     "slot": 3
+    },
+    {
+     "canUse": false,
+     "consumable": false,
+     "count": 1,
+     "displayName": "Cristal de Rubí",
+     "itemID": 1028,
+     "price": 400,
+     "rawDescription": "GeneratedTip_Item_1028_Description",
+     "rawDisplayName": "Item_1028_Name",
+     "slot": 4
+    },
+    {
+     "canUse": true,
+     "consumable": false,
+     "count": 1,
+     "displayName": "Centinela Invisible",
+     "itemID": 3340,
+     "price": 0,
+     "rawDescription": "GeneratedTip_Item_3340_Description",
+     "rawDisplayName": "Item_3340_Name",
+     "slot": 6
+    }
+   ],
+   "level": 10,
+   "position": "MIDDLE",
+   "rawChampionName": "game_character_displayname_Sion",
+   "rawSkinName": "game_character_skin_displayname_Sion_3",
+   "respawnTimer": 0.0,
+   "riotId": "P7#T",
+   "riotIdGameName": "P7",
+   "riotIdTagLine": "T",
+   "runes": {
+    "keystone": {
+     "displayName": "Arrebato del Cabalgatormentas",
+     "id": 8230,
+     "rawDescription": "perk_tooltip_PhaseRush",
+     "rawDisplayName": "perk_displayname_PhaseRush"
+    },
+    "primaryRuneTree": {
+     "displayName": "Brujería",
+     "id": 8200,
+     "rawDescription": "perkstyle_tooltip_7202",
+     "rawDisplayName": "perkstyle_displayname_7202"
+    },
+    "secondaryRuneTree": {
+     "displayName": "Valor",
+     "id": 8400,
+     "rawDescription": "perkstyle_tooltip_7204",
+     "rawDisplayName": "perkstyle_displayname_7204"
+    }
+   },
+   "scores": {
+    "assists": 2,
+    "creepScore": 100,
+    "deaths": 5,
+    "kills": 2,
+    "wardScore": 3.612086296081543
+   },
+   "skinID": 3,
+   "skinName": "Sion Leñador",
+   "summonerName": "P7#T",
+   "summonerSpells": {
+    "summonerSpellOne": {
+     "displayName": "Destello",
+     "rawDescription": "GeneratedTip_SummonerSpell_SummonerFlash_Description",
+     "rawDisplayName": "GeneratedTip_SummonerSpell_SummonerFlash_DisplayName"
+    },
+    "summonerSpellTwo": {
+     "displayName": "Teleportación Desatada",
+     "rawDescription": "GeneratedTip_SummonerSpell_S12_SummonerTeleportUpgrade_Description",
+     "rawDisplayName": "GeneratedTip_SummonerSpell_S12_SummonerTeleportUpgrade_DisplayName"
+    }
+   },
+   "team": "CHAOS"
+  },
+  {
+   "championName": "Vladimir",
+   "isBot": false,
+   "isDead": false,
+   "items": [
+    {
+     "canUse": false,
+     "consumable": false,
+     "count": 1,
+     "displayName": "Descarga Tormentosa",
+     "itemID": 4646,
+     "price": 800,
+     "rawDescription": "GeneratedTip_Item_4646_Description",
+     "rawDisplayName": "Item_4646_Name",
+     "slot": 0
+    },
+    {
+     "canUse": true,
+     "consumable": true,
+     "count": 2,
+     "displayName": "Poción de Vida",
+     "itemID": 2003,
+     "price": 50,
+     "rawDescription": "GeneratedTip_Item_2003_Description",
+     "rawDisplayName": "Item_2003_Name",
+     "slot": 1
+    },
+    {
+     "canUse": false,
+     "consumable": false,
+     "count": 1,
+     "displayName": "Mena Brillante",
+     "itemID": 2022,
+     "price": 250,
+     "rawDescription": "GeneratedTip_Item_2022_Description",
+     "rawDisplayName": "Item_2022_Name",
+     "slot": 2
+    },
+    {
+     "canUse": true,
+     "consumable": false,
+     "count": 1,
+     "displayName": "Lente del Oráculo",
+     "itemID": 3364,
+     "price": 0,
+     "rawDescription": "GeneratedTip_Item_3364_Description",
+     "rawDisplayName": "Item_3364_Name",
+     "slot": 6
+    }
+   ],
+   "level": 8,
+   "position": "BOTTOM",
+   "rawChampionName": "game_character_displayname_Vladimir",
+   "rawSkinName": "game_character_skin_displayname_Vladimir_2",
+   "respawnTimer": 0.0,
+   "riotId": "P8#T",
+   "riotIdGameName": "P8",
+   "riotIdTagLine": "T",
+   "runes": {
+    "keystone": {
+     "displayName": "Arrebato del Cabalgatormentas",
+     "id": 8230,
+     "rawDescription": "perk_tooltip_PhaseRush",
+     "rawDisplayName": "perk_displayname_PhaseRush"
+    },
+    "primaryRuneTree": {
+     "displayName": "Brujería",
+     "id": 8200,
+     "rawDescription": "perkstyle_tooltip_7202",
+     "rawDisplayName": "perkstyle_displayname_7202"
+    },
+    "secondaryRuneTree": {
+     "displayName": "Precisión",
+     "id": 8000,
+     "rawDescription": "perkstyle_tooltip_7201",
+     "rawDisplayName": "perkstyle_displayname_7201"
+    }
+   },
+   "scores": {
+    "assists": 3,
+    "creepScore": 60,
+    "deaths": 3,
+    "kills": 6,
+    "wardScore": 15.257942199707031
+   },
+   "skinID": 2,
+   "skinName": "Marqués Vladimir",
+   "summonerName": "P8#T",
+   "summonerSpells": {
+    "summonerSpellOne": {
+     "displayName": "Fantasma",
+     "rawDescription": "GeneratedTip_SummonerSpell_SummonerHaste_Description",
+     "rawDisplayName": "GeneratedTip_SummonerSpell_SummonerHaste_DisplayName"
+    },
+    "summonerSpellTwo": {
+     "displayName": "Destello",
+     "rawDescription": "GeneratedTip_SummonerSpell_SummonerFlash_Description",
+     "rawDisplayName": "GeneratedTip_SummonerSpell_SummonerFlash_DisplayName"
+    }
+   },
+   "team": "CHAOS"
+  },
+  {
+   "championName": "Morgana",
+   "isBot": false,
+   "isDead": false,
+   "items": [
+    {
+     "canUse": true,
+     "consumable": false,
+     "count": 1,
+     "displayName": "Recompensa Mundial",
+     "itemID": 3867,
+     "price": 400,
+     "rawDescription": "GeneratedTip_Item_3867_Description",
+     "rawDisplayName": "Item_3867_Name",
+     "slot": 0
+    },
+    {
+     "canUse": false,
+     "consumable": false,
+     "count": 1,
+     "displayName": "Botas Jonias de la Lucidez",
+     "itemID": 3158,
+     "price": 350,
+     "rawDescription": "GeneratedTip_Item_3158_Description",
+     "rawDisplayName": "Item_3158_Name",
+     "slot": 1
+    },
+    {
+     "canUse": false,
+     "consumable": false,
+     "count": 1,
+     "displayName": "Cetro de Cristal de Rylai",
+     "itemID": 3116,
+     "price": 450,
+     "rawDescription": "GeneratedTip_Item_3116_Description",
+     "rawDisplayName": "Item_3116_Name",
+     "slot": 2
+    },
+    {
+     "canUse": false,
+     "consumable": false,
+     "count": 1,
+     "displayName": "Libro Amplificador",
+     "itemID": 1052,
+     "price": 400,
+     "rawDescription": "GeneratedTip_Item_1052_Description",
+     "rawDisplayName": "Item_1052_Name",
+     "slot": 3
+    },
+    {
+     "canUse": true,
+     "consumable": false,
+     "count": 1,
+     "displayName": "Lente del Oráculo",
+     "itemID": 3364,
+     "price": 0,
+     "rawDescription": "GeneratedTip_Item_3364_Description",
+     "rawDisplayName": "Item_3364_Name",
+     "slot": 6
+    }
+   ],
+   "level": 8,
+   "position": "UTILITY",
+   "rawChampionName": "game_character_displayname_Morgana",
+   "rawSkinName": "game_character_skin_displayname_Morgana_16",
+   "respawnTimer": 0.0,
+   "riotId": "P9#T",
+   "riotIdGameName": "P9",
+   "riotIdTagLine": "T",
+   "runes": {
+    "keystone": {
+     "displayName": "Cometa Arcano",
+     "id": 8229,
+     "rawDescription": "perk_tooltip_ArcaneComet",
+     "rawDisplayName": "perk_displayname_ArcaneComet"
+    },
+    "primaryRuneTree": {
+     "displayName": "Brujería",
+     "id": 8200,
+     "rawDescription": "perkstyle_tooltip_7202",
+     "rawDisplayName": "perkstyle_displayname_7202"
+    },
+    "secondaryRuneTree": {
+     "displayName": "Precisión",
+     "id": 8000,
+     "rawDescription": "perkstyle_tooltip_7201",
+     "rawDisplayName": "perkstyle_displayname_7201"
+    }
+   },
+   "scores": {
+    "assists": 5,
+    "creepScore": 40,
+    "deaths": 0,
+    "kills": 3,
+    "wardScore": 37.15038299560547
+   },
+   "skinID": 16,
+   "skinName": "Morgana Espina Negra (Obsidiana)",
+   "summonerName": "P9#T",
+   "summonerSpells": {
+    "summonerSpellOne": {
+     "displayName": "Destello",
+     "rawDescription": "GeneratedTip_SummonerSpell_SummonerFlash_Description",
+     "rawDisplayName": "GeneratedTip_SummonerSpell_SummonerFlash_DisplayName"
+    },
+    "summonerSpellTwo": {
+     "displayName": "Extenuación",
+     "rawDescription": "GeneratedTip_SummonerSpell_SummonerExhaust_Description",
+     "rawDisplayName": "GeneratedTip_SummonerSpell_SummonerExhaust_DisplayName"
+    }
+   },
+   "team": "CHAOS"
+  }
+ ],
+ "events": {
+  "Events": [
+   {
+    "EventID": 0,
+    "EventName": "GameStart",
+    "EventTime": 0.03479519858956337
+   },
+   {
+    "EventID": 1,
+    "EventName": "MinionsSpawning",
+    "EventTime": 30.04726219177246
+   },
+   {
+    "Assisters": [],
+    "EventID": 2,
+    "EventName": "ChampionKill",
+    "EventTime": 85.80606079101562,
+    "KillerName": "P0",
+    "VictimName": "P5"
+   },
+   {
+    "EventID": 3,
+    "EventName": "FirstBlood",
+    "EventTime": 85.80606079101562,
+    "Recipient": "P0"
+   },
+   {
+    "Assisters": [],
+    "EventID": 4,
+    "EventName": "ChampionKill",
+    "EventTime": 126.31307983398438,
+    "KillerName": "P2",
+    "VictimName": "P7"
+   },
+   {
+    "Assisters": [],
+    "EventID": 5,
+    "EventName": "ChampionKill",
+    "EventTime": 150.2978973388672,
+    "KillerName": "P3",
+    "VictimName": "P8"
+   },
+   {
+    "Assisters": [
+     "P6",
+     "P8"
+    ],
+    "EventID": 6,
+    "EventName": "ChampionKill",
+    "EventTime": 153.50376892089844,
+    "KillerName": "P9",
+    "VictimName": "P4"
+   },
+   {
+    "Assisters": [
+     "P2"
+    ],
+    "EventID": 7,
+    "EventName": "ChampionKill",
+    "EventTime": 182.2812652587891,
+    "KillerName": "P1",
+    "VictimName": "P7"
+   },
+   {
+    "Assisters": [
+     "P1"
+    ],
+    "EventID": 8,
+    "EventName": "ChampionKill",
+    "EventTime": 184.1748962402344,
+    "KillerName": "P2",
+    "VictimName": "P6"
+   },
+   {
+    "Assisters": [
+     "P6"
+    ],
+    "EventID": 9,
+    "EventName": "ChampionKill",
+    "EventTime": 184.34396362304688,
+    "KillerName": "P7",
+    "VictimName": "P1"
+   },
+   {
+    "Assisters": [
+     "P6"
+    ],
+    "EventID": 10,
+    "EventName": "ChampionKill",
+    "EventTime": 186.37449645996097,
+    "KillerName": "P7",
+    "VictimName": "P2"
+   },
+   {
+    "EventID": 11,
+    "EventName": "Multikill",
+    "EventTime": 186.37449645996097,
+    "KillStreak": 2,
+    "KillerName": "P7"
+   },
+   {
+    "Assisters": [],
+    "EventID": 12,
+    "EventName": "ChampionKill",
+    "EventTime": 280.0258483886719,
+    "KillerName": "P2",
+    "VictimName": "P7"
+   },
+   {
+    "Assisters": [
+     "P1"
+    ],
+    "EventID": 13,
+    "EventName": "ChampionKill",
+    "EventTime": 356.4350280761719,
+    "KillerName": "P2",
+    "VictimName": "P6"
+   },
+   {
+    "Assisters": [
+     "P6",
+     "P7"
+    ],
+    "EventID": 14,
+    "EventName": "ChampionKill",
+    "EventTime": 359.10418701171875,
+    "KillerName": "P5",
+    "VictimName": "P1"
+   },
+   {
+    "Assisters": [
+     "P6",
+     "P7"
+    ],
+    "EventID": 15,
+    "EventName": "ChampionKill",
+    "EventTime": 368.6526184082031,
+    "KillerName": "P5",
+    "VictimName": "P2"
+   },
+   {
+    "EventID": 16,
+    "EventName": "Multikill",
+    "EventTime": 368.6526184082031,
+    "KillStreak": 2,
+    "KillerName": "P5"
+   },
+   {
+    "Assisters": [
+     "P9"
+    ],
+    "EventID": 17,
+    "EventName": "ChampionKill",
+    "EventTime": 375.99908447265625,
+    "KillerName": "P8",
+    "VictimName": "P3"
+   },
+   {
+    "Assisters": [
+     "P3"
+    ],
+    "EventID": 18,
+    "EventName": "ChampionKill",
+    "EventTime": 382.6838989257813,
+    "KillerName": "P4",
+    "VictimName": "P8"
+   },
+   {
+    "Assisters": [
+     "P8"
+    ],
+    "EventID": 19,
+    "EventName": "ChampionKill",
+    "EventTime": 383.7954406738281,
+    "KillerName": "P9",
+    "VictimName": "P4"
+   },
+   {
+    "Assisters": [
+     "P7"
+    ],
+    "DragonType": "Water",
+    "EventID": 20,
+    "EventName": "DragonKill",
+    "EventTime": 428.2987365722656,
+    "KillerName": "P6",
+    "Stolen": "False"
+   },
+   {
+    "Assisters": [],
+    "EventID": 21,
+    "EventName": "ChampionKill",
+    "EventTime": 440.2953796386719,
+    "KillerName": "P0",
+    "VictimName": "P5"
+   },
+   {
+    "Assisters": [
+     "P6",
+     "P8"
+    ],
+    "EventID": 22,
+    "EventName": "ChampionKill",
+    "EventTime": 461.048095703125,
+    "KillerName": "P9",
+    "VictimName": "P4"
+   },
+   {
+    "Assisters": [
+     "P6",
+     "P9"
+    ],
+    "EventID": 23,
+    "EventName": "ChampionKill",
+    "EventTime": 462.464111328125,
+    "KillerName": "P8",
+    "VictimName": "P3"
+   },
+   {
+    "Assisters": [],
+    "EventID": 24,
+    "EventName": "HordeKill",
+    "EventTime": 498.7530822753906,
+    "KillerName": "P1",
+    "Stolen": "False"
+   },
+   {
+    "Assisters": [],
+    "EventID": 25,
+    "EventName": "ChampionKill",
+    "EventTime": 506.6341857910156,
+    "KillerName": "P0",
+    "VictimName": "P5"
+   },
+   {
+    "Assisters": [],
+    "EventID": 26,
+    "EventName": "HordeKill",
+    "EventTime": 509.7734375,
+    "KillerName": "P1",
+    "Stolen": "False"
+   },
+   {
+    "Assisters": [],
+    "EventID": 27,
+    "EventName": "HordeKill",
+    "EventTime": 514.0135498046875,
+    "KillerName": "P1",
+    "Stolen": "False"
+   },
+   {
+    "Assisters": [],
+    "EventID": 28,
+    "EventName": "ChampionKill",
+    "EventTime": 521.0321044921875,
+    "KillerName": "P2",
+    "VictimName": "P7"
+   },
+   {
+    "Assisters": [
+     "P1"
+    ],
+    "EventID": 29,
+    "EventName": "ChampionKill",
+    "EventTime": 575.8984985351562,
+    "KillerName": "P3",
+    "VictimName": "P6"
+   },
+   {
+    "Assisters": [
+     "P9"
+    ],
+    "EventID": 30,
+    "EventName": "ChampionKill",
+    "EventTime": 608.8618774414062,
+    "KillerName": "P8",
+    "VictimName": "P3"
+   },
+   {
+    "Assisters": [],
+    "EventID": 31,
+    "EventName": "ChampionKill",
+    "EventTime": 612.916015625,
+    "KillerName": "P5",
+    "VictimName": "P0"
+   },
+   {
+    "Assisters": [
+     "P9"
+    ],
+    "EventID": 32,
+    "EventName": "ChampionKill",
+    "EventTime": 617.1011352539062,
+    "KillerName": "P8",
+    "VictimName": "P1"
+   },
+   {
+    "EventID": 33,
+    "EventName": "Multikill",
+    "EventTime": 617.1011352539062,
+    "KillStreak": 2,
+    "KillerName": "P8"
+   },
+   {
+    "Assisters": [
+     "P6"
+    ],
+    "EventID": 34,
+    "EventName": "ChampionKill",
+    "EventTime": 627.3799438476562,
+    "KillerName": "P8",
+    "VictimName": "P4"
+   },
+   {
+    "Assisters": [],
+    "EventID": 35,
+    "EventName": "TurretKilled",
+    "EventTime": 683.4359741210938,
+    "KillerName": "P0",
+    "TurretKilled": "Turret_TChaos_L2_P3_2521511112_0_1073742026"
+   },
+   {
+    "EventID": 36,
+    "EventName": "FirstBrick",
+    "EventTime": 683.4359741210938,
+    "KillerName": "P0"
+   },
+   {
+    "Assisters": [],
+    "EventID": 37,
+    "EventName": "ChampionKill",
+    "EventTime": 698.10400390625,
+    "KillerName": "P0",
+    "VictimName": "P6"
+   },
+   {
+    "Assisters": [],
+    "EventID": 38,
+    "EventName": "ChampionKill",
+    "EventTime": 730.4978637695312,
+    "KillerName": "P8",
+    "VictimName": "P4"
+   },
+   {
+    "Assisters": [],
+    "EventID": 39,
+    "EventName": "ChampionKill",
+    "EventTime": 732.3652954101562,
+    "KillerName": "P0",
+    "VictimName": "P5"
+   },
+   {
+    "Assisters": [
+     "P1",
+     "P4"
+    ],
+    "EventID": 40,
+    "EventName": "ChampionKill",
+    "EventTime": 734.9424438476562,
+    "KillerName": "P3",
+    "VictimName": "P8"
+   },
+   {
+    "Assisters": [
+     "P9"
+    ],
+    "EventID": 41,
+    "EventName": "ChampionKill",
+    "EventTime": 747.6997680664062,
+    "KillerName": "P6",
+    "VictimName": "P0"
+   },
+   {
+    "Assisters": [],
+    "DragonType": "Air",
+    "EventID": 42,
+    "EventName": "DragonKill",
+    "EventTime": 762.7403564453125,
+    "KillerName": "P1",
+    "Stolen": "False"
+   },
+   {
+    "Assisters": [],
+    "EventID": 43,
+    "EventName": "ChampionKill",
+    "EventTime": 773.2119140625,
+    "KillerName": "P2",
+    "VictimName": "P7"
+   }
+  ]
+ },
+ "gameData": {
+  "gameMode": "CLASSIC",
+  "gameTime": 833.8533325195312,
+  "mapName": "Map11",
+  "mapNumber": 11,
+  "mapTerrain": "Default"
+ }
+}
