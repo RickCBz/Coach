@@ -171,6 +171,43 @@ fn win_condition_names_who_carries_each_team() {
     assert_eq!(champs(&w2.allies), ["Yone"]);
 }
 
+#[test]
+fn tips_about_what_i_carry() {
+    use coach::{LiveItem, Note};
+    let cat = catalog();
+    let base = real("belveth-min27-2.json");
+    let notes = |g: &LiveGame| coach::advise(g, &cat, crate::ddragon::builds()).unwrap().notes;
+    fn me(g: &mut LiveGame) -> &mut Vec<LiveItem> {
+        &mut g.all_players.iter_mut().find(|p| p.champion_name == "Bel'Veth").unwrap().items
+    }
+    let item = |id: i64| LiveItem { item_id: id };
+
+    // Tal cual: jungla sin Centinela de Control desde el minuto 10.
+    assert_eq!(notes(&base), [Note::ControlWard { item: "Centinela de Control".into() }]);
+
+    // Rabadon en Bel'Veth: su daño es físico y no lo arma nunca.
+    let mut g = base.clone();
+    me(&mut g).push(item(3089));
+    assert_eq!(notes(&g)[0], Note::Unfit { item: "Sombrero Mortífero de Rabadon".into(), champ: "Bel'Veth".into(), need: "ad" });
+
+    // Robo de vida (Espada del Rey Arruinado) contra dos cortacuras (Garen ya tiene Recordatorio Mortal).
+    let mut g = base.clone();
+    g.all_players.iter_mut().find(|p| p.champion_name == "Sion").unwrap().items.push(item(3075));
+    assert_eq!(notes(&g)[0], Note::AntiHeal { count: 2 });
+
+    // Sin botas en el minuto 27.
+    let mut g = base.clone();
+    me(&mut g).retain(|i| i.item_id != 3111);
+    assert!(notes(&g).contains(&Note::NoBoots));
+
+    // Inventario lleno con un Doran: considera venderlo. Nunca más de dos tips.
+    let mut g = base.clone();
+    me(&mut g).push(item(1055));
+    let n = notes(&g);
+    assert!(n.contains(&Note::Starter { item: "Espada de Doran".into() }), "{n:?}");
+    assert!(n.len() <= 2);
+}
+
 /// Para afinar reglas: muestra el panel de cada captura de una carpeta (las de `%LOCALAPPDATA%\pe.lcoach.app\capturas`).
 /// `LCOACH_REPLAY=<carpeta> cargo test replay -- --ignored --nocapture`
 #[test]

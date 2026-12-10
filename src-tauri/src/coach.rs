@@ -335,6 +335,22 @@ pub struct WinCondition {
     pub objectives: Vec<(Objective, u32)>,
 }
 
+/// Avisos sobre lo que ya llevo, del más importante al menos. La vista arma la frase.
+#[derive(Serialize, Clone, PartialEq, Debug)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub enum Note {
+    /// Un ítem que mi campeón no arma: `need` es lo que le sirve ("ad", "ap" o "damage" si el ítem es de tanque).
+    Unfit { item: String, champ: String, need: &'static str },
+    /// Llevo curación y `count` enemigos tienen cortacuras.
+    AntiHeal { count: u32 },
+    /// Mis botas no encajan con el daño enemigo; `magic`: casi todo es mágico.
+    Boots { have: String, better: String, magic: bool },
+    NoBoots,
+    /// Inventario lleno con un ítem inicial.
+    Starter { item: String },
+    ControlWard { item: String },
+}
+
 #[derive(Serialize, Clone, PartialEq, Debug)]
 pub struct Advice {
     pub title: Title,
@@ -343,6 +359,8 @@ pub struct Advice {
     pub gold: Option<Gold>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub win: Option<WinCondition>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub notes: Vec<Note>,
 }
 
 // --- Lo que los stats de Data Dragon no dicen de un ítem: contra qué sirve ---
@@ -468,6 +486,11 @@ pub fn is_completed(id: &str, it: Option<&DdItem>) -> bool {
 }
 
 // --- Motor ---
+
+const MAX_NOTES: usize = 2;
+const STEELCAPS: &str = "3047";
+const MERCURY: &str = "3111";
+const CONTROL_WARD: &str = "2055";
 
 /// Puntaje mínimo para mostrar un ítem; por debajo, la partida no pide nada especial.
 const MIN_SCORE: f64 = 0.25;
@@ -758,6 +781,81 @@ fn same(a: &Option<String>, b: &Option<String>) -> bool {
     filled(a) && a == b
 }
 
+/// Avisos sobre lo que llevo. `built` dice qué parte de las partidas mi campeón arma un ítem (1 sin datos).
+#[allow(clippy::too_many_arguments)]
+fn notes(
+    game: &LiveGame,
+    me: &LivePlayer,
+    my_champ: Option<&DdChamp>,
+    style: Style,
+    team: &Profile,
+    enemies: &[&LivePlayer],
+    cat: &Catalog,
+    built: &dyn Fn(&str) -> f64,
+) -> Vec<Note> {
+    let mine = ids(me);
+    let item = |id: &str| cat.item(id);
+    let name = |id: &str| item(id).map_or(id.to_string(), |i| i.name.clone());
+    let time = game.game_data.as_ref().and_then(|g| g.game_time).unwrap_or(0.0);
+    let champ = my_champ.map_or(me.champion_name.clone(), |c| c.name.clone());
+    let carry = my_champ.and_then(|c| c.tags.first()).is_some_and(|t| matches!(t.as_str(), "Marksman" | "Mage" | "Assassin"));
+    let mut out = vec![];
+
+    // Un ítem completo que no encaja y que mi campeón no arma en las estadísticas (Kai'Sa AP sí existe).
+    for id in mine.iter().filter(|id| is_completed(id, item(id)) && built(id) < MIN_BUILT) {
+        let it = item(id).expect("is_completed lo exige");
+        let ap = it.stat("FlatMagicDamageMod") > 0.0 || it.has("SpellDamage");
+        let ad = it.stat("FlatPhysicalDamageMod") > 0.0 || it.has("CriticalStrike") || (it.has("AttackSpeed") && !ap);
+        let tank = !ap && !ad && (it.stat("FlatArmorMod") > 0.0 || it.stat("FlatSpellBlockMod") > 0.0 || it.stat("FlatHPPoolMod") > 0.0);
+        let need = match style {
+            Style::Ad | Style::Bruiser if ap && !ad => Some("ad"),
+            Style::Ap if ad && !ap => Some("ap"),
+            Style::Ad | Style::Ap if tank && carry => Some("damage"),
+            _ => None,
+        };
+        if let Some(need) = need {
+            out.push(Note::Unfit { item: it.name.clone(), champ: champ.clone(), need });
+        }
+    }
+
+    // Curación contra cortacuras.
+    let heals = mine.iter().any(|id| is_completed(id, item(id)) && item(id).is_some_and(|i| i.stat("PercentLifeStealMod") > 0.0 || i.has("LifeSteal") || i.has("SpellVamp")));
+    let cut = enemies.iter().filter(|p| ids(p).iter().any(|id| rules(id).contains(&AntiHeal))).count() as u32;
+    if heals && cut >= 2 {
+        out.push(Note::AntiHeal { count: cut });
+    }
+
+    // Botas contra el tipo de daño enemigo.
+    let physical = team[Physical as usize] / (team[Physical as usize] + team[Magic as usize]).max(f64::EPSILON);
+    if mine.iter().any(|id| id == STEELCAPS) && physical <= 0.25 {
+        out.push(Note::Boots { have: name(STEELCAPS), better: name(MERCURY), magic: true });
+    }
+    if mine.iter().any(|id| id == MERCURY) && physical >= 0.75 {
+        out.push(Note::Boots { have: name(MERCURY), better: name(STEELCAPS), magic: false });
+    }
+    // Cassiopeia no puede comprar botas.
+    if time >= 900.0 && !mine.iter().any(|id| is_boots(item(id))) && my_champ.is_none_or(|c| c.id != "Cassiopeia") {
+        out.push(Note::NoBoots);
+    }
+
+    // Inventario lleno con un ítem inicial (Doran, Sacrificar).
+    let slots = mine.iter().filter(|id| item(id).is_none_or(|i| !i.has("Trinket"))).count();
+    let starter = mine.iter().find(|id| {
+        item(id).is_some_and(|i| i.has("Lane") && !i.has("Consumable") && !i.has("Trinket") && i.into.as_ref().is_none_or(|v| v.is_empty()) && i.gold.total <= 500.0)
+    });
+    if let (true, true, Some(id)) = (time >= 1200.0, slots >= 6, starter) {
+        out.push(Note::Starter { item: name(id) });
+    }
+
+    // Visión: jungla y soporte desde el minuto 10.
+    let role = me.position.as_deref().unwrap_or("");
+    if time >= 600.0 && matches!(role, "JUNGLE" | "UTILITY") && !mine.iter().any(|id| id == CONTROL_WARD) {
+        out.push(Note::ControlWard { item: name(CONTROL_WARD) });
+    }
+    out.truncate(MAX_NOTES);
+    out
+}
+
 pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>) -> Option<Advice> {
     let ap = game.active_player.as_ref()?;
     if game.game_data.as_ref().is_some_and(|g| g.map_number != Some(11.0)) {
@@ -923,6 +1021,7 @@ pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>) -> Option
     let mut theirs: Vec<(&LivePlayer, f64)> = enemies.iter().filter(|p| ahead(p)).map(|&p| (p, power(p, cat) + bonus(p))).collect();
     theirs.sort_by(|a, b| desc(a.1, b.1));
     let enemy = theirs.first().map(|x| x.0);
+    let notes = notes(game, me, my_champ, style, &team, &enemies, cat, &built);
     let win = (!carries.is_empty() || enemy.is_some()).then(|| WinCondition {
         me: carries.contains(&me_i),
         allies: carries.iter().filter(|&&i| i != me_i).map(|&i| player(&game.all_players[i])).collect(),
@@ -942,6 +1041,7 @@ pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>) -> Option
             tips: vec![],
             gold: None,
             win: None,
+            notes: vec![],
         });
     }
 
@@ -966,10 +1066,10 @@ pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>) -> Option
             })
             .collect();
         let gold = gold(&tips);
-        return Some(Advice { title: Title::First, start: vec![], tips, gold, win });
+        return Some(Advice { title: Title::First, start: vec![], tips, gold, win, notes });
     }
 
     let tips: Vec<Tip> = scored.iter().take(MAX_TIPS).map(|(id, _, best)| tip(id, Some(reason(id, *best)), None)).collect();
     let gold = gold(&tips);
-    Some(Advice { title: Title::Counter, start: vec![], tips, gold, win })
+    Some(Advice { title: Title::Counter, start: vec![], tips, gold, win, notes })
 }

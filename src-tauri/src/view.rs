@@ -1,6 +1,6 @@
 //! Lo que muestra el panel, ya en el idioma elegido: el motor da datos y aquí se arman las frases.
 
-use crate::coach::{Advice, Catalog, Gold, Objective, Player, Reason, StartSet, Threat, Title, WinCondition};
+use crate::coach::{Advice, Catalog, Gold, Note, Objective, Player, Reason, StartSet, Threat, Title, WinCondition};
 use crate::draft::{Draft, Why};
 use crate::panel::{Card, Row, Section};
 
@@ -145,6 +145,49 @@ pub fn win_lines(lang: &str, w: &WinCondition) -> Vec<String> {
     lines
 }
 
+/// Un tip: «Tienen 2 cortacuras: más curación te rinde menos.»
+pub fn note(lang: &str, n: &Note) -> String {
+    match n {
+        Note::Unfit { item, champ, need: "damage" } => match lang {
+            "en" => format!("{item} is a tank item: {champ} gets more out of damage."),
+            "pt" => format!("{item} é de tanque: com {champ} o dano rende mais."),
+            _ => format!("{item} es de tanque: con {champ} te rinde más el daño."),
+        },
+        Note::Unfit { item, champ, need } => {
+            let ad = *need == "ad";
+            match lang {
+                "en" => format!("{item} doesn't suit {champ}: their damage is {}. Consider selling it.", if ad { "physical" } else { "magic" }),
+                "pt" => format!("{item} não serve para {champ}: o dano é {}. Considere vendê-lo.", if ad { "físico" } else { "mágico" }),
+                _ => format!("{item} no le sirve a {champ}: su daño es {}. Considera venderlo.", if ad { "físico" } else { "mágico" }),
+            }
+        }
+        Note::AntiHeal { count } => match lang {
+            "en" => format!("They have {count} anti-heal items: more healing does less for you."),
+            "pt" => format!("Eles têm {count} itens de anticura: mais cura rende menos."),
+            _ => format!("Tienen {count} cortacuras: más curación te rinde menos."),
+        },
+        Note::Boots { have, better, magic } => {
+            let (es, en, pt) = if *magic { ("mágico", "magic", "mágico") } else { ("físico", "physical", "físico") };
+            match lang {
+                "en" => format!("Their damage is almost all {en}: {better} beat {have}."),
+                "pt" => format!("O dano deles é quase todo {pt}: {better} rendem mais que {have}."),
+                _ => format!("Su daño es casi todo {es}: {better} te rinden más que {have}."),
+            }
+        }
+        Note::NoBoots => pick(lang, "Sin botas te mueves lento: considera unas.", "No boots, you move slowly: consider some.", "Sem botas você anda devagar: considere comprar.").into(),
+        Note::Starter { item } => match lang {
+            "en" => format!("Full inventory: consider selling {item}."),
+            "pt" => format!("Inventário cheio: considere vender {item}."),
+            _ => format!("Inventario lleno: considera vender {item}."),
+        },
+        Note::ControlWard { item } => match lang {
+            "en" => format!("No {item}: consider one for vision."),
+            "pt" => format!("Sem {item}: considere uma para ter visão."),
+            _ => format!("No llevas {item}: considera uno para tener visión."),
+        },
+    }
+}
+
 /// «Sortija de Doran + Poción de Vida ×2».
 fn names(s: &StartSet) -> String {
     let mut count: Vec<(&str, usize)> = vec![];
@@ -162,6 +205,9 @@ pub fn advice(lang: &str, a: &Advice) -> Option<Card> {
     let mut sections: Vec<Section> = vec![];
     if let Some(lines) = a.win.as_ref().map(|w| win_lines(lang, w)).filter(|l| !l.is_empty()) {
         sections.push(Section { head: "Win condition".into(), lines });
+    }
+    if !a.notes.is_empty() {
+        sections.push(Section { head: pick(lang, "Tips", "Tips", "Dicas").into(), lines: a.notes.iter().map(|n| note(lang, n)).collect() });
     }
     if a.start.is_empty() && a.tips.is_empty() && sections.is_empty() {
         return None;
@@ -265,10 +311,24 @@ pub fn sample(lang: &str, cat: Option<&Catalog>) -> Card {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::coach::{ItemRef, Mixed, Objective, Player, Tip, WinCondition};
+    use crate::coach::{ItemRef, Mixed, Note, Objective, Player, Tip, WinCondition};
 
     fn r(threat: Threat, champ: &str, fed: bool) -> Reason {
         Reason { threat, champs: vec![champ.into()], fed, mixed: None }
+    }
+
+    #[test]
+    fn tips_read_naturally() {
+        let unfit = Note::Unfit { item: "Sombrero Mortífero de Rabadon".into(), champ: "Bel'Veth".into(), need: "ad" };
+        assert_eq!(note("es", &unfit), "Sombrero Mortífero de Rabadon no le sirve a Bel'Veth: su daño es físico. Considera venderlo.");
+        let tank = Note::Unfit { item: "Corazón de Hielo".into(), champ: "Jinx".into(), need: "damage" };
+        assert_eq!(note("es", &tank), "Corazón de Hielo es de tanque: con Jinx te rinde más el daño.");
+        assert_eq!(note("es", &Note::AntiHeal { count: 2 }), "Tienen 2 cortacuras: más curación te rinde menos.");
+        let boots = Note::Boots { have: "Punteras".into(), better: "Botas de Mercurio".into(), magic: true };
+        assert_eq!(note("en", &boots), "Their damage is almost all magic: Botas de Mercurio beat Punteras.");
+        let a = Advice { title: Title::Counter, start: vec![], tips: vec![], gold: None, win: None, notes: vec![Note::NoBoots] };
+        let card = advice("es", &a).unwrap();
+        assert_eq!((card.head.as_str(), card.sections[0].lines[0].as_str()), ("Tips", "Sin botas te mueves lento: considera unas."));
     }
 
     #[test]
@@ -312,6 +372,7 @@ mod tests {
             tips: vec![],
             gold: None,
             win: None,
+            notes: vec![],
         };
         let card = advice("es", &a).unwrap();
         assert_eq!(card.rows[0].title, "Anillo de Doran + Poción de Vida ×2");
@@ -322,7 +383,7 @@ mod tests {
     #[test]
     fn first_item_without_reason_says_general_and_share() {
         let tip = Tip { id: "6672".into(), name: "Matakrakens".into(), icon: String::new(), reason: None, share: Some(0.45) };
-        let a = Advice { title: Title::First, start: vec![], tips: vec![tip], gold: Some(Gold::Next { part: "Arco".into(), item: "Matakrakens".into(), gold: 1250.0 }), win: None };
+        let a = Advice { title: Title::First, start: vec![], tips: vec![tip], gold: Some(Gold::Next { part: "Arco".into(), item: "Matakrakens".into(), gold: 1250.0 }), win: None, notes: vec![] };
         let card = advice("en", &a).unwrap();
         assert_eq!(card.head, "Your first item");
         assert_eq!(card.rows[0].sub.as_deref(), Some("Most common choice · 45%"));
@@ -331,7 +392,7 @@ mod tests {
 
     #[test]
     fn empty_advice_shows_nothing() {
-        assert!(advice("es", &Advice { title: Title::Counter, start: vec![], tips: vec![], gold: None, win: None }).is_none());
+        assert!(advice("es", &Advice { title: Title::Counter, start: vec![], tips: vec![], gold: None, win: None, notes: vec![] }).is_none());
     }
 
     #[test]
