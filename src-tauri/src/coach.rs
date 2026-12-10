@@ -877,15 +877,24 @@ fn notes(
     out
 }
 
+fn me_index(game: &LiveGame) -> Option<usize> {
+    let ap = game.active_player.as_ref()?;
+    game.all_players.iter().position(|p| same(&ap.riot_id, &p.riot_id) || same(&ap.summoner_name, &p.summoner_name))
+}
+
+/// Mis ítems, ordenados: para saber si compré o vendí algo.
+pub fn my_items(game: &LiveGame) -> Vec<i64> {
+    let mut v: Vec<i64> = me_index(game).map_or(vec![], |i| game.all_players[i].items.iter().map(|x| x.item_id).collect());
+    v.sort_unstable();
+    v
+}
+
 pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>) -> Option<Advice> {
     let ap = game.active_player.as_ref()?;
     if game.game_data.as_ref().is_some_and(|g| g.map_number != Some(11.0)) {
         return None;
     }
-    let me_i = game
-        .all_players
-        .iter()
-        .position(|p| same(&ap.riot_id, &p.riot_id) || same(&ap.summoner_name, &p.summoner_name))?;
+    let me_i = me_index(game)?;
     let me = &game.all_players[me_i];
     let index = champ_index(cat);
     let enemies: Vec<&LivePlayer> = game.all_players.iter().filter(|p| p.team != me.team).collect();

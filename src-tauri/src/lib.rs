@@ -77,6 +77,8 @@ struct Shared {
     data: Mutex<Data>,
     /// Íconos que se están bajando o que no se pudieron bajar en esta sesión.
     icons: Mutex<HashSet<String>>,
+    /// La última tarjeta de la partida que cambió, para no cambiarla antes de HOLD.
+    held: Mutex<Option<Held>>,
     /// Lo que el panel recomienda ahora: (campeón, ban, línea).
     pick: Mutex<Option<(Option<i64>, Option<i64>, String)>>,
     cfg: Mutex<Config>,
@@ -340,6 +342,29 @@ fn ensure_catalog(app: &AppHandle) -> Option<Arc<coach::Catalog>> {
     data.cat.clone()
 }
 
+/// Lo mínimo que se queda una tarjeta de la partida, para alcanzar a leerla (el juego se lee cada 3 s).
+const HOLD: Duration = Duration::from_secs(10);
+
+struct Held {
+    at: Instant,
+    /// Mis ítems cuando se mostró.
+    items: Vec<i64>,
+    card: panel::Card,
+}
+
+/// La tarjeta de la partida cambia como mucho cada HOLD, entera (el oro habla de las mismas filas).
+/// Cambia al toque si compré o vendí algo (la de antes puede sugerir lo que ya tengo) o si la línea de oro
+/// cambia de color (ya me alcanza para algo).
+fn hold(held: &mut Option<Held>, card: panel::Card, items: Vec<i64>, now: Instant) -> panel::Card {
+    if let Some(h) = held {
+        if h.card == card || (h.items == items && h.card.tone == card.tone && now - h.at < HOLD) {
+            return h.card.clone();
+        }
+    }
+    *held = Some(Held { at: now, items, card: card.clone() });
+    card
+}
+
 /// Rehace el panel con lo último de la partida o de la selección. El panel solo se repinta si cambió algo.
 pub fn refresh(app: &AppHandle) {
     let st = app.state::<Shared>();
@@ -362,7 +387,10 @@ pub fn refresh(app: &AppHandle) {
             draft.map(|d| view::draft(&cfg.lang, &d))
         } else {
             let game = st.game.lock().unwrap().clone();
-            game.and_then(|g| coach::advise(&g, cat, ddragon::builds())).and_then(|a| view::advice(&cfg.lang, &a))
+            game.and_then(|g| {
+                let card = coach::advise(&g, cat, ddragon::builds()).and_then(|a| view::advice(&cfg.lang, &a))?;
+                Some(hold(&mut st.held.lock().unwrap(), card, coach::my_items(&g), Instant::now()))
+            })
         }
     } else {
         let failed = st.data.lock().unwrap().failed.is_some();
@@ -513,6 +541,29 @@ pub fn run() {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_card_stays_long_enough_to_read_it() {
+        use super::{hold, HOLD};
+        use crate::panel::{Card, Tone};
+        use std::time::{Duration, Instant};
+        let t0 = Instant::now();
+        let card = |head: &str, foot: &str, tone: Tone| Card { head: head.into(), foot: Some(foot.into()), tone, ..Default::default() };
+        let mut held = None;
+        let a = card("Considera", "Con tu oro (500)", Tone::Muted);
+        assert_eq!(hold(&mut held, a.clone(), vec![1055], t0), a, "la primera se muestra al toque");
+        // A los 3 s cambian los motivos y el oro: sigue la de antes, entera, para que el oro hable de las mismas filas.
+        let b = card("Considera otra cosa", "Con tu oro (600)", Tone::Muted);
+        assert_eq!(hold(&mut held, b.clone(), vec![1055], t0 + Duration::from_secs(3)), a);
+        // Pasado HOLD desde que se mostró, entra la nueva.
+        assert_eq!(hold(&mut held, b.clone(), vec![1055], t0 + HOLD), b);
+        // Al alcanzarle para algo, cambia al toque.
+        let c = card("Considera otra cosa", "Ya te alcanza", Tone::Ready);
+        assert_eq!(hold(&mut held, c.clone(), vec![1055], t0 + HOLD + Duration::from_secs(3)), c);
+        // Si compró o vendió, también: lo de antes puede sugerir lo que ya tiene.
+        let d = card("Considera", "Con tu oro (100)", Tone::Muted);
+        assert_eq!(hold(&mut held, d.clone(), vec![1055, 3089], t0 + HOLD + Duration::from_secs(6)), d);
+    }
+
     #[test]
     fn tray_mark_has_body_arrow_and_corners() {
         let img = super::mark([1, 2, 3]);

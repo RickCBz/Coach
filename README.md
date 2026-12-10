@@ -13,6 +13,8 @@ Es la app hermana de [Listo](https://github.com/RickCBz/Listo).
    - **Win condition:** siempre hay una en cada equipo. Es el que va por delante; si nadie, el que mejor escala; si tampoco, el que más oro lleva en ítems. En tu equipo puede ser «Tú eres la win condition». La del enemigo cuenta los objetivos que mató.
    - **Tips:** avisos sobre lo que ya llevas, como un ítem que tu campeón no arma, curación contra cortacuras, botas que no encajan, el inventario lleno con un Doran o la falta de un Centinela de Control.
    - **La línea de oro:** se pone dorada oscura cuando te alcanza para un componente y dorada brillante cuando te alcanza el ítem completo.
+
+   Para que alcances a leerlo, el panel cambia como mucho cada 10 segundos. Si compras o vendes algo, o si ya te alcanza para un ítem, cambia al toque.
 5. En la pestaña «Opciones» de la ventana «Abrir» eliges el idioma (español, inglés o portugués), la opacidad del panel y dónde va: «Mover panel» muestra un ejemplo que arrastras adonde quieras.
 
 ### Champion pool y la selección de campeones

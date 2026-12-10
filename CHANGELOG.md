@@ -11,6 +11,7 @@ Primera versión.
 - «Win condition» en el panel: quién lleva la partida en tu equipo y en el enemigo (el que va por delante, el que mejor escala o el que más oro lleva), con los objetivos que mató.
 - «Tips» en el panel: avisos sobre lo que ya llevas (un ítem que tu campeón no arma, curación contra cortacuras, botas, inventario lleno, Centinela de Control).
 - La línea de oro se pinta de dorado cuando te alcanza para un componente o para el ítem completo.
+- El panel en partida cambia como mucho cada 10 segundos, para que alcances a leerlo. Cambia al toque si compras o vendes algo, o si ya te alcanza para un ítem.
 - En la selección de campeones, recomienda (no elige) el mejor de tu pool contra los rivales, qué banear y con qué aliados combina. Los motivos salen en español, inglés y portugués.
 - «Champion pool»: hasta 10 campeones por línea.
 - «Opciones»: idioma (español por defecto), opacidad, mover el panel y la prioridad de la recomendación: equilibrado, hacer counter, sinergia con tu equipo o tu principal salvo counter.
