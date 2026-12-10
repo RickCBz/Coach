@@ -145,6 +145,8 @@ fn first_id(o: &BuildOption) -> Option<String> {
 #[serde(rename_all = "camelCase", default)]
 pub struct LivePlayer {
     pub riot_id: Option<String>,
+    /// El Riot ID sin la etiqueta: así nombran los eventos a quien mató.
+    pub riot_id_game_name: Option<String>,
     pub summoner_name: Option<String>,
     pub champion_name: String,
     pub raw_champion_name: Option<String>,
@@ -201,6 +203,22 @@ pub struct LiveGame {
     pub active_player: Option<ActivePlayer>,
     pub all_players: Vec<LivePlayer>,
     pub game_data: Option<GameData>,
+    pub events: Events,
+}
+
+/// Lo mismo que el registro de muertes del juego: asesinatos, dragones, torres…
+#[derive(Deserialize, Clone, Default)]
+pub struct Events {
+    #[serde(rename = "Events", default)]
+    pub list: Vec<Event>,
+}
+
+#[derive(Deserialize, Clone, Default)]
+pub struct Event {
+    #[serde(rename = "EventName", default)]
+    pub name: String,
+    #[serde(rename = "KillerName")]
+    pub killer: Option<String>,
 }
 
 // --- Lo que sale ---
@@ -232,12 +250,12 @@ pub struct Mixed {
     pub magic: Vec<String>,
 }
 
-/// El enemigo que más aporta a la amenaza que contrarresta el ítem. La vista arma la frase.
+/// Los enemigos que aportan la amenaza que contrarresta el ítem (hasta 3, el que más primero). La vista arma la frase.
 #[derive(Serialize, Clone, PartialEq, Debug)]
 pub struct Reason {
     pub threat: Threat,
-    pub champ: String,
-    /// Lleva 3 asesinatos o más por encima de sus muertes.
+    pub champs: Vec<String>,
+    /// Si es uno solo: lleva 3 asesinatos o más por encima de sus muertes.
     pub fed: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub mixed: Option<Mixed>,
@@ -285,12 +303,78 @@ pub enum Title {
     Counter,
 }
 
+/// Un jugador como se ve en el marcador: «Akali 17/3».
+#[derive(Serialize, Clone, PartialEq, Debug)]
+pub struct Player {
+    pub champ: String,
+    pub team: String,
+    pub kills: f64,
+    pub deaths: f64,
+}
+
+#[derive(Serialize, Clone, Copy, PartialEq, Debug)]
+#[serde(rename_all = "camelCase")]
+pub enum Objective {
+    Dragon,
+    Baron,
+    Herald,
+    Grubs,
+    Tower,
+    Inhibitor,
+}
+
+/// Por qué alguien es la win condition de su equipo.
+#[derive(Serialize, Clone, Copy, PartialEq, Debug)]
+#[serde(rename_all = "camelCase")]
+pub enum Carry {
+    /// Va por delante.
+    Fed,
+    /// Nadie va por delante, pero su campeón escala mejor.
+    Scales,
+    /// Ni eso: el que más poder lleva.
+    Best,
+}
+
+/// Quién lleva la partida en cada equipo; siempre hay alguien en los dos.
+#[derive(Serialize, Clone, PartialEq, Debug)]
+pub struct WinCondition {
+    /// Yo estoy entre los que la llevan en mi equipo.
+    pub me: bool,
+    /// Los demás de mi equipo que la llevan.
+    pub allies: Vec<Player>,
+    pub ours: Carry,
+    pub enemy: Player,
+    pub theirs: Carry,
+    /// Lo que mató ese enemigo, del que más al que menos (hasta 2 tipos).
+    pub objectives: Vec<(Objective, u32)>,
+}
+
+/// Avisos sobre lo que ya llevo, del más importante al menos. La vista arma la frase.
+#[derive(Serialize, Clone, PartialEq, Debug)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub enum Note {
+    /// Un ítem que mi campeón no arma: `need` es lo que le sirve ("ad", "ap" o "damage" si el ítem es de tanque).
+    Unfit { item: String, champ: String, need: &'static str },
+    /// Llevo curación y `count` enemigos tienen cortacuras.
+    AntiHeal { count: u32 },
+    /// Mis botas no encajan con el daño enemigo; `magic`: casi todo es mágico.
+    Boots { have: String, better: String, magic: bool },
+    NoBoots,
+    /// Inventario lleno con un ítem inicial.
+    Starter { item: String },
+    ControlWard { item: String },
+}
+
 #[derive(Serialize, Clone, PartialEq, Debug)]
 pub struct Advice {
     pub title: Title,
     pub start: Vec<StartSet>,
     pub tips: Vec<Tip>,
     pub gold: Option<Gold>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub win: Option<WinCondition>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub notes: Vec<Note>,
 }
 
 // --- Lo que los stats de Data Dragon no dicen de un ítem: contra qué sirve ---
@@ -349,6 +433,13 @@ fn rules(id: &str) -> &'static [Effect] {
 /// Keystones que cambian la amenaza de quien las lleva.
 const LETHAL_TEMPO: i64 = 8008;
 pub const CONQUEROR: i64 = 8010;
+
+/// Campeones que escalan mejor que el resto hacia el final de la partida (ids de Data Dragon en minúsculas).
+const SCALERS: &[&str] = &[
+    "anivia", "aphelios", "aurelionsol", "azir", "belveth", "cassiopeia", "fiora", "gangplank", "gwen", "jax", "jinx", "kaisa",
+    "karthus", "kassadin", "kayle", "kindred", "kogmaw", "masteryi", "nasus", "ryze", "senna", "sivir", "smolder", "tristana",
+    "twitch", "vayne", "veigar", "viktor", "vladimir", "yone", "zeri",
+];
 
 /// Campeones que se curan o curan mucho por su kit (ids de Data Dragon en minúsculas).
 const HEALERS: &[&str] = &[
@@ -417,6 +508,11 @@ pub fn is_completed(id: &str, it: Option<&DdItem>) -> bool {
 
 // --- Motor ---
 
+const MAX_NOTES: usize = 2;
+const STEELCAPS: &str = "3047";
+const MERCURY: &str = "3111";
+const CONTROL_WARD: &str = "2055";
+
 /// Puntaje mínimo para mostrar un ítem; por debajo, la partida no pide nada especial.
 const MIN_SCORE: f64 = 0.25;
 const MAX_TIPS: usize = 3;
@@ -480,6 +576,31 @@ fn power(p: &LivePlayer, cat: &Catalog) -> f64 {
     let gold = ids(p).iter().fold(0.0, |sum, id| sum + cat.item(id).map_or(0.0, |i| i.gold.total));
     let s = &p.scores;
     (gold + 300.0 * s.kills + 150.0 * s.assists - 150.0 * s.deaths).max(500.0)
+}
+
+/// Evento del juego, objetivo y cuánto suma al poder de quien lo mató (más o menos el oro que da).
+const OBJECTIVES: [(&str, Objective, f64); 6] = [
+    ("DragonKill", Objective::Dragon, 300.0),
+    ("BaronKill", Objective::Baron, 600.0),
+    ("HeraldKill", Objective::Herald, 300.0),
+    ("HordeKill", Objective::Grubs, 100.0),
+    ("TurretKilled", Objective::Tower, 250.0),
+    ("InhibKilled", Objective::Inhibitor, 300.0),
+];
+
+fn named(p: &LivePlayer, name: &str) -> bool {
+    p.riot_id_game_name.as_deref() == Some(name) || p.riot_id.as_deref().and_then(|r| r.split('#').next()) == Some(name)
+}
+
+/// Objetivos que mató el jugador, del que más al que menos.
+fn objectives(game: &LiveGame, p: &LivePlayer) -> Vec<(Objective, u32)> {
+    let mut out: Vec<(Objective, u32)> = OBJECTIVES
+        .iter()
+        .map(|&(ev, o, _)| (o, game.events.list.iter().filter(|e| e.name == ev && e.killer.as_deref().is_some_and(|k| named(p, k))).count() as u32))
+        .filter(|x| x.1 > 0)
+        .collect();
+    out.sort_by(|a, b| b.1.cmp(&a.1));
+    out
 }
 
 fn keystone(p: &LivePlayer) -> Option<i64> {
@@ -681,6 +802,81 @@ fn same(a: &Option<String>, b: &Option<String>) -> bool {
     filled(a) && a == b
 }
 
+/// Avisos sobre lo que llevo. `built` dice qué parte de las partidas mi campeón arma un ítem (1 sin datos).
+#[allow(clippy::too_many_arguments)]
+fn notes(
+    game: &LiveGame,
+    me: &LivePlayer,
+    my_champ: Option<&DdChamp>,
+    style: Style,
+    team: &Profile,
+    enemies: &[&LivePlayer],
+    cat: &Catalog,
+    built: &dyn Fn(&str) -> f64,
+) -> Vec<Note> {
+    let mine = ids(me);
+    let item = |id: &str| cat.item(id);
+    let name = |id: &str| item(id).map_or(id.to_string(), |i| i.name.clone());
+    let time = game.game_data.as_ref().and_then(|g| g.game_time).unwrap_or(0.0);
+    let champ = my_champ.map_or(me.champion_name.clone(), |c| c.name.clone());
+    let carry = my_champ.and_then(|c| c.tags.first()).is_some_and(|t| matches!(t.as_str(), "Marksman" | "Mage" | "Assassin"));
+    let mut out = vec![];
+
+    // Un ítem completo que no encaja y que mi campeón no arma en las estadísticas (Kai'Sa AP sí existe).
+    for id in mine.iter().filter(|id| is_completed(id, item(id)) && built(id) < MIN_BUILT) {
+        let it = item(id).expect("is_completed lo exige");
+        let ap = it.stat("FlatMagicDamageMod") > 0.0 || it.has("SpellDamage");
+        let ad = it.stat("FlatPhysicalDamageMod") > 0.0 || it.has("CriticalStrike") || (it.has("AttackSpeed") && !ap);
+        let tank = !ap && !ad && (it.stat("FlatArmorMod") > 0.0 || it.stat("FlatSpellBlockMod") > 0.0 || it.stat("FlatHPPoolMod") > 0.0);
+        let need = match style {
+            Style::Ad | Style::Bruiser if ap && !ad => Some("ad"),
+            Style::Ap if ad && !ap => Some("ap"),
+            Style::Ad | Style::Ap if tank && carry => Some("damage"),
+            _ => None,
+        };
+        if let Some(need) = need {
+            out.push(Note::Unfit { item: it.name.clone(), champ: champ.clone(), need });
+        }
+    }
+
+    // Curación contra cortacuras.
+    let heals = mine.iter().any(|id| is_completed(id, item(id)) && item(id).is_some_and(|i| i.stat("PercentLifeStealMod") > 0.0 || i.has("LifeSteal") || i.has("SpellVamp")));
+    let cut = enemies.iter().filter(|p| ids(p).iter().any(|id| rules(id).contains(&AntiHeal))).count() as u32;
+    if heals && cut >= 2 {
+        out.push(Note::AntiHeal { count: cut });
+    }
+
+    // Botas contra el tipo de daño enemigo.
+    let physical = team[Physical as usize] / (team[Physical as usize] + team[Magic as usize]).max(f64::EPSILON);
+    if mine.iter().any(|id| id == STEELCAPS) && physical <= 0.25 {
+        out.push(Note::Boots { have: name(STEELCAPS), better: name(MERCURY), magic: true });
+    }
+    if mine.iter().any(|id| id == MERCURY) && physical >= 0.75 {
+        out.push(Note::Boots { have: name(MERCURY), better: name(STEELCAPS), magic: false });
+    }
+    // Cassiopeia no puede comprar botas.
+    if time >= 900.0 && !mine.iter().any(|id| is_boots(item(id))) && my_champ.is_none_or(|c| c.id != "Cassiopeia") {
+        out.push(Note::NoBoots);
+    }
+
+    // Inventario lleno con un ítem inicial (Doran, Sacrificar).
+    let slots = mine.iter().filter(|id| item(id).is_none_or(|i| !i.has("Trinket"))).count();
+    let starter = mine.iter().find(|id| {
+        item(id).is_some_and(|i| i.has("Lane") && !i.has("Consumable") && !i.has("Trinket") && i.into.as_ref().is_none_or(|v| v.is_empty()) && i.gold.total <= 500.0)
+    });
+    if let (true, true, Some(id)) = (time >= 1200.0, slots >= 6, starter) {
+        out.push(Note::Starter { item: name(id) });
+    }
+
+    // Visión: jungla y soporte desde el minuto 10.
+    let role = me.position.as_deref().unwrap_or("");
+    if time >= 600.0 && matches!(role, "JUNGLE" | "UTILITY") && !mine.iter().any(|id| id == CONTROL_WARD) {
+        out.push(Note::ControlWard { item: name(CONTROL_WARD) });
+    }
+    out.truncate(MAX_NOTES);
+    out
+}
+
 pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>) -> Option<Advice> {
     let ap = game.active_player.as_ref()?;
     if game.game_data.as_ref().is_some_and(|g| g.map_number != Some(11.0)) {
@@ -783,13 +979,27 @@ pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>) -> Option
     // una Lux 8/12/14 de soporte puede tener más oro que un Fizz 11/5/6.
     let kda = |p: &LivePlayer| (p.scores.kills + p.scores.assists / 2.0 + 1.0) / (p.scores.deaths + 1.0);
     let reason = |id: &str, best: Threat| {
-        let rank = |j: usize| (profiles[j][best as usize] * kda(enemies[j]), weights[j]);
-        let i = (0..enemies.len()).fold(0, |top, j| {
-            let ((a, b), (x, y)) = (rank(j), rank(top));
-            if a > x || (a == x && b > y) { j } else { top }
-        });
-        let e = enemies[i];
-        let mut r = Reason { threat: best, champ: name(e), fed: e.scores.kills - e.scores.deaths >= 3.0, mixed: None };
+        let t = best as usize;
+        // Vida, armadura y RM: manda lo tanque que es, no cómo le va (un Sion 2/4 sigue teniendo más vida que una Morgana 3/0).
+        let tank = matches!(best, Armor | Mr | Health);
+        let rank = |j: usize| if tank { profiles[j][t] } else { profiles[j][t] * kda(enemies[j]) };
+        let mut order: Vec<usize> = (0..enemies.len()).collect();
+        order.sort_by(|&a, &b| desc(rank(a), rank(b)).then(desc(weights[a], weights[b])));
+        // Los que la aportan de verdad: buena parte de su perfil y, salvo en lo tanque, al menos un 10 % del total del equipo.
+        let mut named: Vec<usize> =
+            order.iter().copied().filter(|&j| profiles[j][t] >= 0.5 && (tank || weights[j] * profiles[j][t] >= 0.1 * team[t])).take(3).collect();
+        if named.is_empty() {
+            named.push(order[0]);
+        }
+        let e = enemies[named[0]];
+        let fed = named.len() == 1 && e.scores.kills - e.scores.deaths >= 3.0;
+        let mut champs: Vec<String> = vec![];
+        for n in named.iter().map(|&j| name(enemies[j])) {
+            if !champs.contains(&n) {
+                champs.push(n); // En «Uno para todos» puede haber dos con el mismo campeón.
+            }
+        }
+        let mut r = Reason { threat: best, champs, fed, mixed: None };
         let st = cat.item(id);
         let hybrid = st.is_some_and(|s| s.stat("FlatArmorMod") != 0.0 && s.stat("FlatSpellBlockMod") != 0.0);
         if (best == Physical || best == Magic) && hybrid {
@@ -811,6 +1021,48 @@ pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>) -> Option
     };
     let gold = |tips: &[Tip]| tips.first().map(|t| gold_line(&t.id, cat, &owned, ap.current_gold));
 
+    // Win condition de cada equipo, siempre: el que va por delante (2 asesinatos más que muertes, o 2 objetivos sin ir
+    // negativo; en mi equipo, otro más si va casi igual); si nadie, el que mejor escala; si tampoco, el de más poder.
+    // En el enemigo, el poder suma los objetivos que mató él mismo; en mi equipo no (unas torres no superan a una Akali 17/3).
+    let player = |p: &LivePlayer| Player { champ: name(p), team: p.team.clone(), kills: p.scores.kills, deaths: p.scores.deaths };
+    let bonus = |p: &LivePlayer| objectives(game, p).iter().map(|&(o, n)| n as f64 * OBJECTIVES.iter().find(|x| x.1 == o).map_or(0.0, |x| x.2)).sum::<f64>();
+    let ahead = |p: &LivePlayer| {
+        let (k, d) = (p.scores.kills, p.scores.deaths);
+        k >= d + 2.0 || (objectives(game, p).iter().map(|x| x.1).sum::<u32>() >= 2 && k >= d)
+    };
+    let scales = |p: &LivePlayer| champ_of(&index, p).is_some_and(|c| SCALERS.contains(&c.id.to_lowercase().as_str()));
+    let carry = |team: &str, with_objectives: bool| -> (Vec<&LivePlayer>, Carry) {
+        let mut all: Vec<(&LivePlayer, f64)> = game
+            .all_players
+            .iter()
+            .filter(|p| p.team == team)
+            .map(|p| (p, power(p, cat) + if with_objectives { bonus(p) } else { 0.0 }))
+            .collect();
+        all.sort_by(|a, b| desc(a.1, b.1));
+        let fed: Vec<(&LivePlayer, f64)> = all.iter().copied().filter(|x| ahead(x.0)).collect();
+        if let Some(&(_, top)) = fed.first() {
+            let mut v: Vec<&LivePlayer> = fed.iter().take(2).filter(|x| x.1 >= 0.85 * top).map(|x| x.0).collect();
+            // Se muestran como en el marcador: el de más asesinatos primero.
+            v.sort_by(|a, b| desc(a.scores.kills, b.scores.kills));
+            return (v, Carry::Fed);
+        }
+        match all.iter().find(|x| scales(x.0)) {
+            Some(x) => (vec![x.0], Carry::Scales),
+            None => (all.first().map(|x| vec![x.0]).unwrap_or_default(), Carry::Best),
+        }
+    };
+    let (ours, our_kind) = carry(&me.team, false);
+    let (theirs, their_kind) = carry(&enemies[0].team, true);
+    let notes = notes(game, me, my_champ, style, &team, &enemies, cat, &built);
+    let win = theirs.first().map(|&enemy| WinCondition {
+        me: ours.iter().any(|&p| std::ptr::eq(p, me)),
+        allies: ours.iter().filter(|&&p| !std::ptr::eq(p, me)).map(|&p| player(p)).collect(),
+        ours: our_kind,
+        objectives: objectives(game, enemy).into_iter().take(2).collect(),
+        enemy: player(enemy),
+        theirs: their_kind,
+    });
+
     let time = game.game_data.as_ref().and_then(|g| g.game_time).unwrap_or(f64::INFINITY);
     if let (Some(role), true) = (role, time < START_S) {
         return Some(Advice {
@@ -822,6 +1074,8 @@ pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>) -> Option
                 .collect(),
             tips: vec![],
             gold: None,
+            win: None,
+            notes: vec![],
         });
     }
 
@@ -846,10 +1100,10 @@ pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>) -> Option
             })
             .collect();
         let gold = gold(&tips);
-        return Some(Advice { title: Title::First, start: vec![], tips, gold });
+        return Some(Advice { title: Title::First, start: vec![], tips, gold, win, notes });
     }
 
     let tips: Vec<Tip> = scored.iter().take(MAX_TIPS).map(|(id, _, best)| tip(id, Some(reason(id, *best)), None)).collect();
     let gold = gold(&tips);
-    Some(Advice { title: Title::Counter, start: vec![], tips, gold })
+    Some(Advice { title: Title::Counter, start: vec![], tips, gold, win, notes })
 }

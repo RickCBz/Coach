@@ -35,12 +35,35 @@ pub struct Row {
     pub sub: Option<String>,
 }
 
+/// Bloque de texto bajo las filas: «Win condition», «Tips». Sin título, solo las líneas.
+#[derive(Clone, PartialEq, Default, Debug)]
+pub struct Section {
+    pub head: String,
+    pub lines: Vec<String>,
+}
+
+/// Cómo se pinta la línea de abajo.
+#[derive(Clone, Copy, PartialEq, Default, Debug)]
+pub enum Tone {
+    /// Texto dorado (avisos).
+    #[default]
+    Plain,
+    /// Texto gris: todavía no alcanza para nada.
+    Muted,
+    /// Banda dorada oscura: alcanza para un componente.
+    Near,
+    /// Banda dorada brillante: alcanza para el ítem completo.
+    Ready,
+}
+
 #[derive(Clone, PartialEq, Default, Debug)]
 pub struct Card {
     pub head: String,
     pub rows: Vec<Row>,
+    pub sections: Vec<Section>,
     /// Línea de abajo: el oro, o un aviso.
     pub foot: Option<String>,
+    pub tone: Tone,
     /// Ejemplo para arrastrar: borde punteado y recibe el mouse.
     pub moving: bool,
 }
@@ -69,6 +92,8 @@ const LINE: COLORREF = rgb(54, 50, 44);
 const TEXT: COLORREF = rgb(241, 238, 233);
 const MUTED: COLORREF = rgb(175, 170, 161);
 const ACCENT: COLORREF = rgb(255, 199, 90);
+/// Fondo de la línea de oro cuando alcanza para un componente.
+const NEAR: COLORREF = rgb(70, 55, 25);
 
 const fn rgb(r: u8, g: u8, b: u8) -> COLORREF {
     r as u32 | (g as u32) << 8 | (b as u32) << 16
@@ -285,7 +310,7 @@ unsafe fn layout(dc: HDC, w: &Wanted, width: i32, draw: bool) -> (i32, Vec<(Stri
     let mut y = 1 + pad_y;
     unsafe {
         y += text(dc, fonts.head, ACCENT, &card.head.to_uppercase(), x0, y, inner, draw);
-        if !card.rows.is_empty() || card.foot.is_some() {
+        if !card.rows.is_empty() || !card.sections.is_empty() || card.foot.is_some() {
             y += px(6.0, s);
         }
         for row in &card.rows {
@@ -315,13 +340,36 @@ unsafe fn layout(dc: HDC, w: &Wanted, width: i32, draw: bool) -> (i32, Vec<(Stri
             }
             y += row_h + px(4.0, s);
         }
+        for (i, sec) in card.sections.iter().enumerate() {
+            if !sec.head.is_empty() {
+                y += px(if i == 0 && card.rows.is_empty() { 0.0 } else { 8.0 }, s);
+                y += text(dc, fonts.head, ACCENT, &sec.head.to_uppercase(), x0, y, inner, draw) + px(3.0, s);
+            }
+            for line in &sec.lines {
+                y += text(dc, fonts.sub, TEXT, line, x0, y, inner, draw) + px(2.0, s);
+            }
+        }
         if let Some(foot) = &card.foot {
             y += px(6.0, s);
-            if draw {
-                fill(dc, LINE, RECT { left: x0, top: y, right: x0 + inner, bottom: y + 1 });
+            match card.tone {
+                Tone::Near | Tone::Ready => {
+                    let (bg, fg, font) = if card.tone == Tone::Ready { (ACCENT, BG, fonts.title) } else { (NEAR, ACCENT, fonts.sub) };
+                    let (pad_x, pad_y) = (px(8.0, s), px(5.0, s));
+                    let h = text(dc, font, fg, foot, x0 + pad_x, 0, inner - 2 * pad_x, false);
+                    if draw {
+                        fill(dc, bg, RECT { left: x0, top: y, right: x0 + inner, bottom: y + h + 2 * pad_y });
+                        text(dc, font, fg, foot, x0 + pad_x, y + pad_y, inner - 2 * pad_x, true);
+                    }
+                    y += h + 2 * pad_y;
+                }
+                _ => {
+                    if draw {
+                        fill(dc, LINE, RECT { left: x0, top: y, right: x0 + inner, bottom: y + 1 });
+                    }
+                    y += 1 + px(6.0, s);
+                    y += text(dc, fonts.sub, if card.tone == Tone::Muted { MUTED } else { ACCENT }, foot, x0, y, inner, draw);
+                }
             }
-            y += 1 + px(6.0, s);
-            y += text(dc, fonts.sub, ACCENT, foot, x0, y, inner, draw);
         }
     }
     (y + pad_y + 1, placed)

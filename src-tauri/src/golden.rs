@@ -1,9 +1,9 @@
 //! Pruebas del motor con partidas grabadas.
 //!
-//! `fixtures/golden.jsonl` guarda, por escenario, la entrada y lo que respondía el motor cuando estaba en
-//! TypeScript (los escenarios de sus pruebas: tanque contra Jinx fedeada, partidas reales anonimizadas, bans,
-//! prioridades…). El motor de Rust tiene que responder exactamente lo mismo. Si un cambio de reglas lo mueve
-//! a propósito, el fallo dice qué escenario cambió: se revisa y se regraba con `LCOACH_GOLDEN_WRITE=1`.
+//! `fixtures/golden.jsonl` guarda, por escenario, la entrada y lo que responde el motor (nació de las pruebas
+//! del motor en TypeScript: tanque contra Jinx fedeada, partidas reales anonimizadas, bans, prioridades…).
+//! Si un cambio de reglas lo mueve a propósito, el fallo dice qué escenario cambió: se revisa y se regraba con
+//! `LCOACH_GOLDEN_WRITE=1`.
 //! `LCOACH_GOLDEN=<archivo>` corre otro archivo con el mismo formato (por ejemplo, capturas propias).
 
 use crate::coach::{self, Builds, Catalog, LiveGame, GROUPS, RULES};
@@ -128,4 +128,118 @@ fn counter_and_synergy_tables_hold_up() {
     assert!(by("Veigar").contains(&"Katarina".into()));
     assert!(by("Briar").contains(&"Warwick".into()) && by("Briar").contains(&"Nocturne".into()));
     assert!(c.len() >= 140 && synergies().len() >= 50);
+}
+
+fn real(name: &str) -> LiveGame {
+    serde_json::from_str(&fs::read_to_string(fixture(name)).unwrap()).unwrap()
+}
+
+/// Bel'Veth contra Garen, Nunu, Sion, Vladimir y Morgana (partida real anonimizada).
+#[test]
+fn reasons_name_every_enemy_that_counts() {
+    let a = coach::advise(&real("belveth-min13-2.json"), &catalog(), crate::ddragon::builds()).unwrap();
+    let why = |item: &str| a.tips.iter().find(|t| t.name == item).and_then(|t| t.reason.clone()).unwrap().champs;
+    let magic = why("Al Filo de la Cordura");
+    for c in ["Morgana", "Vladimir", "Nunu y Willump"] {
+        assert!(magic.contains(&c.to_string()), "{c} falta en {magic:?}");
+    }
+    // Sion es el tanque aunque vaya 2/4: va primero en «mucha vida».
+    assert_eq!(why("Espada del Rey Arruinado").first().map(String::as_str), Some("Sion"));
+}
+
+#[test]
+fn win_condition_names_who_carries_each_team() {
+    use coach::Carry;
+    let cat = catalog();
+    let g = real("belveth-min27-2.json");
+    let win = |g: &LiveGame| coach::advise(g, &cat, crate::ddragon::builds()).unwrap().win.unwrap();
+    let champs = |v: &[coach::Player]| v.iter().map(|p| p.champ.clone()).collect::<Vec<_>>();
+    // Akali 17/3 y Yone 13/3; Bel'Veth (yo) va 5/5.
+    let w = win(&g);
+    assert!(!w.me);
+    assert_eq!((champs(&w.allies), w.ours), (vec!["Akali".to_string(), "Yone".into()], Carry::Fed));
+    // Los enemigos van todos negativos (Nunu tiene 2 dragones pero va 2/11): queda el que mejor escala.
+    assert_eq!((w.enemy.champ.as_str(), w.enemy.team.as_str(), w.theirs), ("Vladimir", "CHAOS", Carry::Scales));
+    // En el minuto 13, Morgana iba 3/0.
+    let early = win(&real("belveth-min13-2.json"));
+    assert_eq!((early.enemy.champ.as_str(), early.theirs), ("Morgana", Carry::Fed));
+    // Sin nadie por delante ni campeones que escalen: el de más poder. Siempre hay alguien en cada equipo.
+    let mut even = g.clone();
+    even.events.list.clear();
+    for p in &mut even.all_players {
+        p.scores = Default::default();
+        p.champion_name = "Garen".into();
+        p.raw_champion_name = None;
+    }
+    let w = win(&even);
+    assert_eq!((w.ours, w.theirs), (Carry::Best, Carry::Best));
+    assert!(w.me || !w.allies.is_empty());
+    // Si la que la lleva soy yo, lo dice.
+    let mut g2 = g.clone();
+    let akali = g2.all_players.iter().find(|p| p.champion_name == "Akali").unwrap().riot_id.clone();
+    let ap = g2.active_player.as_mut().unwrap();
+    (ap.riot_id, ap.summoner_name) = (akali.clone(), akali);
+    let w2 = win(&g2);
+    assert!(w2.me);
+    assert_eq!(champs(&w2.allies), ["Yone"]);
+}
+
+#[test]
+fn tips_about_what_i_carry() {
+    use coach::{LiveItem, Note};
+    let cat = catalog();
+    let base = real("belveth-min27-2.json");
+    let notes = |g: &LiveGame| coach::advise(g, &cat, crate::ddragon::builds()).unwrap().notes;
+    fn me(g: &mut LiveGame) -> &mut Vec<LiveItem> {
+        &mut g.all_players.iter_mut().find(|p| p.champion_name == "Bel'Veth").unwrap().items
+    }
+    let item = |id: i64| LiveItem { item_id: id };
+
+    // Tal cual: jungla sin Centinela de Control desde el minuto 10.
+    assert_eq!(notes(&base), [Note::ControlWard { item: "Centinela de Control".into() }]);
+
+    // Rabadon en Bel'Veth: su daño es físico y no lo arma nunca.
+    let mut g = base.clone();
+    me(&mut g).push(item(3089));
+    assert_eq!(notes(&g)[0], Note::Unfit { item: "Sombrero Mortífero de Rabadon".into(), champ: "Bel'Veth".into(), need: "ad" });
+
+    // Robo de vida (Espada del Rey Arruinado) contra dos cortacuras (Garen ya tiene Recordatorio Mortal).
+    let mut g = base.clone();
+    g.all_players.iter_mut().find(|p| p.champion_name == "Sion").unwrap().items.push(item(3075));
+    assert_eq!(notes(&g)[0], Note::AntiHeal { count: 2 });
+
+    // Sin botas en el minuto 27.
+    let mut g = base.clone();
+    me(&mut g).retain(|i| i.item_id != 3111);
+    assert!(notes(&g).contains(&Note::NoBoots));
+
+    // Inventario lleno con un Doran: considera venderlo. Nunca más de dos tips.
+    let mut g = base.clone();
+    me(&mut g).push(item(1055));
+    let n = notes(&g);
+    assert!(n.contains(&Note::Starter { item: "Espada de Doran".into() }), "{n:?}");
+    assert!(n.len() <= 2);
+}
+
+/// Para afinar reglas: muestra el panel de cada captura de una carpeta (las de `%LOCALAPPDATA%\pe.lcoach.app\capturas`).
+/// `LCOACH_REPLAY=<carpeta> cargo test replay -- --ignored --nocapture`
+#[test]
+#[ignore]
+fn replay() {
+    let dir = std::env::var("LCOACH_REPLAY").unwrap();
+    let cat = catalog();
+    let b = crate::ddragon::builds().cloned();
+    let mut files: Vec<_> = fs::read_dir(&dir).unwrap().map(|e| e.unwrap().path()).collect();
+    files.sort();
+    for f in files {
+        let g: LiveGame = serde_json::from_str(&fs::read_to_string(&f).unwrap()).unwrap();
+        let a = coach::advise(&g, &cat, b.as_ref());
+        let card = a.as_ref().and_then(|a| crate::view::advice("es", a));
+        println!("== {}", f.file_name().unwrap().to_string_lossy());
+        if let Some(c) = card {
+            for r in c.rows { println!("  {} | {}", r.title, r.sub.unwrap_or_default()); }
+            for sec in c.sections { println!("  [{}] {}", sec.head, sec.lines.join(" / ")); }
+            if let Some(foot) = c.foot { println!("  > {foot}"); }
+        }
+    }
 }
