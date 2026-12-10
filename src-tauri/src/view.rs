@@ -1,0 +1,256 @@
+//! Lo que muestra el panel, ya en el idioma elegido: el motor da datos y aquí se arman las frases.
+
+use crate::coach::{Advice, Catalog, Gold, Reason, StartSet, Threat, Title};
+use crate::draft::{Draft, Why};
+use crate::panel::{Card, Row};
+
+/// Data Dragon en el idioma del panel.
+pub fn locale(lang: &str) -> &'static str {
+    match lang {
+        "en" => "en_US",
+        "pt" => "pt_BR",
+        _ => "es_MX",
+    }
+}
+
+fn pick<'a>(lang: &str, es: &'a str, en: &'a str, pt: &'a str) -> &'a str {
+    match lang {
+        "en" => en,
+        "pt" => pt,
+        _ => es,
+    }
+}
+
+fn title(lang: &str, t: Title) -> &'static str {
+    match t {
+        Title::Start => pick(lang, "Inicio", "Start", "Início"),
+        Title::First => pick(lang, "Tu primer ítem", "Your first item", "Seu primeiro item"),
+        Title::Counter => pick(lang, "Considera", "Consider", "Considere"),
+    }
+}
+
+fn share(lang: &str, n: f64) -> String {
+    let p = (n * 100.0).round();
+    if lang == "es" || !matches!(lang, "en" | "pt") { format!("{p} %") } else { format!("{p}%") }
+}
+
+fn general(lang: &str) -> &'static str {
+    pick(lang, "Elección general", "Most common choice", "Escolha geral")
+}
+
+/// «Vayne está fedeado y pega con críticos»; en Jak'Sho, quién pega con cada tipo de daño.
+pub fn reason(lang: &str, r: &Reason) -> String {
+    if let Some(m) = &r.mixed {
+        let (p, g) = (m.physical.join(", "), m.magic.join(", "));
+        return match lang {
+            "en" => format!("Physical damage: {p} · magic damage: {g}"),
+            "pt" => format!("Dano físico: {p} · dano mágico: {g}"),
+            _ => format!("Daño físico: {p} · daño mágico: {g}"),
+        };
+    }
+    let w = if r.fed {
+        match lang {
+            "en" => format!("{} is fed and", r.champ),
+            "pt" => format!("{} está fedado e", r.champ),
+            _ => format!("{} está fedeado y", r.champ),
+        }
+    } else {
+        r.champ.clone()
+    };
+    let (es, en, pt) = match r.threat {
+        Threat::Physical => ("pega con daño físico", "deals physical damage", "causa dano físico"),
+        Threat::Magic => ("pega con daño mágico", "deals magic damage", "causa dano mágico"),
+        Threat::AttackSpeed => ("pega con velocidad de ataque", "hits with attack speed", "bate com velocidade de ataque"),
+        Threat::Crit => ("pega con críticos", "hits with crits", "bate com críticos"),
+        Threat::Healing => ("se cura mucho", "heals a lot", "se cura muito"),
+        Threat::Armor => ("acumula armadura", "stacks armor", "acumula armadura"),
+        Threat::Mr => ("acumula resistencia mágica", "stacks magic resist", "acumula resistência mágica"),
+        Threat::Health => ("tiene mucha vida", "has a lot of health", "tem muita vida"),
+        Threat::PhysicalBurst | Threat::MagicBurst => ("te puede matar de un combo", "can kill you in one combo", "pode te matar num combo"),
+        Threat::Squishy => ("es frágil: lo matas más rápido", "is squishy: you kill them faster", "é frágil: você o mata mais rápido"),
+    };
+    format!("{w} {}", pick(lang, es, en, pt))
+}
+
+fn gold(lang: &str, g: &Gold) -> String {
+    match (g, lang) {
+        (Gold::Ready { item, gold }, "en") => format!("You can afford {item} ({gold} gold)"),
+        (Gold::Ready { item, gold }, "pt") => format!("Já dá para {item} ({gold} de ouro)"),
+        (Gold::Ready { item, gold }, _) => format!("Ya te alcanza para {item} ({gold} de oro)"),
+        (Gold::Next { part, item, gold }, "en") => format!("With your gold ({gold}): {part} → {item}"),
+        (Gold::Next { part, item, gold }, "pt") => format!("Com seu ouro ({gold}): {part} → {item}"),
+        (Gold::Next { part, item, gold }, _) => format!("Con tu oro ({gold}): {part} → {item}"),
+        (Gold::Short { item, gold, need }, "en") => format!("You have {gold} of {need} gold for {item}"),
+        (Gold::Short { item, gold, need }, "pt") => format!("Você tem {gold} de {need} de ouro para {item}"),
+        (Gold::Short { item, gold, need }, _) => format!("Tienes {gold} de {need} de oro para {item}"),
+    }
+}
+
+/// «Sortija de Doran + Poción de Vida ×2».
+fn names(s: &StartSet) -> String {
+    let mut count: Vec<(&str, usize)> = vec![];
+    for i in &s.items {
+        match count.iter_mut().find(|(n, _)| *n == i.name) {
+            Some(c) => c.1 += 1,
+            None => count.push((&i.name, 1)),
+        }
+    }
+    count.iter().map(|(n, k)| if *k > 1 { format!("{n} ×{k}") } else { n.to_string() }).collect::<Vec<_>>().join(" + ")
+}
+
+/// Consejo de ítems; None si no hay nada que mostrar.
+pub fn advice(lang: &str, a: &Advice) -> Option<Card> {
+    if a.start.is_empty() && a.tips.is_empty() {
+        return None;
+    }
+    let start = a.start.iter().map(|s| Row {
+        icons: s.items.iter().map(|i| i.icon.clone()).collect(),
+        big: false,
+        title: names(s),
+        sub: Some(format!("{} · {}", general(lang), share(lang, s.share))),
+    });
+    let tips = a.tips.iter().map(|t| {
+        let why = t.reason.as_ref().map_or(general(lang).to_string(), |r| reason(lang, r));
+        Row {
+            icons: vec![t.icon.clone()],
+            big: false,
+            title: t.name.clone(),
+            sub: Some(match t.share {
+                Some(n) => format!("{why} · {}", share(lang, n)),
+                None => why,
+            }),
+        }
+    });
+    Some(Card {
+        head: title(lang, a.title).into(),
+        rows: start.chain(tips).collect(),
+        foot: a.gold.as_ref().map(|g| gold(lang, g)),
+        moving: false,
+    })
+}
+
+fn why(lang: &str, w: &Why) -> String {
+    match w {
+        Why::Counter { enemy, text } => format!("{} {enemy}: {}", pick(lang, "Contra", "Vs", "Contra"), text.get(lang)),
+        Why::Stats { enemy, winrate, games } => {
+            let p = (winrate * 100.0).round();
+            match lang {
+                "en" => format!("Wins {p}% vs {enemy} ({games} games)"),
+                "pt" => format!("Vence {p}% contra {enemy} ({games} partidas)"),
+                _ => format!("Gana el {p} % contra {enemy} ({games} partidas)"),
+            }
+        }
+        Why::Synergy { text, .. } => text.get(lang).into(),
+        Why::Balance { need } => match *need {
+            "ap" => pick(lang, "Tu equipo necesita daño mágico", "Your team needs magic damage", "Seu time precisa de dano mágico"),
+            _ => pick(lang, "Tu equipo necesita daño físico", "Your team needs physical damage", "Seu time precisa de dano físico"),
+        }
+        .into(),
+        Why::Threat { mine, text: Some(text) } => format!("{} {mine}: {}", pick(lang, "Contra tu", "Vs your", "Contra seu"), text.get(lang)),
+        Why::Threat { mine, text: None } => format!("{} {mine}", pick(lang, "Le gana a tu", "Beats your", "Vence o seu")),
+        Why::Popular => pick(lang, "Muy jugado en tu línea", "Popular in your role", "Muito jogado na sua rota").into(),
+        Why::Main => pick(lang, "Tu principal", "Your main", "Seu principal").into(),
+    }
+}
+
+/// Recomendación en la selección de campeones: el primero, más grande.
+pub fn draft(lang: &str, d: &Draft) -> Card {
+    Card {
+        head: if d.mode == "ban" { pick(lang, "Banea", "Ban", "Bana") } else { pick(lang, "Elige", "Pick", "Escolha") }.into(),
+        rows: d
+            .options
+            .iter()
+            .enumerate()
+            .map(|(i, o)| Row { icons: vec![o.icon.clone()], big: i == 0, title: o.name.clone(), sub: o.why.as_ref().map(|w| why(lang, w)) })
+            .collect(),
+        foot: d.options.is_empty().then(|| {
+            pick(lang, "Agrega campeones en Champion pool", "Add champions in Champion pool", "Adicione campeões em Champion pool").into()
+        }),
+        moving: false,
+    }
+}
+
+pub fn no_data(lang: &str) -> Card {
+    Card {
+        head: pick(
+            lang,
+            "L Coach no pudo bajar los datos de ítems. Revisa tu internet.",
+            "L Coach couldn't download the item data. Check your internet.",
+            "O L Coach não conseguiu baixar os dados dos itens. Verifique sua internet.",
+        )
+        .into(),
+        ..Default::default()
+    }
+}
+
+/// El panel de ejemplo para arrastrarlo adonde se quiera.
+pub fn sample(lang: &str, cat: Option<&Catalog>) -> Card {
+    let rows = [("3110", Threat::AttackSpeed, "Jinx", true), ("3143", Threat::Crit, "Jinx", true), ("3075", Threat::Healing, "Aatrox", false)]
+        .into_iter()
+        .map(|(id, threat, champ, fed)| {
+            let it = cat.and_then(|c| c.item(id));
+            let version = cat.map_or("", |c| &c.version);
+            Row {
+                icons: vec![format!("{}/cdn/{version}/img/item/{id}.png", crate::coach::DDRAGON)],
+                big: false,
+                title: it.map_or(id.into(), |i| i.name.clone()),
+                sub: Some(reason(lang, &Reason { threat, champ: champ.into(), fed, mixed: None })),
+            }
+        })
+        .collect();
+    Card { head: pick(lang, "Arrástrame", "Drag me", "Arraste-me").into(), rows, foot: None, moving: true }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::coach::{ItemRef, Mixed, Tip};
+
+    fn r(threat: Threat, champ: &str, fed: bool) -> Reason {
+        Reason { threat, champ: champ.into(), fed, mixed: None }
+    }
+
+    #[test]
+    fn reasons_read_naturally() {
+        assert_eq!(reason("es", &r(Threat::Crit, "Vayne", true)), "Vayne está fedeado y pega con críticos");
+        assert_eq!(reason("en", &r(Threat::Healing, "Aatrox", false)), "Aatrox heals a lot");
+        let mixed = Reason { mixed: Some(Mixed { physical: vec!["Zed".into(), "Vayne".into()], magic: vec!["Fizz".into()] }), ..r(Threat::Physical, "Zed", false) };
+        assert_eq!(reason("es", &mixed), "Daño físico: Zed, Vayne · daño mágico: Fizz");
+    }
+
+    #[test]
+    fn start_items_have_names_and_a_reason() {
+        let item = |id: &str, name: &str| ItemRef { id: id.into(), name: name.into(), icon: format!("{id}.png") };
+        let a = Advice {
+            title: Title::Start,
+            start: vec![StartSet { items: vec![item("1056", "Anillo de Doran"), item("2003", "Poción de Vida"), item("2003", "Poción de Vida")], share: 0.62 }],
+            tips: vec![],
+            gold: None,
+        };
+        let card = advice("es", &a).unwrap();
+        assert_eq!(card.rows[0].title, "Anillo de Doran + Poción de Vida ×2");
+        assert_eq!(card.rows[0].sub.as_deref(), Some("Elección general · 62 %"));
+        assert_eq!(card.rows[0].icons.len(), 3);
+    }
+
+    #[test]
+    fn first_item_without_reason_says_general_and_share() {
+        let tip = Tip { id: "6672".into(), name: "Matakrakens".into(), icon: String::new(), reason: None, share: Some(0.45) };
+        let a = Advice { title: Title::First, start: vec![], tips: vec![tip], gold: Some(Gold::Next { part: "Arco".into(), item: "Matakrakens".into(), gold: 1250.0 }) };
+        let card = advice("en", &a).unwrap();
+        assert_eq!(card.head, "Your first item");
+        assert_eq!(card.rows[0].sub.as_deref(), Some("Most common choice · 45%"));
+        assert_eq!(card.foot.as_deref(), Some("With your gold (1250): Arco → Matakrakens"));
+    }
+
+    #[test]
+    fn empty_advice_shows_nothing() {
+        assert!(advice("es", &Advice { title: Title::Counter, start: vec![], tips: vec![], gold: None }).is_none());
+    }
+
+    #[test]
+    fn empty_pool_asks_for_champions() {
+        let card = draft("pt", &Draft { mode: "pick", role: "middle".into(), options: vec![] });
+        assert_eq!((card.head.as_str(), card.foot.as_deref()), ("Escolha", Some("Adicione campeões em Champion pool")));
+    }
+}

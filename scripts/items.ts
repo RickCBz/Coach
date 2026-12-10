@@ -1,4 +1,4 @@
-// Criterios de ítems que comparten el motor y el script de estadísticas (sin imports: corre en Node tal cual).
+// Criterios de ítems del script de estadísticas: los mismos que usa el motor en Rust (src-tauri/src/coach.rs).
 
 export interface DdItem {
   name: string;

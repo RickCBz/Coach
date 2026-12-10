@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
-import type { Priority } from "./draft/draft";
+/** Qué pesa más al recomendar campeón de tu pool (lo aplica el motor, en Rust). */
+export type Priority = "balanced" | "counter" | "synergy" | "comfort";
 
 /** Igual que Config en lib.rs. */
 export interface Config {

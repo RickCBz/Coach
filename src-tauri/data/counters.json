@@ -1,0 +1,653 @@
+{
+  "Aatrox": [
+    {"by":"Fiora","why":{"es":"bloquea su Q con la W y le pega daño verdadero","en":"parries his Q with W and deals true damage","pt":"bloqueia o Q com o W e causa dano verdadeiro"}},
+    {"by":"Poppy","why":{"es":"su W corta los dashes de su E","en":"her W stops his E dashes","pt":"o W dela corta os avanços do E"}},
+    {"by":"Vayne","why":{"es":"le mantiene a distancia y esquiva su Q con la rodada","en":"kites him and dodges Q with Tumble","pt":"mantém distância e esquiva o Q com o rolamento"}}
+  ],
+  "Ahri": [
+    {"by":"Kassadin","why":{"es":"su R le alcanza y su escudo mágico absorbe el daño","en":"R catches them and the magic shield soaks damage","pt":"o R alcança e o escudo mágico absorve o dano"}},
+    {"by":"Galio","why":{"es":"su W aguanta su daño mágico y su provocación le corta el combo","en":"W tanks the magic burst and the taunt cuts the combo","pt":"o W aguenta o dano mágico e a provocação corta o combo"}},
+    {"by":"Fizz","why":{"es":"esquiva su encanto con su E","en":"dodges her charm with E","pt":"esquiva o encanto com o E"}}
+  ],
+  "Akali": [
+    {"by":"Galio","why":{"es":"aguanta su combo con la W y la saca del humo con la provocación","en":"tanks her combo with W and taunts her out of the shroud","pt":"aguenta o combo com o W e a tira da fumaça com a provocação"}},
+    {"by":"Lissandra","why":{"es":"le congela al entrar y frena su combo","en":"roots them on entry and stalls the combo","pt":"congela na entrada e segura o combo"}},
+    {"by":"Malzahar","why":{"es":"su escudo pasivo frena el poke y su R le anula","en":"passive shield stops the poke and R suppresses","pt":"o escudo passivo segura o poke e o R suprime"}}
+  ],
+  "Akshan": [
+    {"by":"Pantheon","why":{"es":"su E bloquea sus disparos y le castiga de cerca","en":"his E blocks the shots and punishes up close","pt":"o E bloqueia os tiros e pune de perto"}},
+    {"by":"Malphite","why":{"es":"su armadura le apaga el daño físico","en":"armor shuts down their physical damage","pt":"a armadura anula o dano físico"}}
+  ],
+  "Alistar": [
+    {"by":"Morgana","why":{"es":"su escudo negro anula su control","en":"Black Shield negates their crowd control","pt":"o Escudo Negro anula o controle"}},
+    {"by":"Janna","why":{"es":"su Q y su R cortan su entrada","en":"her Q and R cancel his engage","pt":"o Q e o R dela cancelam o engage"}}
+  ],
+  "Ambessa": [
+    {"by":"Poppy","why":{"es":"su W corta sus dashes","en":"her W stops her dashes","pt":"o W dela corta os avanços dela"}},
+    {"by":"Malphite","why":{"es":"su armadura le apaga el daño físico","en":"armor shuts down their physical damage","pt":"a armadura anula o dano físico"}}
+  ],
+  "Amumu": [
+    {"by":"Olaf","why":{"es":"su R le hace inmune a su control","en":"his R makes him immune to his crowd control","pt":"o R o deixa imune a o controle dele"}},
+    {"by":"Morgana","why":{"es":"su escudo negro anula su control","en":"Black Shield negates their crowd control","pt":"o Escudo Negro anula o controle"}}
+  ],
+  "Anivia": [
+    {"by":"Kassadin","why":{"es":"salta su muro con la R","en":"blinks over her wall with R","pt":"atravessa a parede com o R"}},
+    {"by":"Yasuo","why":{"es":"su muro de viento bloquea su Q y su E","en":"Wind Wall blocks her Q and E","pt":"a Parede de Vento bloqueia o Q e o E dela"}}
+  ],
+  "Annie": [
+    {"by":"Kassadin","why":{"es":"su escudo mágico absorbe su combo","en":"magic shield soaks their combo","pt":"o escudo mágico absorve o combo"}},
+    {"by":"Galio","why":{"es":"su W aguanta su daño mágico y su provocación le corta el combo","en":"W tanks the magic burst and the taunt cuts the combo","pt":"o W aguenta o dano mágico e a provocação corta o combo"}}
+  ],
+  "Aphelios": [
+    {"by":"Draven","why":{"es":"le gana la línea antes de que escale","en":"wins lane before they scale","pt":"vence a rota antes do inimigo escalar"}},
+    {"by":"Caitlyn","why":{"es":"le gana el alcance en la línea","en":"outranges them in lane","pt":"tem mais alcance na rota"}}
+  ],
+  "Ashe": [
+    {"by":"Samira","why":{"es":"su W destruye sus flechas y su R","en":"her W destroys the arrows and the R","pt":"o W destrói as flechas e o R"}},
+    {"by":"Draven","why":{"es":"le gana la línea antes de que escale","en":"wins lane before they scale","pt":"vence a rota antes do inimigo escalar"}}
+  ],
+  "AurelionSol": [
+    {"by":"Fizz","why":{"es":"esquiva su respuesta al entrar con su E","en":"dodges his response on entry with E","pt":"esquiva a resposta na entrada com o E"}},
+    {"by":"Kassadin","why":{"es":"su R le alcanza y su escudo mágico absorbe el daño","en":"R catches them and the magic shield soaks damage","pt":"o R alcança e o escudo mágico absorve o dano"}}
+  ],
+  "Aurora": [
+    {"by":"Galio","why":{"es":"su W aguanta su daño mágico y su provocación le corta el combo","en":"W tanks the magic burst and the taunt cuts the combo","pt":"o W aguenta o dano mágico e a provocação corta o combo"}},
+    {"by":"Kassadin","why":{"es":"su R le alcanza y su escudo mágico absorbe el daño","en":"R catches them and the magic shield soaks damage","pt":"o R alcança e o escudo mágico absorve o dano"}}
+  ],
+  "Azir": [
+    {"by":"Fizz","why":{"es":"esquiva el empujón de su R con su E","en":"dodges his R push with E","pt":"esquiva o empurrão do R com o E"}},
+    {"by":"Kassadin","why":{"es":"salta entre sus soldados con la R","en":"blinks past his soldiers with R","pt":"passa pelos soldados com o R"}}
+  ],
+  "Bard": [
+    {"by":"Blitzcrank","why":{"es":"le engancha, tiene poca vida para salir","en":"hooks them, too squishy to escape","pt":"puxa e não tem vida para escapar"}},
+    {"by":"Pyke","why":{"es":"le atrapa con la Q y le ejecuta con la R","en":"catches them with Q and executes with R","pt":"prende com o Q e executa com o R"}}
+  ],
+  "Belveth": [
+    {"by":"Jax","why":{"es":"su E esquiva sus golpes básicos y le aturde","en":"his E dodges their basic attacks and stuns","pt":"o E esquiva os ataques básicos e atordoa"}},
+    {"by":"Rammus","why":{"es":"su W le castiga por cada golpe","en":"his W punishes every hit","pt":"o W pune cada golpe"}}
+  ],
+  "Blitzcrank": [
+    {"by":"Morgana","why":{"es":"su escudo negro bloquea el gancho","en":"Black Shield blocks the hook","pt":"o Escudo Negro bloqueia o puxão"}},
+    {"by":"Sivir","why":{"es":"su E bloquea el gancho","en":"her E blocks the hook","pt":"o E bloqueia o puxão"}}
+  ],
+  "Brand": [
+    {"by":"Kassadin","why":{"es":"su escudo mágico absorbe su combo","en":"magic shield soaks their combo","pt":"o escudo mágico absorve o combo"}},
+    {"by":"Xerath","why":{"es":"le gana el alcance en la línea","en":"outranges them in lane","pt":"tem mais alcance na rota"}}
+  ],
+  "Braum": [
+    {"by":"Brand","why":{"es":"su daño en área no lo frena el escudo","en":"area damage goes around the shield","pt":"o dano em área contorna o escudo"}},
+    {"by":"Zyra","why":{"es":"sus plantas atacan por los costados del escudo","en":"her plants hit around the shield","pt":"as plantas atacam pelos lados do escudo"}}
+  ],
+  "Briar": [
+    {"by":"Warwick","why":{"es":"su E le reduce el daño y la asusta cuando entra","en":"his E cuts her damage and fears her on entry","pt":"o E reduz o dano dela e a assusta na entrada"}},
+    {"by":"Nocturne","why":{"es":"su W (Velo de las Sombras) bloquea su aturdimiento","en":"his W (Shroud of Darkness) blocks her stun","pt":"o W (Manto da Escuridão) bloqueia o atordoamento"}}
+  ],
+  "Caitlyn": [
+    {"by":"Samira","why":{"es":"su W bloquea su R y gana los todo o nada","en":"her W blocks the R and wins all-ins","pt":"o W bloqueia o R e vence os all-ins"}},
+    {"by":"Sivir","why":{"es":"su E bloquea su R y sus redes","en":"her E blocks the R and nets","pt":"o E bloqueia o R e as redes"}}
+  ],
+  "Camille": [
+    {"by":"Jax","why":{"es":"su E esquiva sus golpes básicos y le aturde","en":"his E dodges their basic attacks and stuns","pt":"o E esquiva os ataques básicos e atordoa"}},
+    {"by":"Poppy","why":{"es":"su W corta su gancho (E)","en":"her W stops her hookshot (E)","pt":"o W dela corta o gancho (E)"}}
+  ],
+  "Cassiopeia": [
+    {"by":"Fizz","why":{"es":"esquiva su R con su E","en":"dodges her R with E","pt":"esquiva o R dela com o E"}},
+    {"by":"Kassadin","why":{"es":"su R le alcanza y su escudo mágico absorbe el daño","en":"R catches them and the magic shield soaks damage","pt":"o R alcança e o escudo mágico absorve o dano"}}
+  ],
+  "Chogath": [
+    {"by":"Vayne","why":{"es":"su daño verdadero ignora su vida y resistencias","en":"true damage ignores their health and resists","pt":"o dano verdadeiro ignora vida e resistências"}},
+    {"by":"Fiora","why":{"es":"su daño verdadero ignora su vida y resistencias","en":"true damage ignores their health and resists","pt":"o dano verdadeiro ignora vida e resistências"}}
+  ],
+  "Corki": [
+    {"by":"Yasuo","why":{"es":"su muro de viento bloquea sus misiles","en":"Wind Wall blocks his missiles","pt":"a Parede de Vento bloqueia os mísseis"}},
+    {"by":"Fizz","why":{"es":"esquiva su daño al entrar con su E","en":"dodges his damage on entry with E","pt":"esquiva o dano na entrada com o E"}}
+  ],
+  "Darius": [
+    {"by":"Vayne","why":{"es":"le mantiene fuera del alcance de su E","en":"kites him outside his E pull","pt":"mantém fora do alcance do E"}},
+    {"by":"Quinn","why":{"es":"le mantiene a distancia y le pega desde lejos","en":"kites them and hits from range","pt":"mantém distância e bate de longe"}}
+  ],
+  "Diana": [
+    {"by":"Lissandra","why":{"es":"le congela al entrar y frena su combo","en":"roots them on entry and stalls the combo","pt":"congela na entrada e segura o combo"}},
+    {"by":"Kassadin","why":{"es":"su R le alcanza y su escudo mágico absorbe el daño","en":"R catches them and the magic shield soaks damage","pt":"o R alcança e o escudo mágico absorve o dano"}}
+  ],
+  "Draven": [
+    {"by":"Caitlyn","why":{"es":"le gana el alcance en la línea","en":"outranges them in lane","pt":"tem mais alcance na rota"}}
+  ],
+  "DrMundo": [
+    {"by":"Vayne","why":{"es":"su daño verdadero ignora su vida y resistencias","en":"true damage ignores their health and resists","pt":"o dano verdadeiro ignora vida e resistências"}},
+    {"by":"Fiora","why":{"es":"su daño verdadero ignora su vida y resistencias","en":"true damage ignores their health and resists","pt":"o dano verdadeiro ignora vida e resistências"}}
+  ],
+  "Ekko": [
+    {"by":"Galio","why":{"es":"su W aguanta su daño mágico y su provocación le corta el combo","en":"W tanks the magic burst and the taunt cuts the combo","pt":"o W aguenta o dano mágico e a provocação corta o combo"}},
+    {"by":"Lissandra","why":{"es":"le congela al entrar y frena su combo","en":"roots them on entry and stalls the combo","pt":"congela na entrada e segura o combo"}}
+  ],
+  "Elise": [
+    {"by":"Jax","why":{"es":"su E esquiva sus golpes básicos y le aturde","en":"his E dodges their basic attacks and stuns","pt":"o E esquiva os ataques básicos e atordoa"}},
+    {"by":"Olaf","why":{"es":"su R le hace inmune a su capullo","en":"his R makes him immune to her cocoon","pt":"o R o deixa imune a o casulo dela"}}
+  ],
+  "Evelynn": [
+    {"by":"RekSai","why":{"es":"su sentido sísmico la detecta aunque esté oculta","en":"Tremor Sense finds her while camouflaged","pt":"o sentido sísmico a encontra mesmo camuflada"}},
+    {"by":"Olaf","why":{"es":"su R le hace inmune a su encanto","en":"his R makes him immune to her charm","pt":"o R o deixa imune a o encanto dela"}}
+  ],
+  "Ezreal": [
+    {"by":"Draven","why":{"es":"le gana la línea antes de que escale","en":"wins lane before they scale","pt":"vence a rota antes do inimigo escalar"}},
+    {"by":"Samira","why":{"es":"su W bloquea sus Q","en":"her W blocks his Q","pt":"o W bloqueia os Q dele"}}
+  ],
+  "Fiddlesticks": [
+    {"by":"Olaf","why":{"es":"su R le hace inmune a su miedo","en":"his R makes him immune to his fear","pt":"o R o deixa imune a o medo dele"}},
+    {"by":"Rammus","why":{"es":"su provocación corta su drenaje (W)","en":"his taunt cuts the drain (W)","pt":"a provocação corta o dreno (W)"}}
+  ],
+  "Fiora": [
+    {"by":"Teemo","why":{"es":"su ceguera le anula los golpes","en":"his blind cancels her attacks","pt":"a cegueira anula os ataques dela"}},
+    {"by":"Kennen","why":{"es":"la castiga desde lejos con daño mágico","en":"punishes her from range with magic damage","pt":"pune de longe com dano mágico"}}
+  ],
+  "Fizz": [
+    {"by":"Galio","why":{"es":"su W aguanta su daño mágico y su provocación le corta el combo","en":"W tanks the magic burst and the taunt cuts the combo","pt":"o W aguenta o dano mágico e a provocação corta o combo"}},
+    {"by":"Lissandra","why":{"es":"le congela al entrar y frena su combo","en":"roots them on entry and stalls the combo","pt":"congela na entrada e segura o combo"}}
+  ],
+  "Galio": [
+    {"by":"Zed","why":{"es":"su daño físico se salta la defensa mágica de Galio","en":"physical damage skips Galio's magic defense","pt":"o dano físico ignora a defesa mágica do Galio"}},
+    {"by":"Talon","why":{"es":"su daño físico se salta la defensa mágica de Galio","en":"physical damage skips Galio's magic defense","pt":"o dano físico ignora a defesa mágica do Galio"}}
+  ],
+  "Gangplank": [
+    {"by":"Irelia","why":{"es":"le cae encima antes de que juegue sus barriles","en":"dives him before he sets up barrels","pt":"cai em cima antes dos barris"}},
+    {"by":"Darius","why":{"es":"le gana la línea antes de que escale","en":"wins lane before they scale","pt":"vence a rota antes do inimigo escalar"}}
+  ],
+  "Garen": [
+    {"by":"Vayne","why":{"es":"le mantiene a distancia y le pega daño verdadero","en":"kites him and deals true damage","pt":"mantém distância e causa dano verdadeiro"}},
+    {"by":"Teemo","why":{"es":"le castiga desde lejos y su ceguera le corta la Q","en":"pokes from range and the blind cancels his Q","pt":"pune de longe e a cegueira corta o Q"}}
+  ],
+  "Gnar": [
+    {"by":"Irelia","why":{"es":"llega encima con sus Q aunque se aleje","en":"reaches him with Q resets as he kites","pt":"alcança com os Q mesmo quando ele recua"}},
+    {"by":"Camille","why":{"es":"le atrapa con su E en cualquier forma","en":"hooks onto him in either form","pt":"pega com o E em qualquer forma"}}
+  ],
+  "Gragas": [
+    {"by":"Olaf","why":{"es":"su R le hace inmune a su empujón","en":"his R makes him immune to his knockback","pt":"o R o deixa imune a o empurrão dele"}}
+  ],
+  "Graves": [
+    {"by":"Rammus","why":{"es":"su W le castiga por cada golpe","en":"his W punishes every hit","pt":"o W pune cada golpe"}},
+    {"by":"Jax","why":{"es":"su E esquiva sus disparos","en":"his E dodges his shots","pt":"o E esquiva os tiros"}}
+  ],
+  "Gwen": [
+    {"by":"Jax","why":{"es":"su E reduce el daño de sus tijeras","en":"his E reduces her scissor damage","pt":"o E reduz o dano das tesouras"}},
+    {"by":"Darius","why":{"es":"le gana el uno contra uno y la saca de su niebla con la E","en":"wins the duel and pulls her out of the mist","pt":"vence o duelo e a tira da névoa com o E"}}
+  ],
+  "Hecarim": [
+    {"by":"Poppy","why":{"es":"su W corta su carga","en":"her W stops his charge","pt":"o W dela corta a investida dele"}},
+    {"by":"Jax","why":{"es":"le aturde con la E cuando carga","en":"stuns him with E when he charges","pt":"atordoa com o E quando ele avança"}}
+  ],
+  "Heimerdinger": [
+    {"by":"Kassadin","why":{"es":"salta sobre sus torretas con la R","en":"blinks over his turrets with R","pt":"pula as torres com o R"}}
+  ],
+  "Hwei": [
+    {"by":"Fizz","why":{"es":"esquiva sus hechizos con su E","en":"dodges his spells with E","pt":"esquiva os feitiços dele com o E"}},
+    {"by":"Zed","why":{"es":"le gana la línea antes de que escale","en":"wins lane before they scale","pt":"vence a rota antes do inimigo escalar"}}
+  ],
+  "Illaoi": [
+    {"by":"Vayne","why":{"es":"esquiva sus tentáculos y la castiga desde lejos","en":"dodges her tentacles and kites","pt":"esquiva os tentáculos e mantém distância"}},
+    {"by":"Kennen","why":{"es":"la castiga desde lejos y no deja que la E la alcance","en":"pokes from range out of her E","pt":"pune de longe fora do E dela"}}
+  ],
+  "Irelia": [
+    {"by":"Poppy","why":{"es":"su W corta sus dashes","en":"her W stops her dashes","pt":"o W dela corta os avanços dela"}},
+    {"by":"Jax","why":{"es":"su E esquiva sus golpes básicos y le aturde","en":"his E dodges their basic attacks and stuns","pt":"o E esquiva os ataques básicos e atordoa"}}
+  ],
+  "Ivern": [
+    {"by":"LeeSin","why":{"es":"le invade y le roba la jungla temprano","en":"invades and steals their early jungle","pt":"invade e rouba a selva cedo"}},
+    {"by":"Rengar","why":{"es":"le invade y le roba la jungla temprano","en":"invades and steals their early jungle","pt":"invade e rouba a selva cedo"}}
+  ],
+  "Janna": [
+    {"by":"Blitzcrank","why":{"es":"le engancha, tiene poca vida para salir","en":"hooks them, too squishy to escape","pt":"puxa e não tem vida para escapar"}},
+    {"by":"Pyke","why":{"es":"le atrapa con la Q y le ejecuta con la R","en":"catches them with Q and executes with R","pt":"prende com o Q e executa com o R"}}
+  ],
+  "JarvanIV": [
+    {"by":"Poppy","why":{"es":"su W corta su combo E-Q","en":"her W stops his E-Q combo","pt":"o W dela corta o combo E-Q"}},
+    {"by":"Olaf","why":{"es":"su R le hace inmune a su derribo","en":"his R makes him immune to his knock-up","pt":"o R o deixa imune a o arremesso dele"}}
+  ],
+  "Jax": [
+    {"by":"Malphite","why":{"es":"su armadura le apaga el daño físico","en":"armor shuts down their physical damage","pt":"a armadura anula o dano físico"}},
+    {"by":"Kennen","why":{"es":"le pega con daño mágico que su E no esquiva","en":"magic damage his E can't dodge","pt":"dano mágico que o E não esquiva"}}
+  ],
+  "Jayce": [
+    {"by":"Malphite","why":{"es":"su armadura le apaga el daño físico","en":"armor shuts down their physical damage","pt":"a armadura anula o dano físico"}}
+  ],
+  "Jhin": [
+    {"by":"Samira","why":{"es":"su W bloquea su R","en":"her W blocks his R","pt":"o W bloqueia o R dele"}},
+    {"by":"Sivir","why":{"es":"su E bloquea su W y su R","en":"her E blocks his W and R","pt":"o E bloqueia o W e o R dele"}}
+  ],
+  "Jinx": [
+    {"by":"Draven","why":{"es":"le gana la línea antes de que escale","en":"wins lane before they scale","pt":"vence a rota antes do inimigo escalar"}},
+    {"by":"Samira","why":{"es":"su W bloquea su cohete y llega encima","en":"her W blocks the rocket and she dives in","pt":"o W bloqueia o foguete e ela entra"}}
+  ],
+  "Kaisa": [
+    {"by":"Caitlyn","why":{"es":"le gana el alcance en la línea","en":"outranges them in lane","pt":"tem mais alcance na rota"}},
+    {"by":"Draven","why":{"es":"le gana la línea antes de que escale","en":"wins lane before they scale","pt":"vence a rota antes do inimigo escalar"}}
+  ],
+  "Kalista": [
+    {"by":"Caitlyn","why":{"es":"sus trampas la frenan al saltar","en":"her traps stop the hops","pt":"as armadilhas seguram os pulos"}}
+  ],
+  "Karma": [
+    {"by":"Blitzcrank","why":{"es":"le engancha, tiene poca vida para salir","en":"hooks them, too squishy to escape","pt":"puxa e não tem vida para escapar"}},
+    {"by":"Pyke","why":{"es":"le atrapa con la Q y le ejecuta con la R","en":"catches them with Q and executes with R","pt":"prende com o Q e executa com o R"}}
+  ],
+  "Karthus": [
+    {"by":"Fizz","why":{"es":"esquiva su daño con su E","en":"dodges his damage with E","pt":"esquiva o dano dele com o E"}},
+    {"by":"Kassadin","why":{"es":"su R le alcanza y su escudo mágico absorbe el daño","en":"R catches them and the magic shield soaks damage","pt":"o R alcança e o escudo mágico absorve o dano"}}
+  ],
+  "Kassadin": [
+    {"by":"Talon","why":{"es":"le gana la línea antes de que escale","en":"wins lane before they scale","pt":"vence a rota antes do inimigo escalar"}},
+    {"by":"Pantheon","why":{"es":"le gana la línea antes de que escale","en":"wins lane before they scale","pt":"vence a rota antes do inimigo escalar"}}
+  ],
+  "Katarina": [
+    {"by":"Lissandra","why":{"es":"le congela al entrar y frena su combo","en":"roots them on entry and stalls the combo","pt":"congela na entrada e segura o combo"}},
+    {"by":"Galio","why":{"es":"su W aguanta su daño mágico y su provocación le corta el combo","en":"W tanks the magic burst and the taunt cuts the combo","pt":"o W aguenta o dano mágico e a provocação corta o combo"}},
+    {"by":"Malzahar","why":{"es":"su R corta la de ella","en":"his R cancels hers","pt":"o R dele cancela o dela"}}
+  ],
+  "Kayle": [
+    {"by":"Darius","why":{"es":"le gana la línea antes de que escale","en":"wins lane before they scale","pt":"vence a rota antes do inimigo escalar"}},
+    {"by":"Renekton","why":{"es":"le gana la línea antes de que escale","en":"wins lane before they scale","pt":"vence a rota antes do inimigo escalar"}}
+  ],
+  "Kayn": [
+    {"by":"Rammus","why":{"es":"su W le castiga por cada golpe","en":"his W punishes every hit","pt":"o W pune cada golpe"}},
+    {"by":"LeeSin","why":{"es":"le roba la jungla antes de su transformación","en":"steals his jungle before he transforms","pt":"rouba a selva antes da transformação"}}
+  ],
+  "Kennen": [
+    {"by":"Galio","why":{"es":"su W aguanta su daño mágico y su provocación le corta el combo","en":"W tanks the magic burst and the taunt cuts the combo","pt":"o W aguenta o dano mágico e a provocação corta o combo"}},
+    {"by":"Pantheon","why":{"es":"le gana la línea antes de que escale","en":"wins lane before they scale","pt":"vence a rota antes do inimigo escalar"}}
+  ],
+  "Khazix": [
+    {"by":"Rammus","why":{"es":"su W le castiga por cada golpe","en":"his W punishes every hit","pt":"o W pune cada golpe"}},
+    {"by":"LeeSin","why":{"es":"le invade y le roba la jungla temprano","en":"invades and steals their early jungle","pt":"invade e rouba a selva cedo"}}
+  ],
+  "Kindred": [
+    {"by":"LeeSin","why":{"es":"le invade y le roba la jungla temprano","en":"invades and steals their early jungle","pt":"invade e rouba a selva cedo"}},
+    {"by":"Khazix","why":{"es":"la caza cuando sale sola por sus marcas","en":"hunts her when she goes alone for marks","pt":"a caça quando sai sozinha atrás das marcas"}}
+  ],
+  "Kled": [
+    {"by":"Malphite","why":{"es":"su armadura le apaga el daño físico","en":"armor shuts down their physical damage","pt":"a armadura anula o dano físico"}},
+    {"by":"Teemo","why":{"es":"le castiga desde lejos y su ceguera le corta los golpes","en":"pokes from range and blinds his attacks","pt":"pune de longe e cega os ataques"}}
+  ],
+  "KogMaw": [
+    {"by":"Draven","why":{"es":"le gana la línea antes de que escale","en":"wins lane before they scale","pt":"vence a rota antes do inimigo escalar"}},
+    {"by":"Caitlyn","why":{"es":"le gana el alcance en la línea","en":"outranges them in lane","pt":"tem mais alcance na rota"}}
+  ],
+  "KSante": [
+    {"by":"Vayne","why":{"es":"su daño verdadero ignora su vida y resistencias","en":"true damage ignores their health and resists","pt":"o dano verdadeiro ignora vida e resistências"}},
+    {"by":"Fiora","why":{"es":"su daño verdadero ignora su vida y resistencias","en":"true damage ignores their health and resists","pt":"o dano verdadeiro ignora vida e resistências"}}
+  ],
+  "Leblanc": [
+    {"by":"Galio","why":{"es":"su W aguanta su daño mágico y su provocación le corta el combo","en":"W tanks the magic burst and the taunt cuts the combo","pt":"o W aguenta o dano mágico e a provocação corta o combo"}},
+    {"by":"Kassadin","why":{"es":"su escudo mágico absorbe su combo","en":"magic shield soaks their combo","pt":"o escudo mágico absorve o combo"}}
+  ],
+  "LeeSin": [
+    {"by":"Rammus","why":{"es":"su armadura le apaga el daño físico","en":"armor shuts down their physical damage","pt":"a armadura anula o dano físico"}},
+    {"by":"Poppy","why":{"es":"su W corta su segunda Q","en":"her W stops his second Q","pt":"o W dela corta o segundo Q dele"}}
+  ],
+  "Leona": [
+    {"by":"Morgana","why":{"es":"su escudo negro anula su control","en":"Black Shield negates their crowd control","pt":"o Escudo Negro anula o controle"}},
+    {"by":"Janna","why":{"es":"su Q y su R cortan su entrada","en":"her Q and R cancel her engage","pt":"o Q e o R cancelam o engage"}}
+  ],
+  "Lillia": [
+    {"by":"Olaf","why":{"es":"su R le hace inmune a su sueño","en":"his R makes him immune to her sleep","pt":"o R o deixa imune a o sono dela"}}
+  ],
+  "Lissandra": [
+    {"by":"Xerath","why":{"es":"le gana el alcance en la línea","en":"outranges them in lane","pt":"tem mais alcance na rota"}}
+  ],
+  "Lucian": [
+    {"by":"Caitlyn","why":{"es":"le gana el alcance en la línea","en":"outranges them in lane","pt":"tem mais alcance na rota"}}
+  ],
+  "Lulu": [
+    {"by":"Blitzcrank","why":{"es":"le engancha, tiene poca vida para salir","en":"hooks them, too squishy to escape","pt":"puxa e não tem vida para escapar"}},
+    {"by":"Leona","why":{"es":"la atrapa antes de que use su polimorfo","en":"locks her down before she polymorphs","pt":"prende antes do polimorfo"}}
+  ],
+  "Lux": [
+    {"by":"Fizz","why":{"es":"esquiva su atadura con su E","en":"dodges her bind with E","pt":"esquiva o enraizamento dela com o E"}},
+    {"by":"Yasuo","why":{"es":"su muro de viento bloquea su atadura y su E","en":"Wind Wall blocks her bind and E","pt":"a Parede de Vento bloqueia o enraizamento e o E dela"}}
+  ],
+  "Malphite": [
+    {"by":"Kennen","why":{"es":"su daño mágico ignora su armadura","en":"magic damage ignores his armor","pt":"o dano mágico ignora a armadura"}},
+    {"by":"Mordekaiser","why":{"es":"su daño mágico ignora su armadura","en":"magic damage ignores his armor","pt":"o dano mágico ignora a armadura"}}
+  ],
+  "Malzahar": [
+    {"by":"Kassadin","why":{"es":"su escudo mágico absorbe su combo","en":"magic shield soaks their combo","pt":"o escudo mágico absorve o combo"}},
+    {"by":"Zed","why":{"es":"le gana la línea antes de que escale","en":"wins lane before they scale","pt":"vence a rota antes do inimigo escalar"}}
+  ],
+  "Maokai": [
+    {"by":"Vayne","why":{"es":"su daño verdadero ignora su vida y resistencias","en":"true damage ignores their health and resists","pt":"o dano verdadeiro ignora vida e resistências"}},
+    {"by":"Fiora","why":{"es":"su daño verdadero ignora su vida y resistencias","en":"true damage ignores their health and resists","pt":"o dano verdadeiro ignora vida e resistências"}}
+  ],
+  "MasterYi": [
+    {"by":"Rammus","why":{"es":"su W le castiga por cada golpe","en":"his W punishes every hit","pt":"o W pune cada golpe"}},
+    {"by":"Jax","why":{"es":"su E esquiva sus golpes básicos y le aturde","en":"his E dodges their basic attacks and stuns","pt":"o E esquiva os ataques básicos e atordoa"}}
+  ],
+  "Mel": [
+    {"by":"Fizz","why":{"es":"esquiva su daño sin darle proyectiles para reflejar con su E","en":"dodges her damage without giving projectiles to reflect with E","pt":"esquiva o dano sem dar projéteis para refletir com o E"}},
+    {"by":"Kassadin","why":{"es":"su daño no son proyectiles y su R la alcanza","en":"no projectiles to reflect and R catches her","pt":"sem projéteis para refletir e o R a alcança"}}
+  ],
+  "Milio": [
+    {"by":"Blitzcrank","why":{"es":"le engancha, tiene poca vida para salir","en":"hooks them, too squishy to escape","pt":"puxa e não tem vida para escapar"}},
+    {"by":"Pyke","why":{"es":"le atrapa con la Q y le ejecuta con la R","en":"catches them with Q and executes with R","pt":"prende com o Q e executa com o R"}}
+  ],
+  "MissFortune": [
+    {"by":"Samira","why":{"es":"su W bloquea su R","en":"her W blocks the R","pt":"o W bloqueia o R"}},
+    {"by":"Sivir","why":{"es":"su E bloquea su Q y su R","en":"her E blocks the Q and R","pt":"o E bloqueia o Q e o R"}}
+  ],
+  "MonkeyKing": [
+    {"by":"Jax","why":{"es":"su E esquiva sus golpes básicos y le aturde","en":"his E dodges their basic attacks and stuns","pt":"o E esquiva os ataques básicos e atordoa"}},
+    {"by":"Poppy","why":{"es":"su W corta su E","en":"her W stops his E","pt":"o W dela corta o E dele"}}
+  ],
+  "Mordekaiser": [
+    {"by":"Vayne","why":{"es":"le mantiene a distancia y le pega desde lejos","en":"kites them and hits from range","pt":"mantém distância e bate de longe"}},
+    {"by":"Kayle","why":{"es":"le mantiene a distancia y le pega desde lejos","en":"kites them and hits from range","pt":"mantém distância e bate de longe"}}
+  ],
+  "Morgana": [
+    {"by":"Brand","why":{"es":"la castiga con daño en área que su escudo no frena","en":"area damage her shield doesn't stop","pt":"dano em área que o escudo não segura"}},
+    {"by":"Xerath","why":{"es":"le gana el alcance en la línea","en":"outranges them in lane","pt":"tem mais alcance na rota"}}
+  ],
+  "Naafiri": [
+    {"by":"Lissandra","why":{"es":"le congela al entrar y frena su combo","en":"roots them on entry and stalls the combo","pt":"congela na entrada e segura o combo"}},
+    {"by":"Malzahar","why":{"es":"su escudo pasivo frena el poke y su R le anula","en":"passive shield stops the poke and R suppresses","pt":"o escudo passivo segura o poke e o R suprime"}}
+  ],
+  "Nami": [
+    {"by":"Blitzcrank","why":{"es":"le engancha, tiene poca vida para salir","en":"hooks them, too squishy to escape","pt":"puxa e não tem vida para escapar"}},
+    {"by":"Pyke","why":{"es":"le atrapa con la Q y le ejecuta con la R","en":"catches them with Q and executes with R","pt":"prende com o Q e executa com o R"}}
+  ],
+  "Nasus": [
+    {"by":"Teemo","why":{"es":"le castiga desde lejos y no le deja cargar la Q","en":"pokes from range and denies his Q stacks","pt":"pune de longe e não deixa acumular o Q"}},
+    {"by":"Vayne","why":{"es":"le mantiene a distancia y le pega desde lejos","en":"kites them and hits from range","pt":"mantém distância e bate de longe"}}
+  ],
+  "Nautilus": [
+    {"by":"Morgana","why":{"es":"su escudo negro bloquea su gancho","en":"Black Shield blocks his hook","pt":"o Escudo Negro bloqueia o gancho"}},
+    {"by":"Sivir","why":{"es":"su E bloquea su gancho y su R","en":"her E blocks his hook and R","pt":"o E bloqueia o gancho e o R"}}
+  ],
+  "Neeko": [
+    {"by":"Fizz","why":{"es":"esquiva su raíz con su E","en":"dodges her root with E","pt":"esquiva a raiz dela com o E"}},
+    {"by":"Yasuo","why":{"es":"su muro de viento bloquea su raíz","en":"Wind Wall blocks her root","pt":"a Parede de Vento bloqueia a raiz dela"}}
+  ],
+  "Nidalee": [
+    {"by":"Warwick","why":{"es":"la persigue en cuanto pierde vida","en":"hunts her as soon as she's low","pt":"a persegue quando ela perde vida"}},
+    {"by":"Rammus","why":{"es":"su armadura le apaga el daño físico","en":"armor shuts down their physical damage","pt":"a armadura anula o dano físico"}}
+  ],
+  "Nilah": [
+    {"by":"Caitlyn","why":{"es":"le gana el alcance en la línea","en":"outranges them in lane","pt":"tem mais alcance na rota"}}
+  ],
+  "Nocturne": [
+    {"by":"Jax","why":{"es":"su E esquiva sus golpes básicos y le aturde","en":"his E dodges their basic attacks and stuns","pt":"o E esquiva os ataques básicos e atordoa"}},
+    {"by":"Rammus","why":{"es":"su W le castiga por cada golpe","en":"his W punishes every hit","pt":"o W pune cada golpe"}}
+  ],
+  "Nunu": [
+    {"by":"LeeSin","why":{"es":"le invade y le roba la jungla temprano","en":"invades and steals their early jungle","pt":"invade e rouba a selva cedo"}}
+  ],
+  "Olaf": [
+    {"by":"Rammus","why":{"es":"su W le castiga por cada golpe","en":"his W punishes every hit","pt":"o W pune cada golpe"}},
+    {"by":"Jax","why":{"es":"su E esquiva sus golpes básicos y le aturde","en":"his E dodges their basic attacks and stuns","pt":"o E esquiva os ataques básicos e atordoa"}}
+  ],
+  "Orianna": [
+    {"by":"Fizz","why":{"es":"esquiva su R con su E","en":"dodges her R with E","pt":"esquiva o R dela com o E"}},
+    {"by":"Zed","why":{"es":"le gana la línea antes de que escale","en":"wins lane before they scale","pt":"vence a rota antes do inimigo escalar"}}
+  ],
+  "Ornn": [
+    {"by":"Vayne","why":{"es":"su daño verdadero ignora su vida y resistencias","en":"true damage ignores their health and resists","pt":"o dano verdadeiro ignora vida e resistências"}},
+    {"by":"Fiora","why":{"es":"su daño verdadero ignora su vida y resistencias","en":"true damage ignores their health and resists","pt":"o dano verdadeiro ignora vida e resistências"}}
+  ],
+  "Pantheon": [
+    {"by":"Malphite","why":{"es":"su armadura le apaga el daño físico","en":"armor shuts down their physical damage","pt":"a armadura anula o dano físico"}}
+  ],
+  "Poppy": [
+    {"by":"Vayne","why":{"es":"le mantiene a distancia y le pega desde lejos","en":"kites them and hits from range","pt":"mantém distância e bate de longe"}},
+    {"by":"Mordekaiser","why":{"es":"su daño mágico ignora su armadura","en":"magic damage ignores her armor","pt":"o dano mágico ignora a armadura"}}
+  ],
+  "Pyke": [
+    {"by":"Morgana","why":{"es":"su escudo negro bloquea su gancho","en":"Black Shield blocks his hook","pt":"o Escudo Negro bloqueia o gancho"}}
+  ],
+  "Qiyana": [
+    {"by":"Lissandra","why":{"es":"le congela al entrar y frena su combo","en":"roots them on entry and stalls the combo","pt":"congela na entrada e segura o combo"}},
+    {"by":"Malzahar","why":{"es":"su escudo pasivo frena el poke y su R le anula","en":"passive shield stops the poke and R suppresses","pt":"o escudo passivo segura o poke e o R suprime"}}
+  ],
+  "Quinn": [
+    {"by":"Malphite","why":{"es":"su armadura le apaga el daño físico","en":"armor shuts down their physical damage","pt":"a armadura anula o dano físico"}},
+    {"by":"Poppy","why":{"es":"su W corta su salto (E)","en":"her W stops her vault (E)","pt":"o W dela corta o salto (E) dela"}}
+  ],
+  "Rakan": [
+    {"by":"Janna","why":{"es":"su Q corta su entrada","en":"her Q cancels his engage","pt":"o Q cancela o engage"}},
+    {"by":"Morgana","why":{"es":"su escudo negro anula su control","en":"Black Shield negates their crowd control","pt":"o Escudo Negro anula o controle"}}
+  ],
+  "Rammus": [
+    {"by":"Lillia","why":{"es":"su daño mágico ignora su armadura","en":"magic damage ignores his armor","pt":"o dano mágico ignora a armadura"}}
+  ],
+  "RekSai": [
+    {"by":"Rammus","why":{"es":"su armadura le apaga el daño físico","en":"armor shuts down their physical damage","pt":"a armadura anula o dano físico"}}
+  ],
+  "Rell": [
+    {"by":"Morgana","why":{"es":"su escudo negro anula su control","en":"Black Shield negates their crowd control","pt":"o Escudo Negro anula o controle"}},
+    {"by":"Janna","why":{"es":"su Q y su R cortan su entrada","en":"her Q and R cancel her engage","pt":"o Q e o R cancelam o engage"}}
+  ],
+  "Renata": [
+    {"by":"Blitzcrank","why":{"es":"le engancha, tiene poca vida para salir","en":"hooks them, too squishy to escape","pt":"puxa e não tem vida para escapar"}}
+  ],
+  "Renekton": [
+    {"by":"Quinn","why":{"es":"le mantiene a distancia y le pega desde lejos","en":"kites them and hits from range","pt":"mantém distância e bate de longe"}},
+    {"by":"Vayne","why":{"es":"le mantiene a distancia y le pega desde lejos","en":"kites them and hits from range","pt":"mantém distância e bate de longe"}}
+  ],
+  "Rengar": [
+    {"by":"Poppy","why":{"es":"su W corta su salto","en":"her W stops his leap","pt":"o W dela corta o salto dele"}},
+    {"by":"Rammus","why":{"es":"su armadura le apaga el daño físico","en":"armor shuts down their physical damage","pt":"a armadura anula o dano físico"}}
+  ],
+  "Riven": [
+    {"by":"Poppy","why":{"es":"su W corta sus dashes","en":"her W stops her dashes","pt":"o W dela corta os avanços dela"}},
+    {"by":"Renekton","why":{"es":"le gana los intercambios cortos","en":"wins the short trades","pt":"vence as trocas curtas"}}
+  ],
+  "Rumble": [
+    {"by":"Galio","why":{"es":"su W aguanta su daño mágico y su provocación le corta el combo","en":"W tanks the magic burst and the taunt cuts the combo","pt":"o W aguenta o dano mágico e a provocação corta o combo"}}
+  ],
+  "Ryze": [
+    {"by":"Talon","why":{"es":"le gana la línea antes de que escale","en":"wins lane before they scale","pt":"vence a rota antes do inimigo escalar"}}
+  ],
+  "Samira": [
+    {"by":"Caitlyn","why":{"es":"la castiga desde lejos y sus trampas la frenan al entrar","en":"pokes from range and traps stop her dive","pt":"pune de longe e as armadilhas seguram a entrada"}},
+    {"by":"Janna","why":{"es":"su R corta la de Samira","en":"her R cancels Samira's","pt":"o R dela cancela o da Samira"}}
+  ],
+  "Sejuani": [
+    {"by":"Olaf","why":{"es":"su R le hace inmune a su congelamiento","en":"his R makes him immune to her freeze","pt":"o R o deixa imune a o congelamento dela"}}
+  ],
+  "Senna": [
+    {"by":"Blitzcrank","why":{"es":"le engancha, tiene poca vida para salir","en":"hooks them, too squishy to escape","pt":"puxa e não tem vida para escapar"}},
+    {"by":"Pyke","why":{"es":"le atrapa con la Q y le ejecuta con la R","en":"catches them with Q and executes with R","pt":"prende com o Q e executa com o R"}}
+  ],
+  "Seraphine": [
+    {"by":"Blitzcrank","why":{"es":"le engancha, tiene poca vida para salir","en":"hooks them, too squishy to escape","pt":"puxa e não tem vida para escapar"}}
+  ],
+  "Sett": [
+    {"by":"Vayne","why":{"es":"le mantiene a distancia y le pega desde lejos","en":"kites them and hits from range","pt":"mantém distância e bate de longe"}},
+    {"by":"Quinn","why":{"es":"le mantiene a distancia y le pega desde lejos","en":"kites them and hits from range","pt":"mantém distância e bate de longe"}}
+  ],
+  "Shaco": [
+    {"by":"RekSai","why":{"es":"su sentido sísmico le detecta aunque esté invisible","en":"Tremor Sense finds him while invisible","pt":"o sentido sísmico o encontra invisível"}}
+  ],
+  "Shen": [
+    {"by":"Darius","why":{"es":"le gana el uno contra uno","en":"wins the duel","pt":"vence o duelo"}},
+    {"by":"Gangplank","why":{"es":"le castiga desde lejos con barriles","en":"pokes him from range with barrels","pt":"pune de longe com barris"}}
+  ],
+  "Shyvana": [
+    {"by":"LeeSin","why":{"es":"le gana la línea antes de que escale","en":"wins lane before they scale","pt":"vence a rota antes do inimigo escalar"}}
+  ],
+  "Singed": [
+    {"by":"Teemo","why":{"es":"le castiga desde lejos sin perseguirle","en":"pokes him without chasing","pt":"pune de longe sem perseguir"}}
+  ],
+  "Sion": [
+    {"by":"Vayne","why":{"es":"su daño verdadero ignora su vida y resistencias","en":"true damage ignores their health and resists","pt":"o dano verdadeiro ignora vida e resistências"}},
+    {"by":"Fiora","why":{"es":"su daño verdadero ignora su vida y resistencias","en":"true damage ignores their health and resists","pt":"o dano verdadeiro ignora vida e resistências"}}
+  ],
+  "Sivir": [
+    {"by":"Draven","why":{"es":"le gana la línea antes de que escale","en":"wins lane before they scale","pt":"vence a rota antes do inimigo escalar"}},
+    {"by":"Caitlyn","why":{"es":"le gana el alcance en la línea","en":"outranges them in lane","pt":"tem mais alcance na rota"}}
+  ],
+  "Skarner": [
+    {"by":"Olaf","why":{"es":"su R le hace inmune a su R","en":"his R makes him immune to his R","pt":"o R o deixa imune a o R dele"}},
+    {"by":"Morgana","why":{"es":"su escudo negro anula su control","en":"Black Shield negates their crowd control","pt":"o Escudo Negro anula o controle"}}
+  ],
+  "Smolder": [
+    {"by":"Draven","why":{"es":"le gana la línea antes de que escale","en":"wins lane before they scale","pt":"vence a rota antes do inimigo escalar"}},
+    {"by":"Caitlyn","why":{"es":"le gana el alcance en la línea","en":"outranges them in lane","pt":"tem mais alcance na rota"}}
+  ],
+  "Sona": [
+    {"by":"Blitzcrank","why":{"es":"le engancha, tiene poca vida para salir","en":"hooks them, too squishy to escape","pt":"puxa e não tem vida para escapar"}},
+    {"by":"Pyke","why":{"es":"le atrapa con la Q y le ejecuta con la R","en":"catches them with Q and executes with R","pt":"prende com o Q e executa com o R"}}
+  ],
+  "Soraka": [
+    {"by":"Blitzcrank","why":{"es":"le engancha, tiene poca vida para salir","en":"hooks them, too squishy to escape","pt":"puxa e não tem vida para escapar"}}
+  ],
+  "Swain": [
+    {"by":"Xerath","why":{"es":"le gana el alcance en la línea","en":"outranges them in lane","pt":"tem mais alcance na rota"}}
+  ],
+  "Sylas": [
+    {"by":"Galio","why":{"es":"su W aguanta su daño mágico y su provocación le corta el combo","en":"W tanks the magic burst and the taunt cuts the combo","pt":"o W aguenta o dano mágico e a provocação corta o combo"}}
+  ],
+  "Syndra": [
+    {"by":"Fizz","why":{"es":"esquiva su R con su E","en":"dodges her R with E","pt":"esquiva o R dela com o E"}},
+    {"by":"Yasuo","why":{"es":"su muro de viento bloquea sus esferas","en":"Wind Wall blocks her spheres","pt":"a Parede de Vento bloqueia as esferas dela"}}
+  ],
+  "TahmKench": [
+    {"by":"Vayne","why":{"es":"su daño verdadero ignora su vida y resistencias","en":"true damage ignores their health and resists","pt":"o dano verdadeiro ignora vida e resistências"}},
+    {"by":"Fiora","why":{"es":"su daño verdadero ignora su vida y resistencias","en":"true damage ignores their health and resists","pt":"o dano verdadeiro ignora vida e resistências"}}
+  ],
+  "Taliyah": [
+    {"by":"Fizz","why":{"es":"esquiva sus rocas con su E","en":"dodges her stones with E","pt":"esquiva as pedras dela com o E"}}
+  ],
+  "Talon": [
+    {"by":"Malzahar","why":{"es":"su escudo pasivo frena el poke y su R le anula","en":"passive shield stops the poke and R suppresses","pt":"o escudo passivo segura o poke e o R suprime"}},
+    {"by":"Lissandra","why":{"es":"le congela al entrar y frena su combo","en":"roots them on entry and stalls the combo","pt":"congela na entrada e segura o combo"}}
+  ],
+  "Taric": [
+    {"by":"Brand","why":{"es":"le castiga con daño en área","en":"punishes him with area damage","pt":"pune com dano em área"}},
+    {"by":"Morgana","why":{"es":"su escudo negro bloquea su aturdimiento","en":"Black Shield blocks his stun","pt":"o Escudo Negro bloqueia o atordoamento"}}
+  ],
+  "Teemo": [
+    {"by":"Pantheon","why":{"es":"le gana la línea antes de que escale","en":"wins lane before they scale","pt":"vence a rota antes do inimigo escalar"}},
+    {"by":"Irelia","why":{"es":"le cae encima con sus Q","en":"dives him with her Q resets","pt":"cai em cima com os Q"}}
+  ],
+  "Thresh": [
+    {"by":"Morgana","why":{"es":"su escudo negro bloquea su gancho","en":"Black Shield blocks his hook","pt":"o Escudo Negro bloqueia o gancho"}},
+    {"by":"Sivir","why":{"es":"su E bloquea su gancho","en":"her E blocks his hook","pt":"o E bloqueia o gancho"}}
+  ],
+  "Tristana": [
+    {"by":"Caitlyn","why":{"es":"le gana el alcance en la línea","en":"outranges them in lane","pt":"tem mais alcance na rota"}},
+    {"by":"Draven","why":{"es":"le gana la línea antes de que escale","en":"wins lane before they scale","pt":"vence a rota antes do inimigo escalar"}}
+  ],
+  "Trundle": [
+    {"by":"Kennen","why":{"es":"le mantiene a distancia y le pega desde lejos","en":"kites them and hits from range","pt":"mantém distância e bate de longe"}}
+  ],
+  "Tryndamere": [
+    {"by":"Malphite","why":{"es":"su armadura y su R le frenan","en":"armor and R stop him","pt":"a armadura e o R o seguram"}},
+    {"by":"Teemo","why":{"es":"su ceguera le apaga los golpes","en":"his blind shuts down his attacks","pt":"a cegueira anula os ataques"}},
+    {"by":"Jax","why":{"es":"su E esquiva sus golpes básicos y le aturde","en":"his E dodges their basic attacks and stuns","pt":"o E esquiva os ataques básicos e atordoa"}}
+  ],
+  "TwistedFate": [
+    {"by":"Talon","why":{"es":"le castiga cuando se va con la R","en":"punishes him when he roams with R","pt":"pune quando ele roda com o R"}}
+  ],
+  "Twitch": [
+    {"by":"Caitlyn","why":{"es":"le gana el alcance en la línea","en":"outranges them in lane","pt":"tem mais alcance na rota"}},
+    {"by":"Draven","why":{"es":"le gana la línea antes de que escale","en":"wins lane before they scale","pt":"vence a rota antes do inimigo escalar"}}
+  ],
+  "Udyr": [
+    {"by":"Rammus","why":{"es":"su W le castiga por cada golpe","en":"his W punishes every hit","pt":"o W pune cada golpe"}}
+  ],
+  "Urgot": [
+    {"by":"Fiora","why":{"es":"su daño verdadero ignora su vida y resistencias","en":"true damage ignores their health and resists","pt":"o dano verdadeiro ignora vida e resistências"}},
+    {"by":"Vayne","why":{"es":"le mantiene a distancia y le pega desde lejos","en":"kites them and hits from range","pt":"mantém distância e bate de longe"}}
+  ],
+  "Varus": [
+    {"by":"Samira","why":{"es":"su W bloquea su R y sus flechas","en":"her W blocks his R and arrows","pt":"o W bloqueia o R e as flechas"}},
+    {"by":"Sivir","why":{"es":"su E bloquea su R","en":"her E blocks his R","pt":"o E bloqueia o R"}}
+  ],
+  "Vayne": [
+    {"by":"Caitlyn","why":{"es":"le gana el alcance en la línea","en":"outranges them in lane","pt":"tem mais alcance na rota"}},
+    {"by":"Draven","why":{"es":"le gana la línea antes de que escale","en":"wins lane before they scale","pt":"vence a rota antes do inimigo escalar"}}
+  ],
+  "Veigar": [
+    {"by":"Katarina","why":{"es":"esquiva su jaula con la E (Shunpo)","en":"dodges his cage with E (Shunpo)","pt":"esquiva a jaula com o E (Shunpo)"}},
+    {"by":"Fizz","why":{"es":"esquiva su jaula con su E","en":"dodges his cage with E","pt":"esquiva a jaula dele com o E"}},
+    {"by":"Kassadin","why":{"es":"salta la jaula con la R y su escudo mágico absorbe el combo","en":"blinks out of the cage and soaks the combo","pt":"sai da jaula com o R e absorve o combo"}}
+  ],
+  "Velkoz": [
+    {"by":"Fizz","why":{"es":"esquiva su R con su E","en":"dodges his R with E","pt":"esquiva o R dele com o E"}},
+    {"by":"Yasuo","why":{"es":"su muro de viento bloquea su Q y su W","en":"Wind Wall blocks his Q and W","pt":"a Parede de Vento bloqueia o Q e o W dele"}}
+  ],
+  "Vex": [
+    {"by":"Xerath","why":{"es":"le gana el alcance en la línea","en":"outranges them in lane","pt":"tem mais alcance na rota"}}
+  ],
+  "Vi": [
+    {"by":"Poppy","why":{"es":"su W corta su Q","en":"her W stops her Q","pt":"o W dela corta o Q dela"}},
+    {"by":"Jax","why":{"es":"su E esquiva sus golpes básicos y le aturde","en":"his E dodges their basic attacks and stuns","pt":"o E esquiva os ataques básicos e atordoa"}}
+  ],
+  "Viego": [
+    {"by":"Rammus","why":{"es":"su W le castiga por cada golpe","en":"his W punishes every hit","pt":"o W pune cada golpe"}},
+    {"by":"Jax","why":{"es":"su E esquiva sus golpes básicos y le aturde","en":"his E dodges their basic attacks and stuns","pt":"o E esquiva os ataques básicos e atordoa"}}
+  ],
+  "Viktor": [
+    {"by":"Fizz","why":{"es":"esquiva su R con su E","en":"dodges his R with E","pt":"esquiva o R dele com o E"}},
+    {"by":"Zed","why":{"es":"le gana la línea antes de que escale","en":"wins lane before they scale","pt":"vence a rota antes do inimigo escalar"}}
+  ],
+  "Vladimir": [
+    {"by":"Talon","why":{"es":"le gana la línea antes de que escale","en":"wins lane before they scale","pt":"vence a rota antes do inimigo escalar"}}
+  ],
+  "Volibear": [
+    {"by":"Vayne","why":{"es":"le mantiene a distancia y le pega desde lejos","en":"kites them and hits from range","pt":"mantém distância e bate de longe"}},
+    {"by":"Quinn","why":{"es":"le mantiene a distancia y le pega desde lejos","en":"kites them and hits from range","pt":"mantém distância e bate de longe"}}
+  ],
+  "Warwick": [
+    {"by":"Rammus","why":{"es":"su W le castiga por cada golpe","en":"his W punishes every hit","pt":"o W pune cada golpe"}},
+    {"by":"Jax","why":{"es":"su E esquiva sus golpes básicos y le aturde","en":"his E dodges their basic attacks and stuns","pt":"o E esquiva os ataques básicos e atordoa"}}
+  ],
+  "Xayah": [
+    {"by":"Draven","why":{"es":"le gana la línea antes de que escale","en":"wins lane before they scale","pt":"vence a rota antes do inimigo escalar"}},
+    {"by":"Caitlyn","why":{"es":"le gana el alcance en la línea","en":"outranges them in lane","pt":"tem mais alcance na rota"}}
+  ],
+  "Xerath": [
+    {"by":"Fizz","why":{"es":"le cae encima con la E","en":"jumps on him with E","pt":"cai em cima com o E"}},
+    {"by":"Kassadin","why":{"es":"su R le alcanza y su escudo mágico absorbe el daño","en":"R catches them and the magic shield soaks damage","pt":"o R alcança e o escudo mágico absorve o dano"}}
+  ],
+  "XinZhao": [
+    {"by":"Poppy","why":{"es":"su W corta su E","en":"her W stops his E","pt":"o W dela corta o E dele"}},
+    {"by":"Rammus","why":{"es":"su W le castiga por cada golpe","en":"his W punishes every hit","pt":"o W pune cada golpe"}}
+  ],
+  "Yasuo": [
+    {"by":"Malphite","why":{"es":"su R le atrapa y su armadura le apaga el daño","en":"his R catches him and armor shuts his damage","pt":"o R o prende e a armadura anula o dano"}},
+    {"by":"Renekton","why":{"es":"le gana los intercambios cortos","en":"wins the short trades","pt":"vence as trocas curtas"}}
+  ],
+  "Yone": [
+    {"by":"Malphite","why":{"es":"su R le atrapa y su armadura le apaga el daño","en":"his R catches him and armor shuts his damage","pt":"o R o prende e a armadura anula o dano"}},
+    {"by":"Renekton","why":{"es":"le gana los intercambios cortos","en":"wins the short trades","pt":"vence as trocas curtas"}}
+  ],
+  "Yorick": [
+    {"by":"Fiora","why":{"es":"mata a sus necrófagos y le gana el duelo","en":"clears his ghouls and wins the duel","pt":"mata os carniçais e vence o duelo"}},
+    {"by":"Irelia","why":{"es":"sus Q se reinician con los necrófagos","en":"her Q resets on his ghouls","pt":"o Q dela reinicia nos carniçais"}}
+  ],
+  "Yuumi": [
+    {"by":"Blitzcrank","why":{"es":"engancha a su tirador cuando ella se separa","en":"hooks her carry when she detaches","pt":"puxa o atirador quando ela se solta"}}
+  ],
+  "Zac": [
+    {"by":"Poppy","why":{"es":"su W corta su salto","en":"her W stops his leap","pt":"o W dela corta o salto dele"}}
+  ],
+  "Zed": [
+    {"by":"Lissandra","why":{"es":"le congela al entrar y frena su combo","en":"roots them on entry and stalls the combo","pt":"congela na entrada e segura o combo"}},
+    {"by":"Malzahar","why":{"es":"su escudo pasivo frena el poke y su R le anula","en":"passive shield stops the poke and R suppresses","pt":"o escudo passivo segura o poke e o R suprime"}}
+  ],
+  "Zeri": [
+    {"by":"Draven","why":{"es":"le gana la línea antes de que escale","en":"wins lane before they scale","pt":"vence a rota antes do inimigo escalar"}},
+    {"by":"Caitlyn","why":{"es":"le gana el alcance en la línea","en":"outranges them in lane","pt":"tem mais alcance na rota"}}
+  ],
+  "Ziggs": [
+    {"by":"Fizz","why":{"es":"esquiva sus bombas con su E","en":"dodges his bombs with E","pt":"esquiva as bombas dele com o E"}},
+    {"by":"Kassadin","why":{"es":"su R le alcanza y su escudo mágico absorbe el daño","en":"R catches them and the magic shield soaks damage","pt":"o R alcança e o escudo mágico absorve o dano"}}
+  ],
+  "Zilean": [
+    {"by":"Blitzcrank","why":{"es":"le engancha, tiene poca vida para salir","en":"hooks them, too squishy to escape","pt":"puxa e não tem vida para escapar"}}
+  ],
+  "Zoe": [
+    {"by":"Fizz","why":{"es":"esquiva su burbuja con su E","en":"dodges her bubble with E","pt":"esquiva a bolha dela com o E"}},
+    {"by":"Yasuo","why":{"es":"su muro de viento bloquea su burbuja y su Q","en":"Wind Wall blocks her bubble and Q","pt":"a Parede de Vento bloqueia a bolha e o Q dela"}}
+  ],
+  "Zyra": [
+    {"by":"Blitzcrank","why":{"es":"le engancha, tiene poca vida para salir","en":"hooks them, too squishy to escape","pt":"puxa e não tem vida para escapar"}}
+  ]
+}

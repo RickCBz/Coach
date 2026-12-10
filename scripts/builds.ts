@@ -1,6 +1,6 @@
 // Funciones puras del script de estadísticas: de una partida de Match-V5 a lo que compró cada jugador.
-import type { BuildOption, Builds, DdItem, Matchups, RoleBuild } from "../src/app/coach/items.ts";
-import { isCompleted, isTier2Boots } from "../src/app/coach/items.ts";
+import type { BuildOption, Builds, DdItem, Matchups, RoleBuild } from "./items.ts";
+import { isCompleted, isTier2Boots } from "./items.ts";
 
 export interface Picks {
   champ: string;

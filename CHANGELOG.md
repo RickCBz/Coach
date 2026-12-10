@@ -13,3 +13,4 @@ Primera versión.
 - «Opciones»: idioma (español por defecto), opacidad, mover el panel y la prioridad de la recomendación: equilibrado, hacer counter, sinergia con tu equipo o tu principal salvo counter.
 - «Enviar a Listo (prueba)»: Listo puede elegir lo que recomienda L Coach si activas «Seguir a L Coach» en Listo.
 - Botón para buscar e instalar actualizaciones.
+- Liviana: el panel y el motor no usan navegador interno (WebView), así que en partida la app ocupa pocos MB.

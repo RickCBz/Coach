@@ -1,44 +1,6 @@
-import type { Gold, Threat } from "./coach/coach";
-
 /** Textos de la app. El español define las claves: los otros idiomas no compilan si les falta alguna. */
 const es = {
   ddragon: "es_MX",
-  titles: { start: "Inicio", first: "Tu primer ítem", counter: "Considera" },
-  reason: {
-    physical: (w) => `${w} pega con daño físico`,
-    magic: (w) => `${w} pega con daño mágico`,
-    attackSpeed: (w) => `${w} pega con velocidad de ataque`,
-    crit: (w) => `${w} pega con críticos`,
-    healing: (w) => `${w} se cura mucho`,
-    armor: (w) => `${w} acumula armadura`,
-    mr: (w) => `${w} acumula resistencia mágica`,
-    health: (w) => `${w} tiene mucha vida`,
-    physicalBurst: (w) => `${w} te puede matar de un combo`,
-    magicBurst: (w) => `${w} te puede matar de un combo`,
-    squishy: (w) => `${w} es frágil: lo matas más rápido`,
-  } as Record<Threat, (who: string) => string>,
-  gold: (g: Gold) =>
-    g.kind === "ready"
-      ? `Ya te alcanza para ${g.item} (${g.gold} de oro)`
-      : g.kind === "next"
-        ? `Con tu oro (${g.gold}): ${g.part} → ${g.item}`
-        : `Tienes ${g.gold} de ${g.need} de oro para ${g.item}`,
-  share: (n: number) => `${Math.round(n * 100)} %`,
-  fed: (champ: string) => `${champ} está fedeado y`,
-  mixed: (physical: string[], magic: string[]) => `Daño físico: ${physical.join(", ")} · daño mágico: ${magic.join(", ")}`,
-  general: "Elección general",
-  noData: "L Coach no pudo bajar los datos de ítems. Revisa tu internet.",
-  draft: {
-    title: "Elige",
-    ban: "Banea",
-    counter: (enemy: string, text: string) => `Contra ${enemy}: ${text}`,
-    stats: (enemy: string, winrate: number, games: number) => `Gana el ${Math.round(winrate * 100)} % contra ${enemy} (${games} partidas)`,
-    balance: (need: "ap" | "ad"): string => (need === "ap" ? "Tu equipo necesita daño mágico" : "Tu equipo necesita daño físico"),
-    threat: (mine: string, text: string | null) => (text ? `Contra tu ${mine}: ${text}` : `Le gana a tu ${mine}`),
-    popular: "Muy jugado en tu línea",
-    main: "Tu principal",
-    empty: "Agrega campeones en Champion pool",
-  },
   home: {
     sections: "Secciones",
     pool: "Champion pool",
@@ -91,7 +53,6 @@ const es = {
     move: "Mover panel",
     saveMove: "Guardar posición",
     moveHint: "Arrastra el panel de ejemplo adonde quieras y guarda.",
-    dragMe: "Arrástrame",
     legal:
       "L Coach no está respaldado por Riot Games y no refleja las opiniones de Riot Games ni de nadie involucrado oficialmente en la producción o gestión de sus propiedades. Riot Games y todas sus propiedades asociadas son marcas comerciales o registradas de Riot Games, Inc.",
   },
@@ -101,42 +62,6 @@ export type Texts = typeof es;
 
 const en: Texts = {
   ddragon: "en_US",
-  titles: { start: "Start", first: "Your first item", counter: "Consider" },
-  reason: {
-    physical: (w) => `${w} deals physical damage`,
-    magic: (w) => `${w} deals magic damage`,
-    attackSpeed: (w) => `${w} hits with attack speed`,
-    crit: (w) => `${w} hits with crits`,
-    healing: (w) => `${w} heals a lot`,
-    armor: (w) => `${w} stacks armor`,
-    mr: (w) => `${w} stacks magic resist`,
-    health: (w) => `${w} has a lot of health`,
-    physicalBurst: (w) => `${w} can kill you in one combo`,
-    magicBurst: (w) => `${w} can kill you in one combo`,
-    squishy: (w) => `${w} is squishy: you kill them faster`,
-  },
-  gold: (g: Gold) =>
-    g.kind === "ready"
-      ? `You can afford ${g.item} (${g.gold} gold)`
-      : g.kind === "next"
-        ? `With your gold (${g.gold}): ${g.part} → ${g.item}`
-        : `You have ${g.gold} of ${g.need} gold for ${g.item}`,
-  share: (n: number) => `${Math.round(n * 100)}%`,
-  fed: (champ) => `${champ} is fed and`,
-  mixed: (physical, magic) => `Physical damage: ${physical.join(", ")} · magic damage: ${magic.join(", ")}`,
-  general: "Most common choice",
-  noData: "L Coach couldn't download the item data. Check your internet.",
-  draft: {
-    title: "Pick",
-    ban: "Ban",
-    counter: (enemy, text) => `Vs ${enemy}: ${text}`,
-    stats: (enemy, winrate, games) => `Wins ${Math.round(winrate * 100)}% vs ${enemy} (${games} games)`,
-    balance: (need) => (need === "ap" ? "Your team needs magic damage" : "Your team needs physical damage"),
-    threat: (mine, text) => (text ? `Vs your ${mine}: ${text}` : `Beats your ${mine}`),
-    popular: "Popular in your role",
-    main: "Your main",
-    empty: "Add champions in Champion pool",
-  },
   home: {
     sections: "Sections",
     pool: "Champion pool",
@@ -189,7 +114,6 @@ const en: Texts = {
     move: "Move panel",
     saveMove: "Save position",
     moveHint: "Drag the sample panel wherever you want and save.",
-    dragMe: "Drag me",
     legal:
       "L Coach isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.",
   },
@@ -197,42 +121,6 @@ const en: Texts = {
 
 const pt: Texts = {
   ddragon: "pt_BR",
-  titles: { start: "Início", first: "Seu primeiro item", counter: "Considere" },
-  reason: {
-    physical: (w) => `${w} causa dano físico`,
-    magic: (w) => `${w} causa dano mágico`,
-    attackSpeed: (w) => `${w} bate com velocidade de ataque`,
-    crit: (w) => `${w} bate com críticos`,
-    healing: (w) => `${w} se cura muito`,
-    armor: (w) => `${w} acumula armadura`,
-    mr: (w) => `${w} acumula resistência mágica`,
-    health: (w) => `${w} tem muita vida`,
-    physicalBurst: (w) => `${w} pode te matar num combo`,
-    magicBurst: (w) => `${w} pode te matar num combo`,
-    squishy: (w) => `${w} é frágil: você o mata mais rápido`,
-  },
-  gold: (g: Gold) =>
-    g.kind === "ready"
-      ? `Já dá para ${g.item} (${g.gold} de ouro)`
-      : g.kind === "next"
-        ? `Com seu ouro (${g.gold}): ${g.part} → ${g.item}`
-        : `Você tem ${g.gold} de ${g.need} de ouro para ${g.item}`,
-  share: (n: number) => `${Math.round(n * 100)}%`,
-  fed: (champ) => `${champ} está fedado e`,
-  mixed: (physical, magic) => `Dano físico: ${physical.join(", ")} · dano mágico: ${magic.join(", ")}`,
-  general: "Escolha geral",
-  noData: "O L Coach não conseguiu baixar os dados dos itens. Verifique sua internet.",
-  draft: {
-    title: "Escolha",
-    ban: "Bana",
-    counter: (enemy, text) => `Contra ${enemy}: ${text}`,
-    stats: (enemy, winrate, games) => `Vence ${Math.round(winrate * 100)}% contra ${enemy} (${games} partidas)`,
-    balance: (need) => (need === "ap" ? "Seu time precisa de dano mágico" : "Seu time precisa de dano físico"),
-    threat: (mine, text) => (text ? `Contra seu ${mine}: ${text}` : `Vence o seu ${mine}`),
-    popular: "Muito jogado na sua rota",
-    main: "Seu principal",
-    empty: "Adicione campeões em Champion pool",
-  },
   home: {
     sections: "Seções",
     pool: "Champion pool",
@@ -285,7 +173,6 @@ const pt: Texts = {
     move: "Mover painel",
     saveMove: "Salvar posição",
     moveHint: "Arraste o painel de exemplo para onde quiser e salve.",
-    dragMe: "Arraste-me",
     legal:
       "L Coach não é endossado pela Riot Games e não reflete as opiniões da Riot Games nem de ninguém oficialmente envolvido na produção ou gestão das propriedades da Riot Games. Riot Games e todas as propriedades associadas são marcas comerciais ou registradas da Riot Games, Inc.",
   },

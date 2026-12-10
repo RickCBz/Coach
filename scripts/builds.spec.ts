@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { aggregate, keepPatches, matchups, picksFromMatch, type Picks } from "./builds.ts";
-import items from "../src/app/coach/fixtures/item.json";
+import items from "../src-tauri/fixtures/item.json";
 
 const buy = (participantId: number, itemId: number, timestamp: number) => ({ type: "ITEM_PURCHASED", participantId, itemId, timestamp });
 const match = {

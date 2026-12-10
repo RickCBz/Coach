@@ -1,11 +1,9 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Ventana Abrir y panel",
+  "description": "Ventana Abrir",
   "windows": [
-    "main",
-    "overlay",
-    "mover"
+    "main"
   ],
   "permissions": [
     "core:default",

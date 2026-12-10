@@ -18,8 +18,8 @@ En la pestaña «Champion pool» armas hasta 10 campeones por línea (Top, Jungl
 
 En la selección de campeones, cuando te toca elegir, el panel recomienda el mejor de tu pool (nunca elige por ti):
 
-- **Contra quién:** cada rival pesa según cuánto juega en tu línea (lo dicen las estadísticas del parche). Suma si tu campeón lo contrarresta en la tabla de [counters.ts](src/app/draft/counters.ts) o si le gana en las partidas de Challenger y Grandmaster (con 30 o más). Resta si el rival contrarresta a tu campeón.
-- **Con quién:** suma si combina con un aliado ya fijado ([synergies.ts](src/app/draft/synergies.ts)) o si tu equipo va casi todo con un solo tipo de daño y tu campeón aporta el otro.
+- **Contra quién:** cada rival pesa según cuánto juega en tu línea (lo dicen las estadísticas del parche). Suma si tu campeón lo contrarresta en la tabla de [counters.json](src-tauri/data/counters.json) o si le gana en las partidas de Challenger y Grandmaster (con 30 o más). Resta si el rival contrarresta a tu campeón.
+- **Con quién:** suma si combina con un aliado ya fijado ([synergies.json](src-tauri/data/synergies.json)) o si tu equipo va casi todo con un solo tipo de daño y tu campeón aporta el otro.
 - **Sin nada de eso** (por ejemplo, si eliges primero): tu principal.
 - **Prioridad** (en «Opciones») cambia qué pesa más: *Equilibrado* (todo lo anterior), *Hacer counter* (ganarle a tu rival de línea), *Sinergia con tu equipo* (combinar con tus aliados y equilibrar el daño) o *Tu principal (salvo counter)* (tu primero de la línea, salvo que el rival lo contrarreste).
 - **Si te toca banear:** los que contrarrestan a los primeros de tu línea, y si no hay ninguno conocido, los más jugados de tu línea. Nunca un campeón de tu pool.
@@ -38,7 +38,7 @@ Con «Enviar a Listo (prueba)» encendido (viene así), L Coach escribe la recom
 - `role`: la línea que asignó el cliente (`top`, `jungle`, `middle`, `bottom`, `utility`; `any` si no hay).
 - `at`: milisegundos desde 1970. Se renueva cada segundo mientras dura la selección.
 
-El archivo se borra al terminar la selección, al apagar la opción y cuando ya fijaste tu campeón. Si ocultas el panel con el atajo, tampoco se escribe: la recomendación se calcula en el panel.
+El archivo se borra al terminar la selección, al apagar la opción y cuando ya fijaste tu campeón. Si ocultas el panel con el atajo, se sigue escribiendo.
 
 En Listo, «Seguir a L Coach (prueba)» usa ese campeón si el archivo tiene menos de 20 s y el campeón está libre; si no, sigue con sus propias líneas.
 
@@ -49,19 +49,23 @@ Requisitos: Node 22, Rust estable y Visual Studio Build Tools (C++).
 ```powershell
 npm install
 npm run tauri dev           # app en modo desarrollo
-npm test                    # pruebas del motor de consejos
-cd src-tauri; cargo test    # pruebas de Rust
+cd src-tauri; cargo test    # pruebas del motor y de la app
+npm test                    # pruebas del script de estadísticas
 npm run tauri build         # instalador NSIS en src-tauri/target/release/bundle
 npm run stats               # builds del parche (ver abajo)
 ```
 
-- [src/app/coach](src/app/coach): el motor. `coach.ts` calcula la amenaza del equipo enemigo y puntúa los ítems; `rules.ts` dice contra qué sirve cada ítem (revisarlo en cada parche: una prueba avisa si un ID desaparece).
-- [src/app/ddragon.ts](src/app/ddragon.ts): ítems y campeones del parche, desde Data Dragon.
+Todo lo que corre durante la partida es Rust, sin WebView: así la app ocupa pocos MB mientras juegas. Angular solo dibuja la ventana «Abrir», que existe mientras está abierta.
+
+- [src-tauri/src/coach.rs](src-tauri/src/coach.rs): el motor de ítems. Calcula la amenaza del equipo enemigo y puntúa los ítems; `RULES` dice contra qué sirve cada ítem (revisarlo en cada parche: una prueba avisa si un ID desaparece).
+- [src-tauri/src/draft.rs](src-tauri/src/draft.rs): la recomendación en la selección. Puntúa tu pool y los bans con las tablas [counters.json](src-tauri/data/counters.json) y [synergies.json](src-tauri/data/synergies.json) (en es, en y pt), para revisar y ampliar a mano.
+- [src-tauri/src/golden.rs](src-tauri/src/golden.rs): prueba el motor con [golden.jsonl](src-tauri/fixtures/golden.jsonl), escenarios con su respuesta esperada (partidas reales anonimizadas, bans, prioridades…). Si cambias reglas a propósito, el fallo dice qué escenario cambió; revísalo y regrábalo con `LCOACH_GOLDEN_WRITE=1 cargo test golden`.
+- [src-tauri/src/panel.rs](src-tauri/src/panel.rs): el panel sobre el juego, una ventana de Windows dibujada con GDI. [view.rs](src-tauri/src/view.rs) arma sus textos en los tres idiomas.
+- [src-tauri/src/ddragon.rs](src-tauri/src/ddragon.rs): ítems, campeones e íconos del parche desde Data Dragon, guardados en `%LOCALAPPDATA%\pe.lcoach.app\ddragon`.
 - [src-tauri/src/live.rs](src-tauri/src/live.rs): lee la partida desde la API local del juego (`127.0.0.1:2999`) y guarda una captura por minuto en `%LOCALAPPDATA%\pe.lcoach.app\capturas` para afinar las reglas.
-- [src/app/draft](src/app/draft): la recomendación en la selección. `draft.ts` puntúa tu pool y los bans; `counters.ts` y `synergies.ts` son las tablas (en es, en y pt) para revisar y ampliar a mano.
 - [src-tauri/src/client.rs](src-tauri/src/client.rs): lee la selección de campeones del cliente de LoL (lockfile y API local, solo consultas: nunca elige ni banea). `LCOACH_LEAGUE_DIR` cambia la carpeta donde busca el lockfile, para probar con un cliente falso.
-- [src-tauri/src/lib.rs](src-tauri/src/lib.rs): bandeja, panel sobre el juego, atajo, ventana «Abrir» y `pick.json`.
-- [scripts/stats.ts](scripts/stats.ts): arma `src/assets/builds.json` (inicio, primer ítem e ítems que arma cada campeón por rol) con partidas de Challenger y Grandmaster del parche actual, y `src/assets/matchups.json` (quién le gana a quién en cada línea, de los 3 últimos parches), desde la API oficial de Riot (Match-V5). Se corre una vez por parche con una clave de [developer.riotgames.com](https://developer.riotgames.com) en la variable `RIOT_API_KEY`; tarda alrededor de media hora. La clave nunca se guarda en el repo.
+- [src-tauri/src/lib.rs](src-tauri/src/lib.rs): bandeja, atajo, ventana «Abrir», qué muestra el panel y `pick.json`.
+- [scripts/stats.ts](scripts/stats.ts): arma `src-tauri/data/builds.json` (inicio, primer ítem e ítems que arma cada campeón por rol) con partidas de Challenger y Grandmaster del parche actual, y `src-tauri/data/matchups.json` (quién le gana a quién en cada línea, de los 3 últimos parches), desde la API oficial de Riot (Match-V5). Se corre una vez por parche con una clave de [developer.riotgames.com](https://developer.riotgames.com) en la variable `RIOT_API_KEY`; tarda alrededor de media hora. La clave nunca se guarda en el repo.
 - [site](site): página de descarga, publicada en GitHub Pages ([pages.yml](.github/workflows/pages.yml)). En la sección «Liviana» falta la cifra de RAM: buscar `PENDIENTE-RAM` en `site/index.html`.
 
 ### Publicar una versión

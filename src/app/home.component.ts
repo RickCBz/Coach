@@ -4,10 +4,8 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen, UnlistenFn } from "@tauri-apps/api/event";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { check, Update } from "@tauri-apps/plugin-updater";
-import { Config, getConfig, saveConfig } from "./config";
-import { loadCatalog } from "./ddragon";
-import { DDRAGON } from "./coach/coach";
-import type { Priority } from "./draft/draft";
+import { Config, getConfig, Priority, saveConfig } from "./config";
+import { DDRAGON, loadCatalog } from "./ddragon";
 import { LANGS, TEXTS } from "./i18n";
 
 interface UpdateState {
