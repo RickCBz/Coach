@@ -56,7 +56,7 @@ El usuario eligió ver la recomendación en el panel sobre el cliente, en vez de
   - Emite el evento `select` con `{ session, pickable }`, o `null` al terminar, y muestra u oculta el panel. Si ocultaste el panel con el atajo, se respeta.
   - Solo cuenta una selección en la que tengo una acción de pick, lo que deja fuera ARAM y Arena. Si falla el pedido de `pickable`, se dan por disponibles todos.
 - **Pool:** `Config.pool: { [rol]: number[] }` en el `config.json` de L Coach, con la `key` numérica de Data Dragon, la misma que usa el cliente.
-- **Motor de selección (TS puro, `src/app/draft/`).** `recommend(select, pool, cat, builds, matchups)` devuelve hasta 3 opciones, cada una `{ campeón, motivo }`.
+- **Motor de selección (hoy en Rust, `src-tauri/src/draft.rs`).** `recommend(select, pool, cat, builds, matchups)` devuelve hasta 3 opciones, cada una `{ campeón, motivo }`.
   1. **Mi rol:** sale de `assignedPosition`. Si no hay rol o esa línea está vacía, se usa «Todos».
   2. **Candidatos:** mi línea, en orden, sin los campeones baneados, ya elegidos por cualquiera o que no tengo.
   3. **Rival de línea:** cada enemigo con pick fijado pesa según qué parte de sus partidas juega en mi rol, dato que ya está en `builds.json`. Si no hay datos de ese campeón, pesa poco.
@@ -65,13 +65,13 @@ El usuario eligió ver la recomendación en el panel sobre el cliente, en vez de
      - suma lo que diga la estadística del enfrentamiento cuando hay suficientes partidas;
      - suma un pequeño extra por prioridad en tu lista.
   5. **Sin nada a favor:** tu principal, con el motivo «tu principal».
-- **Tabla de counters (`src/app/draft/counters.ts`).**
+- **Tabla de counters (`src-tauri/data/counters.json`).**
   - Para cada campeón, quién lo contrarresta y por qué, en una frase en español («Katarina: esquiva la jaula de Veigar con su E»).
   - Cubre los campeones que conozco bien; los más nuevos, como Locke o Yunara, quedan solo con estadísticas.
   - Una prueba comprueba que todos los nombres existen en Data Dragon.
 - **Estadísticas de enfrentamientos.**
   - `scripts/builds.ts` agrega a cada jugador su rival de línea (mismo `teamPosition`, otro equipo).
-  - `stats.ts` escribe `src/assets/matchups.json` con las partidas y victorias de cada par por rol, guardadas por parche, y se queda con los **últimos 3 parches**.
+  - `stats.ts` escribe `src-tauri/data/matchups.json` con las partidas y victorias de cada par por rol, guardadas por parche, y se queda con los **últimos 3 parches**.
   - Hace falta una corrida nueva (la próxima, al salir el parche) para tener datos. Mientras tanto se usa solo la tabla.
 - **`pick.json`:** `{ "champion": 55, "role": "middle", "at": <ms> }`. Lo escribe un comando de Rust que el panel llama cuando cambia la recomendación.
 

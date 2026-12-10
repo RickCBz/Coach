@@ -1,0 +1,131 @@
+//! Pruebas del motor con partidas grabadas.
+//!
+//! `fixtures/golden.jsonl` guarda, por escenario, la entrada y lo que respondía el motor cuando estaba en
+//! TypeScript (los escenarios de sus pruebas: tanque contra Jinx fedeada, partidas reales anonimizadas, bans,
+//! prioridades…). El motor de Rust tiene que responder exactamente lo mismo. Si un cambio de reglas lo mueve
+//! a propósito, el fallo dice qué escenario cambió: se revisa y se regraba con `LCOACH_GOLDEN_WRITE=1`.
+//! `LCOACH_GOLDEN=<archivo>` corre otro archivo con el mismo formato (por ejemplo, capturas propias).
+
+use crate::coach::{self, Builds, Catalog, LiveGame, GROUPS, RULES};
+use crate::draft::{self, counters, synergies, Matchups, SelectData};
+use serde_json::{json, Value};
+use std::{collections::HashMap, fs, path::PathBuf};
+
+fn fixture(name: &str) -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("fixtures").join(name)
+}
+
+fn catalog() -> Catalog {
+    let read = |n| fs::read_to_string(fixture(n)).unwrap();
+    Catalog::parse("16.24.1", &read("item.json"), &read("champion.json")).unwrap()
+}
+
+/// Los números se comparan como f64 redondeados a 12 decimales: JavaScript no distingue 1250 de 1250.0, y al
+/// leer el archivo el último dígito de 0.1904761904761905 puede caer distinto.
+fn norm(v: Value) -> Value {
+    match v {
+        Value::Number(n) => json!(n.as_f64().map(|x| (x * 1e12).round() / 1e12)),
+        Value::Array(a) => Value::Array(a.into_iter().map(norm).collect()),
+        Value::Object(o) => Value::Object(o.into_iter().map(|(k, v)| (k, norm(v))).collect()),
+        v => v,
+    }
+}
+
+fn builds(v: &Value) -> Option<Builds> {
+    match v {
+        Value::Null => None,
+        Value::String(_) => crate::ddragon::builds().cloned(),
+        v => Some(serde_json::from_value(v.clone()).unwrap()),
+    }
+}
+
+fn run(case: &Value, cat: &Catalog) -> Value {
+    let input = &case["input"];
+    let out = match case["fn"].as_str().unwrap() {
+        "advise" => {
+            let game = match input["game"]["fixture"].as_str() {
+                Some(f) => fs::read_to_string(fixture(f)).unwrap(),
+                None => input["game"].to_string(),
+            };
+            let game: LiveGame = serde_json::from_str(&game).unwrap();
+            serde_json::to_value(coach::advise(&game, cat, builds(&input["builds"]).as_ref()))
+        }
+        _ => {
+            let data: SelectData = serde_json::from_value(input["data"].clone()).unwrap();
+            let pool: HashMap<String, Vec<i64>> = serde_json::from_value(input["pool"].clone()).unwrap();
+            let m: Option<Matchups> = serde_json::from_value(input["matchups"].clone()).unwrap();
+            let priority = input["priority"].as_str().unwrap_or("balanced");
+            serde_json::to_value(draft::recommend(&data, &pool, cat, builds(&input["builds"]).as_ref(), m.as_ref(), priority))
+        }
+    };
+    out.unwrap()
+}
+
+#[test]
+fn same_answers_as_the_recorded_games() {
+    let path = std::env::var("LCOACH_GOLDEN").map_or(fixture("golden.jsonl"), PathBuf::from);
+    let cat = catalog();
+    let text = fs::read_to_string(&path).unwrap();
+    let mut cases: Vec<Value> = text.lines().filter(|l| !l.trim().is_empty()).map(|l| serde_json::from_str(l).unwrap()).collect();
+    let mut wrong = vec![];
+    for case in &mut cases {
+        let got = run(case, &cat);
+        if norm(got.clone()) != norm(case["out"].clone()) {
+            wrong.push(format!("{}\n  antes: {}\n  ahora: {}", case["name"], case["out"], got));
+            case["out"] = got;
+        }
+    }
+    if std::env::var_os("LCOACH_GOLDEN_WRITE").is_some() {
+        let lines: Vec<String> = cases.iter().map(Value::to_string).collect();
+        fs::write(&path, lines.join("\n") + "\n").unwrap();
+        return;
+    }
+    assert!(cases.len() > 50, "pocos escenarios en {}", path.display());
+    assert!(wrong.is_empty(), "{} de {} escenarios cambiaron:\n{}", wrong.len(), cases.len(), wrong.join("\n"));
+}
+
+#[test]
+fn rules_and_groups_exist_in_the_patch() {
+    let cat = catalog();
+    for (id, _) in RULES {
+        let it = cat.item(id).unwrap_or_else(|| panic!("ítem {id}"));
+        assert!(it.maps.get("11") == Some(&true) && it.gold.purchasable, "ítem {id} ({})", it.name);
+    }
+    for id in GROUPS.iter().flat_map(|g| g.iter()) {
+        assert!(cat.items.contains_key(id), "{id}");
+    }
+}
+
+#[test]
+fn counter_and_synergy_tables_hold_up() {
+    let cat = catalog();
+    let ids: Vec<&str> = cat.champs.iter().map(|c| c.id.as_str()).collect();
+    let c = counters();
+    let used = c.keys().map(String::as_str).chain(c.values().flatten().map(|x| x.by.as_str())).chain(synergies().iter().flat_map(|s| [s.a.as_str(), s.b.as_str()]));
+    let unknown: Vec<&str> = used.filter(|id| !ids.contains(id)).collect();
+    assert!(unknown.is_empty(), "no están en champion.json: {unknown:?}");
+
+    for (k, list) in c {
+        let mut by: Vec<&str> = list.iter().map(|x| x.by.as_str()).collect();
+        assert!(!by.contains(&k.as_str()), "{k} se contrarresta a sí mismo");
+        by.sort();
+        by.dedup();
+        assert_eq!(by.len(), list.len(), "counters repetidos en {k}");
+    }
+    let mut pairs: Vec<String> = synergies().iter().map(|s| if s.a < s.b { format!("{}+{}", s.a, s.b) } else { format!("{}+{}", s.b, s.a) }).collect();
+    assert!(synergies().iter().all(|s| s.a != s.b));
+    pairs.sort();
+    let n = pairs.len();
+    pairs.dedup();
+    assert_eq!(pairs.len(), n, "pares de sinergia repetidos");
+
+    let texts = c.values().flatten().map(|x| &x.why).chain(synergies().iter().map(|s| &s.why));
+    for t in texts {
+        assert!(!t.es.trim().is_empty() && !t.en.trim().is_empty() && !t.pt.trim().is_empty(), "{t:?}");
+    }
+    // Los ejemplos del usuario: Veigar ← Katarina; Briar ← Warwick y Nocturne.
+    let by = |k: &str| c[k].iter().map(|x| x.by.clone()).collect::<Vec<_>>();
+    assert!(by("Veigar").contains(&"Katarina".into()));
+    assert!(by("Briar").contains(&"Warwick".into()) && by("Briar").contains(&"Nocturne".into()));
+    assert!(c.len() >= 140 && synergies().len() >= 50);
+}

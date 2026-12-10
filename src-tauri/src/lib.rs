@@ -1,17 +1,25 @@
 mod client;
+mod coach;
+mod ddragon;
+mod draft;
+#[cfg(test)]
+mod golden;
 mod live;
+mod panel;
+mod view;
 
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::{
     collections::HashMap,
     fs,
+    collections::HashSet,
     path::PathBuf,
     sync::{
         atomic::{AtomicBool, Ordering},
-        Mutex,
+        Arc, Mutex,
     },
-    time::{SystemTime, UNIX_EPOCH},
+    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 use tauri::{
     image::Image,
@@ -23,7 +31,7 @@ use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut,
 
 const GRAY: [u8; 3] = [120, 120, 128];
 const GOLD: [u8; 3] = [255, 200, 87];
-/// Panel sobre el juego, en píxeles lógicos, y su separación del borde derecho.
+/// Panel sobre el juego (ancho y alto típico), en píxeles lógicos, y su separación del borde derecho.
 const PANEL: (f64, f64) = (300.0, 240.0);
 const MARGIN: f64 = 16.0;
 /// Ventana «Abrir».
@@ -62,10 +70,25 @@ struct Shared {
     /// En la selección de campeones, con un turno para elegir.
     selecting: AtomicBool,
     /// Lo último que mandó el cliente: {session, pickable}.
-    select: Mutex<Option<Value>>,
+    select: Mutex<Option<draft::SelectData>>,
+    /// La partida en curso, tal como la da el juego.
+    game: Mutex<Option<coach::LiveGame>>,
+    /// Catálogo de Data Dragon en el idioma del panel.
+    data: Mutex<Data>,
+    /// Íconos que se están bajando o que no se pudieron bajar en esta sesión.
+    icons: Mutex<HashSet<String>>,
     /// Lo que el panel recomienda ahora: (campeón, ban, línea).
     pick: Mutex<Option<(Option<i64>, Option<i64>, String)>>,
     cfg: Mutex<Config>,
+}
+
+#[derive(Default)]
+struct Data {
+    lang: String,
+    cat: Option<Arc<coach::Catalog>>,
+    loading: bool,
+    /// Último intento fallido: sin internet se reintenta cada tanto, no en cada lectura de la partida.
+    failed: Option<Instant>,
 }
 
 impl Shared {
@@ -130,72 +153,64 @@ fn set_config(app: AppHandle, state: State<Shared>, mut cfg: Config) -> Result<(
     if old.lang != cfg.lang {
         refresh_tray(&app);
     }
-    let _ = app.emit("config", cfg);
+    refresh(&app);
     Ok(())
 }
 
 /// Encendido: muestra un panel de ejemplo que se puede arrastrar. Apagado: guarda dónde quedó y vuelve al normal.
-/// Es async porque crea ventanas: en Windows, hacerlo desde un comando síncrono traba el hilo principal.
 #[tauri::command]
-async fn move_panel(app: AppHandle, on: bool) -> Result<(), String> {
-    let state = app.state::<Shared>();
-    if on {
-        state.moving.store(true, Ordering::Relaxed);
-        if let Some(w) = app.get_webview_window("overlay") {
-            let _ = w.destroy();
-        }
-        if app.get_webview_window("mover").is_none() {
-            panel_window(&app, "mover").map_err(|e| e.to_string())?;
-        }
-        return Ok(());
-    }
-    if let Some(w) = app.get_webview_window("mover") {
-        if let Ok(p) = w.outer_position() {
-            let p = p.to_logical::<f64>(w.scale_factor().unwrap_or(1.0));
+fn move_panel(app: AppHandle, state: State<Shared>, on: bool) -> Result<(), String> {
+    if !on && state.moving.load(Ordering::Relaxed) {
+        if let Some((x, y)) = panel::origin() {
+            let scale = scale_at(&panel::screens(), x as f64, y as f64, true);
             let mut cfg = state.cfg();
-            cfg.panel = Some([p.x, p.y]);
+            cfg.panel = Some([x as f64 / scale, y as f64 / scale]);
             save_config(&app, &cfg)?;
             *state.cfg.lock().unwrap() = cfg;
         }
-        let _ = w.destroy();
     }
-    state.moving.store(false, Ordering::Relaxed);
-    if state.panel_wanted() {
-        open_overlay(&app);
-    }
+    state.moving.store(on, Ordering::Relaxed);
+    refresh(&app);
     Ok(())
-}
-
-#[tauri::command]
-fn get_select(state: State<Shared>) -> Option<Value> {
-    state.select.lock().unwrap().clone()
 }
 
 pub fn set_selecting(app: &AppHandle, data: Option<Value>) {
     let st = app.state::<Shared>();
     let on = data.is_some();
     let was = st.selecting.swap(on, Ordering::Relaxed);
-    *st.select.lock().unwrap() = data.clone();
-    let _ = app.emit("select", &data);
-    if on && !was {
-        open_overlay(app);
-    } else if !on && was {
+    *st.select.lock().unwrap() = data.and_then(|d| serde_json::from_value(d).ok());
+    if !on && was {
         *st.pick.lock().unwrap() = None;
         remove_pick(app);
-        if !st.in_game.load(Ordering::Relaxed) {
-            if let Some(w) = app.get_webview_window("overlay") {
-                let _ = w.destroy();
-            }
-        }
     }
+    refresh(app);
 }
 
-/// Lo que el panel recomienda, para Listo. Sin nada que recomendar se borra.
-#[tauri::command]
-fn set_pick(app: AppHandle, state: State<Shared>, champion: Option<i64>, ban: Option<i64>, role: String) {
-    let some = state.selecting.load(Ordering::Relaxed) && (champion.is_some() || ban.is_some());
-    *state.pick.lock().unwrap() = some.then_some((champion, ban, role));
-    write_pick(&app);
+/// La partida en curso (None al terminar); llega cada pocos segundos.
+pub fn set_game(app: &AppHandle, game: Option<&Value>) {
+    *app.state::<Shared>().game.lock().unwrap() = game.and_then(|g| coach::LiveGame::deserialize(g).ok());
+    refresh(app);
+}
+
+/// Lo que el panel recomienda, para Listo: el primero de la lista, como pick o como ban según el turno.
+/// Sin nada que recomendar se borra.
+fn share_pick(app: &AppHandle, d: Option<&draft::Draft>) {
+    let st = app.state::<Shared>();
+    let first = d.and_then(|d| d.options.first()).map(|o| o.id);
+    let (champion, ban) = match d.map(|d| d.mode) {
+        Some("pick") => (first, None),
+        Some("ban") => (None, first),
+        _ => (None, None),
+    };
+    let some = st.selecting.load(Ordering::Relaxed) && (champion.is_some() || ban.is_some());
+    let pick = some.then(|| (champion, ban, d.map_or(String::new(), |d| d.role.clone())));
+    let mut cur = st.pick.lock().unwrap();
+    if *cur == pick {
+        return;
+    }
+    *cur = pick;
+    drop(cur);
+    write_pick(app);
 }
 
 fn pick_path(app: &AppHandle) -> Option<PathBuf> {
@@ -225,8 +240,8 @@ fn remove_pick(app: &AppHandle) {
     }
 }
 
-/// La posición guardada vale si su esquina cae en alguna pantalla [x, y, ancho, alto]; si no, la de siempre.
-fn panel_position(saved: Option<[f64; 2]>, screens: &[[f64; 4]], default: [f64; 2]) -> [f64; 2] {
+/// La posición guardada vale si su esquina cae en alguna pantalla [x, y, ancho, alto, …]; si no, la de siempre.
+fn panel_position<const N: usize>(saved: Option<[f64; 2]>, screens: &[[f64; N]], default: [f64; 2]) -> [f64; 2] {
     match saved {
         Some([x, y]) if screens.iter().any(|s| x >= s[0] && x < s[0] + s[2] && y >= s[1] && y < s[1] + s[3]) => [x, y],
         _ => default,
@@ -266,78 +281,121 @@ pub fn set_in_game(app: &AppHandle, on: bool) {
     }
     refresh_tray(app);
     let _ = app.emit("in_game", on);
-    if on {
-        open_overlay(app);
-    } else if app.state::<Shared>().selecting.load(Ordering::Relaxed) {
-        // Sigue la selección de campeones: el panel se queda.
-    } else if let Some(w) = app.get_webview_window("overlay") {
-        // Fuera de partida no queda ningún WebView del panel ocupando memoria.
-        let _ = w.destroy();
-    }
+    refresh(app);
 }
 
-/// El panel no recibe el foco ni los clics: LoL sigue en primer plano y se juega igual a través de él.
-/// Se crea ya visible: en Windows, mostrar después una ventana oculta la activa y le quita el foco al juego.
-fn open_overlay(app: &AppHandle) {
-    let st = app.state::<Shared>();
-    if app.get_webview_window("overlay").is_some() || st.hidden.load(Ordering::Relaxed) || st.moving.load(Ordering::Relaxed) {
-        return;
-    }
-    if let Ok(w) = panel_window(app, "overlay") {
-        let _ = w.set_ignore_cursor_events(true);
-    }
-}
-
-/// El panel («overlay») y su ejemplo para moverlo («mover») son la misma ventana; solo el normal deja pasar los clics.
-fn panel_window(app: &AppHandle, label: &str) -> tauri::Result<tauri::WebviewWindow> {
-    let [x, y] = panel_position(app.state::<Shared>().cfg().panel, &screens(app), overlay_position(app).unwrap_or([0.0, 0.0]));
-    WebviewWindowBuilder::new(app, label, WebviewUrl::default())
-        .title("L Coach")
-        .inner_size(PANEL.0, PANEL.1)
-        .decorations(false)
-        .transparent(true)
-        .shadow(false)
-        .always_on_top(true)
-        .skip_taskbar(true)
-        .resizable(false)
-        // Windows no deja arrastrar una ventana que no se activa: el ejemplo sí puede tomar el foco.
-        .focusable(label != "overlay")
-        .focused(false)
-        .position(x, y)
-        .build()
-}
-
-/// Pantallas en píxeles lógicos: [x, y, ancho, alto].
-fn screens(app: &AppHandle) -> Vec<[f64; 4]> {
-    let monitors = app.available_monitors().unwrap_or_default();
-    monitors
+/// Escala de la pantalla donde cae el punto (lógico, o físico si `physical`); la de la principal si no cae en ninguna.
+fn scale_at(screens: &[[f64; 5]], x: f64, y: f64, physical: bool) -> f64 {
+    let k = |s: &[f64; 5]| if physical { s[4] } else { 1.0 };
+    screens
         .iter()
-        .map(|m| {
-            let (p, s) = (m.position().to_logical::<f64>(m.scale_factor()), m.size().to_logical::<f64>(m.scale_factor()));
-            [p.x, p.y, s.width, s.height]
-        })
-        .collect()
+        .find(|s| x >= s[0] * k(s) && x < (s[0] + s[2]) * k(s) && y >= s[1] * k(s) && y < (s[1] + s[3]) * k(s))
+        .or(screens.first())
+        .map_or(1.0, |s| s[4])
 }
 
-/// Borde derecho, un poco arriba de la mitad: ahí el HUD de LoL está libre (el minimapa queda abajo).
-fn overlay_position(app: &AppHandle) -> Option<[f64; 2]> {
-    let m = app.primary_monitor().ok()??;
-    let pos = m.position().to_logical::<f64>(m.scale_factor());
-    let size = m.size().to_logical::<f64>(m.scale_factor());
-    Some([pos.x + size.width - PANEL.0 - MARGIN, pos.y + size.height * 0.4 - PANEL.1 / 2.0])
+/// Borde derecho de la pantalla principal, un poco arriba de la mitad: ahí el HUD de LoL está libre (el minimapa queda abajo).
+fn overlay_position(screens: &[[f64; 5]]) -> [f64; 2] {
+    screens.first().map_or([0.0, 0.0], |s| [s[0] + s[2] - PANEL.0 - MARGIN, s[1] + s[3] * 0.4 - PANEL.1 / 2.0])
 }
 
-/// Ocultar destruye el panel y mostrar lo crea de nuevo, por la misma razón del foco.
 fn toggle_overlay(app: &AppHandle) {
+    app.state::<Shared>().hidden.fetch_xor(true, Ordering::Relaxed);
+    refresh(app);
+}
+
+fn ddragon_dir(app: &AppHandle) -> Option<PathBuf> {
+    Some(app.path().app_local_data_dir().ok()?.join("ddragon"))
+}
+
+/// Baja el catálogo si falta o cambió el idioma. Sin internet reintenta como mucho una vez por minuto.
+fn ensure_catalog(app: &AppHandle) -> Option<Arc<coach::Catalog>> {
     let st = app.state::<Shared>();
-    let hidden = !st.hidden.fetch_xor(true, Ordering::Relaxed);
-    if hidden {
-        if let Some(w) = app.get_webview_window("overlay") {
-            let _ = w.destroy();
-        }
-    } else if st.panel_wanted() {
-        open_overlay(app);
+    let lang = st.cfg().lang;
+    let mut data = st.data.lock().unwrap();
+    let fresh = data.lang == lang && data.cat.is_some();
+    let waiting = data.loading || data.failed.is_some_and(|t| data.lang == lang && t.elapsed() < Duration::from_secs(60));
+    if !fresh && !waiting {
+        data.loading = true;
+        let (app, dir) = (app.clone(), ddragon_dir(app));
+        tauri::async_runtime::spawn(async move {
+            let cat = match dir {
+                Some(dir) => ddragon::catalog(&dir, view::locale(&lang)).await,
+                None => None,
+            };
+            {
+                let st = app.state::<Shared>();
+                let mut data = st.data.lock().unwrap();
+                data.loading = false;
+                data.failed = cat.is_none().then(Instant::now);
+                data.lang = lang;
+                if let Some(cat) = cat {
+                    data.cat = Some(Arc::new(cat));
+                }
+            }
+            refresh(&app);
+        });
     }
+    // Mientras baja el de otro idioma, sirve el que hay.
+    data.cat.clone()
+}
+
+/// Rehace el panel con lo último de la partida o de la selección. El panel solo se repinta si cambió algo.
+pub fn refresh(app: &AppHandle) {
+    let st = app.state::<Shared>();
+    let cfg = st.cfg();
+    let moving = st.moving.load(Ordering::Relaxed);
+    let cat = ensure_catalog(app);
+    let select = st.select.lock().unwrap().clone();
+    // La recomendación se calcula aunque el panel esté oculto: Listo la sigue leyendo de pick.json.
+    let draft = match (&cat, select) {
+        (Some(cat), Some(sel)) => draft::recommend(&sel, &cfg.pool, cat, ddragon::builds(), ddragon::matchups(), &cfg.priority),
+        _ => None,
+    };
+    share_pick(app, draft.as_ref());
+    let card = if moving {
+        Some(view::sample(&cfg.lang, cat.as_deref()))
+    } else if st.hidden.load(Ordering::Relaxed) || !st.panel_wanted() {
+        None
+    } else if let Some(cat) = &cat {
+        if st.selecting.load(Ordering::Relaxed) {
+            draft.map(|d| view::draft(&cfg.lang, &d))
+        } else {
+            let game = st.game.lock().unwrap().clone();
+            game.and_then(|g| coach::advise(&g, cat, ddragon::builds())).and_then(|a| view::advice(&cfg.lang, &a))
+        }
+    } else {
+        let failed = st.data.lock().unwrap().failed.is_some();
+        failed.then(|| view::no_data(&cfg.lang))
+    };
+    let Some(mut card) = card else { return panel::hide() };
+    if let Some(dir) = ddragon_dir(app) {
+        for icon in card.rows.iter_mut().flat_map(|r| r.icons.iter_mut()) {
+            let Some(path) = ddragon::icon_path(&dir, icon) else {
+                icon.clear();
+                continue;
+            };
+            if path.is_file() {
+                *icon = path.to_string_lossy().into_owned();
+                continue;
+            }
+            if st.icons.lock().unwrap().insert(icon.clone()) {
+                let (app, url) = (app.clone(), icon.clone());
+                tauri::async_runtime::spawn(async move {
+                    if ddragon::download(&url, &path).await {
+                        app.state::<Shared>().icons.lock().unwrap().remove(&url);
+                        refresh(&app);
+                    }
+                });
+            }
+            // Recuadro vacío hasta que baje: entonces la tarjeta cambia y el panel se repinta.
+            icon.clear();
+        }
+    }
+    let screens = panel::screens();
+    let [x, y] = panel_position(cfg.panel, &screens, overlay_position(&screens));
+    let scale = scale_at(&screens, x, y, false);
+    panel::show(card, (x * scale).round() as i32, (y * scale).round() as i32, scale, cfg.opacity);
 }
 
 /// La ventana solo existe mientras está abierta: al cerrarla se libera WebView2.
@@ -408,11 +466,11 @@ pub fn run() {
         .manage(Shared::default())
         .on_window_event(|w, e| {
             // Cerrar «Abrir» a mitad de mover guarda la posición y quita el ejemplo, como «Guardar posición».
-            if w.label() == "main" && matches!(e, tauri::WindowEvent::Destroyed) && w.state::<Shared>().moving.load(Ordering::Relaxed) {
-                tauri::async_runtime::spawn(move_panel(w.app_handle().clone(), false));
+            if w.label() == "main" && matches!(e, tauri::WindowEvent::Destroyed) {
+                let _ = move_panel(w.app_handle().clone(), w.state::<Shared>(), false);
             }
         })
-        .invoke_handler(tauri::generate_handler![in_game, get_config, set_config, move_panel, get_select, set_pick])
+        .invoke_handler(tauri::generate_handler![in_game, get_config, set_config, move_panel])
         .setup(|app| {
             let cfg = load_config(app.handle());
             let lang = cfg.lang.clone();
@@ -438,6 +496,8 @@ pub fn run() {
             let _ = app.global_shortcut().register(hotkey());
             tauri::async_runtime::spawn(live::run(app.handle().clone()));
             tauri::async_runtime::spawn(client::run(app.handle().clone()));
+            // El catálogo se baja de entrada para tenerlo listo al empezar la partida.
+            ensure_catalog(app.handle());
             open_home(app.handle());
             Ok(())
         })
