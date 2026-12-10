@@ -2,7 +2,7 @@
 
 use crate::coach::{Advice, Catalog, Gold, Note, Objective, Player, Reason, StartSet, Threat, Title, WinCondition};
 use crate::draft::{Draft, Why};
-use crate::panel::{Card, Row, Section};
+use crate::panel::{Card, Row, Section, Tone};
 
 /// Data Dragon en el idioma del panel.
 pub fn locale(lang: &str) -> &'static str {
@@ -233,7 +233,12 @@ pub fn advice(lang: &str, a: &Advice) -> Option<Card> {
     let rows: Vec<Row> = start.chain(tips).collect();
     // Sin ítems que mostrar, la primera sección hace de título.
     let head = if rows.is_empty() { std::mem::take(&mut sections[0].head) } else { title(lang, a.title).into() };
-    Some(Card { head, rows, sections, foot: a.gold.as_ref().map(|g| gold(lang, g)), moving: false })
+    let tone = match a.gold {
+        Some(Gold::Ready { .. }) => Tone::Ready,
+        Some(Gold::Next { .. }) => Tone::Near,
+        _ => Tone::Muted,
+    };
+    Some(Card { head, rows, sections, foot: a.gold.as_ref().map(|g| gold(lang, g)), tone, moving: false })
 }
 
 fn why(lang: &str, w: &Why) -> String {
@@ -315,6 +320,14 @@ mod tests {
 
     fn r(threat: Threat, champ: &str, fed: bool) -> Reason {
         Reason { threat, champs: vec![champ.into()], fed, mixed: None }
+    }
+
+    #[test]
+    fn gold_line_lights_up_when_it_is_enough() {
+        let tone = |g: Gold| advice("es", &Advice { title: Title::Counter, start: vec![], tips: vec![], gold: Some(g), win: None, notes: vec![Note::NoBoots] }).unwrap().tone;
+        assert_eq!(tone(Gold::Ready { item: "X".into(), gold: 3000.0 }), Tone::Ready);
+        assert_eq!(tone(Gold::Next { part: "Y".into(), item: "X".into(), gold: 900.0 }), Tone::Near);
+        assert_eq!(tone(Gold::Short { item: "X".into(), gold: 100.0, need: 3000.0 }), Tone::Muted);
     }
 
     #[test]

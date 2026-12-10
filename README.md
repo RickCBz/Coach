@@ -9,7 +9,10 @@ Es la app hermana de [Listo](https://github.com/RickCBz/Listo).
 1. Abre L Coach: queda en la bandeja de Windows.
 2. Pon LoL en modo de ventana **Sin bordes** (en pantalla completa el panel no se ve).
 3. Al empezar la partida aparece un panel a la derecha. <kbd>Ctrl+Shift+B</kbd> lo muestra u oculta.
-4. El panel muestra tu inicio, luego tu primer ítem y, desde ahí, qué considerar según lo que arma el enemigo.
+4. El panel muestra tu inicio, luego tu primer ítem y, desde ahí, qué considerar según lo que arma el enemigo. Debajo van:
+   - **Win condition:** quién lleva la partida en tu equipo (o «Tú eres la win condition») y el enemigo que va por delante, con los objetivos que mató.
+   - **Tips:** avisos sobre lo que ya llevas, como un ítem que tu campeón no arma, curación contra cortacuras, botas que no encajan, el inventario lleno con un Doran o la falta de un Centinela de Control.
+   - **La línea de oro:** se pone dorada oscura cuando te alcanza para un componente y dorada brillante cuando te alcanza el ítem completo.
 5. En la pestaña «Opciones» de la ventana «Abrir» eliges el idioma (español, inglés o portugués), la opacidad del panel y dónde va: «Mover panel» muestra un ejemplo que arrastras adonde quieras.
 
 ### Champion pool y la selección de campeones
