@@ -323,14 +323,28 @@ pub enum Objective {
     Inhibitor,
 }
 
-/// Quién lleva la partida en cada equipo.
+/// Por qué alguien es la win condition de su equipo.
+#[derive(Serialize, Clone, Copy, PartialEq, Debug)]
+#[serde(rename_all = "camelCase")]
+pub enum Carry {
+    /// Va por delante.
+    Fed,
+    /// Nadie va por delante, pero su campeón escala mejor.
+    Scales,
+    /// Ni eso: el que más poder lleva.
+    Best,
+}
+
+/// Quién lleva la partida en cada equipo; siempre hay alguien en los dos.
 #[derive(Serialize, Clone, PartialEq, Debug)]
 pub struct WinCondition {
     /// Yo estoy entre los que la llevan en mi equipo.
     pub me: bool,
     /// Los demás de mi equipo que la llevan.
     pub allies: Vec<Player>,
-    pub enemy: Option<Player>,
+    pub ours: Carry,
+    pub enemy: Player,
+    pub theirs: Carry,
     /// Lo que mató ese enemigo, del que más al que menos (hasta 2 tipos).
     pub objectives: Vec<(Objective, u32)>,
 }
@@ -419,6 +433,13 @@ fn rules(id: &str) -> &'static [Effect] {
 /// Keystones que cambian la amenaza de quien las lleva.
 const LETHAL_TEMPO: i64 = 8008;
 pub const CONQUEROR: i64 = 8010;
+
+/// Campeones que escalan mejor que el resto hacia el final de la partida (ids de Data Dragon en minúsculas).
+const SCALERS: &[&str] = &[
+    "anivia", "aphelios", "aurelionsol", "azir", "belveth", "cassiopeia", "fiora", "gangplank", "gwen", "jax", "jinx", "kaisa",
+    "karthus", "kassadin", "kayle", "kindred", "kogmaw", "masteryi", "nasus", "ryze", "senna", "sivir", "smolder", "tristana",
+    "twitch", "vayne", "veigar", "viktor", "vladimir", "yone", "zeri",
+];
 
 /// Campeones que se curan o curan mucho por su kit (ids de Data Dragon en minúsculas).
 const HEALERS: &[&str] = &[
@@ -1000,33 +1021,46 @@ pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>) -> Option
     };
     let gold = |tips: &[Tip]| tips.first().map(|t| gold_line(&t.id, cat, &owned, ap.current_gold));
 
-    // Win condition. Mi equipo: el de más poder y otro si va casi igual, cuando alguien ya lleva 2 asesinatos.
+    // Win condition de cada equipo, siempre: el que va por delante (2 asesinatos más que muertes, o 2 objetivos sin ir
+    // negativo; en mi equipo, otro más si va casi igual); si nadie, el que mejor escala; si tampoco, el de más poder.
+    // En el enemigo, el poder suma los objetivos que mató él mismo; en mi equipo no (unas torres no superan a una Akali 17/3).
     let player = |p: &LivePlayer| Player { champ: name(p), team: p.team.clone(), kills: p.scores.kills, deaths: p.scores.deaths };
-    let mut mine: Vec<(usize, f64)> =
-        game.all_players.iter().enumerate().filter(|(_, p)| p.team == me.team).map(|(i, p)| (i, power(p, cat))).collect();
-    mine.sort_by(|a, b| desc(a.1, b.1));
-    let mut carries: Vec<usize> = match mine.first() {
-        Some(&(top, pw)) if game.all_players[top].scores.kills >= 2.0 => mine.iter().take(2).filter(|x| x.1 >= 0.85 * pw).map(|x| x.0).collect(),
-        _ => vec![],
-    };
-    // Se muestran como en el marcador: el de más asesinatos primero.
-    carries.sort_by(|&a, &b| desc(game.all_players[a].scores.kills, game.all_players[b].scores.kills));
-    // Enemigos: el de más poder contando los objetivos que mató él mismo, solo si va por delante
-    // (2 asesinatos más que muertes, o 2 objetivos sin ir negativo). Si todos van perdiendo, no hay.
     let bonus = |p: &LivePlayer| objectives(game, p).iter().map(|&(o, n)| n as f64 * OBJECTIVES.iter().find(|x| x.1 == o).map_or(0.0, |x| x.2)).sum::<f64>();
     let ahead = |p: &LivePlayer| {
         let (k, d) = (p.scores.kills, p.scores.deaths);
         k >= d + 2.0 || (objectives(game, p).iter().map(|x| x.1).sum::<u32>() >= 2 && k >= d)
     };
-    let mut theirs: Vec<(&LivePlayer, f64)> = enemies.iter().filter(|p| ahead(p)).map(|&p| (p, power(p, cat) + bonus(p))).collect();
-    theirs.sort_by(|a, b| desc(a.1, b.1));
-    let enemy = theirs.first().map(|x| x.0);
+    let scales = |p: &LivePlayer| champ_of(&index, p).is_some_and(|c| SCALERS.contains(&c.id.to_lowercase().as_str()));
+    let carry = |team: &str, with_objectives: bool| -> (Vec<&LivePlayer>, Carry) {
+        let mut all: Vec<(&LivePlayer, f64)> = game
+            .all_players
+            .iter()
+            .filter(|p| p.team == team)
+            .map(|p| (p, power(p, cat) + if with_objectives { bonus(p) } else { 0.0 }))
+            .collect();
+        all.sort_by(|a, b| desc(a.1, b.1));
+        let fed: Vec<(&LivePlayer, f64)> = all.iter().copied().filter(|x| ahead(x.0)).collect();
+        if let Some(&(_, top)) = fed.first() {
+            let mut v: Vec<&LivePlayer> = fed.iter().take(2).filter(|x| x.1 >= 0.85 * top).map(|x| x.0).collect();
+            // Se muestran como en el marcador: el de más asesinatos primero.
+            v.sort_by(|a, b| desc(a.scores.kills, b.scores.kills));
+            return (v, Carry::Fed);
+        }
+        match all.iter().find(|x| scales(x.0)) {
+            Some(x) => (vec![x.0], Carry::Scales),
+            None => (all.first().map(|x| vec![x.0]).unwrap_or_default(), Carry::Best),
+        }
+    };
+    let (ours, our_kind) = carry(&me.team, false);
+    let (theirs, their_kind) = carry(&enemies[0].team, true);
     let notes = notes(game, me, my_champ, style, &team, &enemies, cat, &built);
-    let win = (!carries.is_empty() || enemy.is_some()).then(|| WinCondition {
-        me: carries.contains(&me_i),
-        allies: carries.iter().filter(|&&i| i != me_i).map(|&i| player(&game.all_players[i])).collect(),
-        objectives: enemy.map_or(vec![], |p| objectives(game, p).into_iter().take(2).collect()),
-        enemy: enemy.map(player),
+    let win = theirs.first().map(|&enemy| WinCondition {
+        me: ours.iter().any(|&p| std::ptr::eq(p, me)),
+        allies: ours.iter().filter(|&&p| !std::ptr::eq(p, me)).map(|&p| player(p)).collect(),
+        ours: our_kind,
+        objectives: objectives(game, enemy).into_iter().take(2).collect(),
+        enemy: player(enemy),
+        theirs: their_kind,
     });
 
     let time = game.game_data.as_ref().and_then(|g| g.game_time).unwrap_or(f64::INFINITY);

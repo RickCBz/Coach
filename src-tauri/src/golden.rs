@@ -149,18 +149,31 @@ fn reasons_name_every_enemy_that_counts() {
 
 #[test]
 fn win_condition_names_who_carries_each_team() {
+    use coach::Carry;
     let cat = catalog();
     let g = real("belveth-min27-2.json");
     let win = |g: &LiveGame| coach::advise(g, &cat, crate::ddragon::builds()).unwrap().win.unwrap();
     let champs = |v: &[coach::Player]| v.iter().map(|p| p.champ.clone()).collect::<Vec<_>>();
-    // Akali 17/3 y Yone 13/3; Bel'Veth (yo) va 5/5. Los enemigos van todos negativos: Nunu tiene 2 dragones pero va 2/11.
+    // Akali 17/3 y Yone 13/3; Bel'Veth (yo) va 5/5.
     let w = win(&g);
     assert!(!w.me);
-    assert_eq!(champs(&w.allies), ["Akali", "Yone"]);
-    assert_eq!(w.enemy, None);
+    assert_eq!((champs(&w.allies), w.ours), (vec!["Akali".to_string(), "Yone".into()], Carry::Fed));
+    // Los enemigos van todos negativos (Nunu tiene 2 dragones pero va 2/11): queda el que mejor escala.
+    assert_eq!((w.enemy.champ.as_str(), w.enemy.team.as_str(), w.theirs), ("Vladimir", "CHAOS", Carry::Scales));
     // En el minuto 13, Morgana iba 3/0.
     let early = win(&real("belveth-min13-2.json"));
-    assert_eq!(early.enemy.map(|e| (e.champ, e.team)), Some(("Morgana".into(), "CHAOS".into())));
+    assert_eq!((early.enemy.champ.as_str(), early.theirs), ("Morgana", Carry::Fed));
+    // Sin nadie por delante ni campeones que escalen: el de más poder. Siempre hay alguien en cada equipo.
+    let mut even = g.clone();
+    even.events.list.clear();
+    for p in &mut even.all_players {
+        p.scores = Default::default();
+        p.champion_name = "Garen".into();
+        p.raw_champion_name = None;
+    }
+    let w = win(&even);
+    assert_eq!((w.ours, w.theirs), (Carry::Best, Carry::Best));
+    assert!(w.me || !w.allies.is_empty());
     // Si la que la lleva soy yo, lo dice.
     let mut g2 = g.clone();
     let akali = g2.all_players.iter().find(|p| p.champion_name == "Akali").unwrap().riot_id.clone();

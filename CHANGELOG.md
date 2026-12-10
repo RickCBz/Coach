@@ -8,7 +8,7 @@ Primera versión.
 
 ### Agregado
 - Panel sobre el juego que sugiere hasta 3 ítems según lo que arma el enemigo, con su motivo y todos los enemigos que cuentan («Daño mágico: Morgana, Vladimir, Nunu y Willump»). Al empezar muestra tu inicio y tu primer ítem, sacados de estadísticas de partidas de alto elo.
-- «Win condition» en el panel: quién lleva la partida en tu equipo y qué enemigo va por delante, con los objetivos que mató.
+- «Win condition» en el panel: quién lleva la partida en tu equipo y en el enemigo (el que va por delante, el que mejor escala o el que más oro lleva), con los objetivos que mató.
 - «Tips» en el panel: avisos sobre lo que ya llevas (un ítem que tu campeón no arma, curación contra cortacuras, botas, inventario lleno, Centinela de Control).
 - La línea de oro se pinta de dorado cuando te alcanza para un componente o para el ítem completo.
 - En la selección de campeones, recomienda (no elige) el mejor de tu pool contra los rivales, qué banear y con qué aliados combina. Los motivos salen en español, inglés y portugués.

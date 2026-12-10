@@ -20,7 +20,7 @@ CONSIDERA
         Mucha vida: Sion y Garen
 WIN CONDITION
 Equipo: Akali 17/3 y Yone 13/3
-Enemigos: Vladimir 7/10 · 2 dragones
+Enemigo: Vladimir 7/10 · escala mejor · 2 dragones
 TIPS
 Tienen 2 cortacuras: más curación te rinde menos
 ──────────────────────────────
@@ -37,12 +37,18 @@ Ya te alcanza para Al Filo de la Cordura   ← dorado brillante
 
 ### 2. Win condition
 
-Siempre visible desde la fase de consejos, si alguien va por delante.
+Siempre visible desde la fase de consejos, con una línea por equipo («Equipo» y «Enemigo», en singular; lo pidió el usuario).
 
-- **Equipo:** el jugador de mi equipo con más poder (el mismo cálculo de oro en ítems y K/D/A que usa el motor), y un segundo si va casi igual.
+- **Quién es, en este orden:**
+  1. el que va por delante: 2 asesinatos más que muertes, o 2 objetivos sin ir negativo;
+  2. si nadie va por delante, el que mejor escala (`SCALERS`), con «· escala mejor»;
+  3. si tampoco, el de más poder (el mismo cálculo de oro en ítems y K/D/A que usa el motor).
+- **Equipo:** con dos por delante y casi iguales, van los dos, el de más asesinatos primero.
   - Si soy yo, la línea dice «Tú eres la win condition»; si además hay otro, «Tú eres la win condition, con Akali 17/3».
-- **Enemigos:** el enemigo con más poder, sumando los objetivos que mató él mismo. Se muestran hasta dos tipos de objetivo.
+- **Enemigo:** uno solo, sumando a su poder los objetivos que mató él mismo. Se muestran hasta dos tipos de objetivo.
   - Los objetivos salen de los eventos del juego (dragones, Barón, Heraldo, larvas, torres e inhibidores), los mismos que muestra el registro de muertes.
+  - En mi equipo los objetivos no suman: unas torres no superan a una Akali 17/3.
+- **Historial o MMR del jugador:** el usuario lo propuso como tercer criterio, pero queda fuera. El MMR no es público, y el historial pide una clave de producción de Riot con un servidor propio: la clave no puede ir dentro de la app.
 - Se escribe como observación, no como orden, por la política de Riot.
 
 ### 3. Tips
