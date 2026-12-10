@@ -9,7 +9,7 @@ Primera versión.
 ### Agregado
 - Panel sobre el juego que sugiere hasta 3 ítems según lo que arma el enemigo, con su motivo. Al empezar muestra tu inicio y tu primer ítem, sacados de estadísticas de partidas de alto elo.
 - En la selección de campeones, recomienda (no elige) el mejor de tu pool contra los rivales, qué banear y con qué aliados combina. Los motivos salen en español, inglés y portugués.
-- «Mi pool»: hasta 10 campeones por línea.
+- «Champion pool»: hasta 10 campeones por línea.
 - «Opciones»: idioma (español por defecto), opacidad, mover el panel y la prioridad de la recomendación: equilibrado, hacer counter, sinergia con tu equipo o tu principal salvo counter.
 - «Enviar a Listo (prueba)»: Listo puede elegir lo que recomienda L Coach si activas «Seguir a L Coach» en Listo.
 - Botón para buscar e instalar actualizaciones.

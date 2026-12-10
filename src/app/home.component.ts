@@ -18,7 +18,9 @@ interface UpdateState {
 
 /** Enlace de donación (Ko-fi), el mismo de Listo. */
 const DONATE_URL = "https://ko-fi.com/rickcb";
-/** Campeones por línea en «Mi pool». */
+/** Landing de Listo, la app hermana. */
+const LISTO_URL = "https://rickcbz.github.io/Listo/";
+/** Campeones por línea en «Champion pool». */
 const POOL_MAX = 10;
 
 interface Champ {
@@ -120,6 +122,10 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   donate() {
     openUrl(DONATE_URL);
+  }
+
+  tryListo() {
+    openUrl(LISTO_URL);
   }
 
   /** Cambia un ajuste; `save` en false solo lo muestra (mientras se arrastra la opacidad). */

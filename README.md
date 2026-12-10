@@ -12,9 +12,9 @@ Es la app hermana de [Listo](https://github.com/RickCBz/Listo).
 4. El panel muestra tu inicio, luego tu primer ítem y, desde ahí, qué considerar según lo que arma el enemigo.
 5. En la pestaña «Opciones» de la ventana «Abrir» eliges el idioma (español, inglés o portugués), la opacidad del panel y dónde va: «Mover panel» muestra un ejemplo que arrastras adonde quieras.
 
-### Mi pool y la selección de campeones
+### Champion pool y la selección de campeones
 
-En la pestaña «Mi pool» armas hasta 10 campeones por línea (Top, Jungla, Mid, ADC, Support y Todos). El primero de cada línea es tu principal.
+En la pestaña «Champion pool» armas hasta 10 campeones por línea (Top, Jungla, Mid, ADC, Support y Todos). El primero de cada línea es tu principal.
 
 En la selección de campeones, cuando te toca elegir, el panel recomienda el mejor de tu pool (nunca elige por ti):
 

@@ -138,6 +138,18 @@
       </label>
     </section>
 
+    <section class="card sister">
+      <svg class="sister-icon" viewBox="0 0 32 32" width="36" height="36" aria-hidden="true">
+        <rect x="2" y="2" width="28" height="28" rx="9" fill="#6AF18F" />
+        <path d="M10 16.5l4.2 4.2L22.5 11.5" fill="none" stroke="#0B2414" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <div>
+        <b>{{ t().tryTitle }}</b>
+        <small>{{ t().tryText }}</small>
+      </div>
+      <button class="move" (click)="tryListo()">{{ t().tryButton }}</button>
+    </section>
+
     <section class="card">
       <p class="lead" [innerHTML]="t().lead"></p>
       <ul>

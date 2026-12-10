@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit, signal } from "@angular/core";
 import { invoke } from "@tauri-apps/api/core";
 import { listen, UnlistenFn } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { Advice, advise, Catalog, LiveGame } from "./coach/coach";
+import { Advice, advise, Catalog, LiveGame, Reason, StartSet } from "./coach/coach";
 import type { Builds, Matchups } from "./coach/items";
 import { Config, getConfig } from "./config";
 import { loadBuilds, loadCatalog, loadMatchups } from "./ddragon";
@@ -11,9 +11,9 @@ import { TEXTS } from "./i18n";
 
 /** Lo que muestra el panel de ejemplo al moverlo. */
 const SAMPLE = [
-  { id: "3110", threat: "attackSpeed", champ: "Jinx", kda: "8/1/2" },
-  { id: "3143", threat: "crit", champ: "Jinx", kda: "8/1/2" },
-  { id: "3075", threat: "healing", champ: "Aatrox", kda: "5/2/1" },
+  { id: "3110", threat: "attackSpeed", champ: "Jinx", fed: true },
+  { id: "3143", threat: "crit", champ: "Jinx", fed: true },
+  { id: "3075", threat: "healing", champ: "Aatrox", fed: false },
 ] as const;
 
 @Component({
@@ -65,6 +65,17 @@ export class OverlayComponent implements OnInit, OnDestroy {
   }
 
   /** El motivo, en el idioma del panel. */
+  reason(r: Reason): string {
+    return r.mixed ? this.t.mixed(r.mixed.physical, r.mixed.magic) : this.t.reason[r.threat](r.fed ? this.t.fed(r.champ) : r.champ);
+  }
+
+  /** «Sortija de Doran + Poción de Vida ×2». */
+  names(s: StartSet): string {
+    const count = new Map<string, number>();
+    for (const i of s.items) count.set(i.name, (count.get(i.name) ?? 0) + 1);
+    return [...count].map(([name, n]) => (n > 1 ? `${name} ×${n}` : name)).join(" + ");
+  }
+
   why(w: Why | null): string {
     const d = this.t.draft;
     const lang = this.lang as "es" | "en" | "pt";
@@ -120,7 +131,7 @@ export class OverlayComponent implements OnInit, OnDestroy {
       return this.advice.set({
         title: "counter",
         start: [],
-        tips: SAMPLE.map((s) => ({ ...ref(s.id), reason: { threat: s.threat, champ: s.champ, kda: s.kda } })),
+        tips: SAMPLE.map((s) => ({ ...ref(s.id), reason: { threat: s.threat, champ: s.champ, fed: s.fed } })),
         gold: null,
       });
     }
