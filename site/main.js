@@ -19,7 +19,7 @@ async function latestRelease() {
     $$("[data-download]").forEach((a) => (a.href = exe.browser_download_url));
     $$("[data-filename]").forEach((el) => (el.textContent = exe.name));
     $$("[data-release]").forEach((el) => {
-      el.textContent = `v${version} · ${mb} MB`;
+      el.textContent = `v${version} (${mb} MB)`;
       el.hidden = false;
     });
   } catch {
