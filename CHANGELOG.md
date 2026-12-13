@@ -2,6 +2,13 @@
 
 Lo que cambió en cada versión de L Coach. Cada sección es el texto del release en GitHub: el workflow de releases la copia de aquí y falla si falta la de la versión que se publica.
 
+## [Sin publicar]
+
+Al publicar, renombra esta sección a la versión nueva.
+
+### Arreglado
+- El instalador descargado muestra el ícono de L Coach en vez del genérico.
+
 ## [0.1.0] - 2026-12-13
 
 Primera versión.
