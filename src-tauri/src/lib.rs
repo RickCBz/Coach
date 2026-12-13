@@ -352,13 +352,20 @@ struct Held {
     card: panel::Card,
 }
 
-/// La tarjeta de la partida cambia como mucho cada HOLD, entera (el oro habla de las mismas filas).
-/// Cambia al toque si compré o vendí algo (la de antes puede sugerir lo que ya tengo) o si la línea de oro
-/// cambia de color (ya me alcanza para algo).
+/// La tarjeta de la partida cambia como mucho cada HOLD. El oro va al día si habla del mismo ítem que la
+/// primera fila que se ve. Cambia al toque si compré o vendí algo (la de antes puede sugerir lo que ya tengo)
+/// o si la línea de oro cambia de color (ya me alcanza para algo).
 fn hold(held: &mut Option<Held>, card: panel::Card, items: Vec<i64>, now: Instant) -> panel::Card {
     if let Some(h) = held {
-        if h.card == card || (h.items == items && h.card.tone == card.tone && now - h.at < HOLD) {
-            return h.card.clone();
+        if h.card == card {
+            return card;
+        }
+        if h.items == items && h.card.tone == card.tone && now - h.at < HOLD {
+            let mut shown = h.card.clone();
+            if shown.rows.first().map(|r| &r.title) == card.rows.first().map(|r| &r.title) {
+                shown.foot = card.foot;
+            }
+            return shown;
         }
     }
     *held = Some(Held { at: now, items, card: card.clone() });
@@ -544,24 +551,33 @@ mod tests {
     #[test]
     fn the_card_stays_long_enough_to_read_it() {
         use super::{hold, HOLD};
-        use crate::panel::{Card, Tone};
+        use crate::panel::{Card, Row, Tone};
         use std::time::{Duration, Instant};
         let t0 = Instant::now();
-        let card = |head: &str, foot: &str, tone: Tone| Card { head: head.into(), foot: Some(foot.into()), tone, ..Default::default() };
+        let s = Duration::from_secs;
+        let card = |first: &str, why: &str, foot: &str, tone: Tone| Card {
+            rows: vec![Row { title: first.into(), sub: Some(why.into()), ..Default::default() }],
+            foot: Some(foot.into()),
+            tone,
+            ..Default::default()
+        };
         let mut held = None;
-        let a = card("Considera", "Con tu oro (500)", Tone::Muted);
+        let a = card("Al Filo de la Cordura", "Daño mágico: Morgana", "Con tu oro (500)", Tone::Muted);
         assert_eq!(hold(&mut held, a.clone(), vec![1055], t0), a, "la primera se muestra al toque");
-        // A los 3 s cambian los motivos y el oro: sigue la de antes, entera, para que el oro hable de las mismas filas.
-        let b = card("Considera otra cosa", "Con tu oro (600)", Tone::Muted);
-        assert_eq!(hold(&mut held, b.clone(), vec![1055], t0 + Duration::from_secs(3)), a);
+        // A los 3 s cambia el motivo y sube el oro: el motivo espera, el oro va al día porque es del mismo ítem.
+        let b = card("Al Filo de la Cordura", "Daño mágico: Morgana, Vladimir", "Con tu oro (560)", Tone::Muted);
+        assert_eq!(hold(&mut held, b.clone(), vec![1055], t0 + s(3)), Card { foot: b.foot.clone(), ..a.clone() });
+        // Si la primera fila es otro ítem, sigue la de antes entera: el oro hablaría de un ítem que no se ve.
+        let c = card("Jak'Sho, el Proteico", "Daño físico: Garen", "Con tu oro (620)", Tone::Muted);
+        assert_eq!(hold(&mut held, c.clone(), vec![1055], t0 + s(6)), a);
         // Pasado HOLD desde que se mostró, entra la nueva.
-        assert_eq!(hold(&mut held, b.clone(), vec![1055], t0 + HOLD), b);
+        assert_eq!(hold(&mut held, c.clone(), vec![1055], t0 + HOLD), c);
         // Al alcanzarle para algo, cambia al toque.
-        let c = card("Considera otra cosa", "Ya te alcanza", Tone::Ready);
-        assert_eq!(hold(&mut held, c.clone(), vec![1055], t0 + HOLD + Duration::from_secs(3)), c);
+        let d = card("Al Filo de la Cordura", "Daño mágico: Morgana", "Ya te alcanza", Tone::Ready);
+        assert_eq!(hold(&mut held, d.clone(), vec![1055], t0 + HOLD + s(3)), d);
         // Si compró o vendió, también: lo de antes puede sugerir lo que ya tiene.
-        let d = card("Considera", "Con tu oro (100)", Tone::Muted);
-        assert_eq!(hold(&mut held, d.clone(), vec![1055, 3089], t0 + HOLD + Duration::from_secs(6)), d);
+        let e = card("Jak'Sho, el Proteico", "Daño físico: Garen", "Con tu oro (100)", Tone::Muted);
+        assert_eq!(hold(&mut held, e.clone(), vec![1055, 3091], t0 + HOLD + s(6)), e);
     }
 
     #[test]

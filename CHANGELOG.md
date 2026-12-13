@@ -11,7 +11,7 @@ Primera versión.
 - «Win condition» en el panel: quién lleva la partida en tu equipo y en el enemigo (el que va por delante, el que mejor escala o el que más oro lleva), con los objetivos que mató.
 - «Tips» en el panel: avisos sobre lo que ya llevas (un ítem que tu campeón no arma, curación contra cortacuras, botas, inventario lleno, Centinela de Control).
 - La línea de oro se pinta de dorado cuando te alcanza para un componente o para el ítem completo.
-- El panel en partida cambia como mucho cada 10 segundos, para que alcances a leerlo. Cambia al toque si compras o vendes algo, o si ya te alcanza para un ítem.
+- El panel en partida cambia como mucho cada 10 segundos, para que alcances a leerlo; el oro va al día. Cambia al toque si compras o vendes algo, o si ya te alcanza para un ítem.
 - El panel siempre sugiere ítems: si no hay nada que contrarrestar, muestra lo que más arma tu campeón.
 - La línea de oro pide lo mismo que la tienda: descuenta todos los componentes que ya tienes, también los de los componentes, y cada uno una sola vez.
 - En la selección de campeones, recomienda (no elige) el mejor de tu pool contra los rivales, qué banear y con qué aliados combina. Los motivos salen en español, inglés y portugués.
