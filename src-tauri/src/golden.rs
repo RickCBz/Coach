@@ -243,12 +243,24 @@ fn tips_about_what_i_carry() {
     me(&mut g).retain(|i| i.item_id != 3111);
     assert!(notes(&g).contains(&Note::NoBoots));
 
-    // Inventario lleno con un Doran: considera venderlo. Nunca más de dos tips.
+    // Inventario lleno con un Doran, pero con un Cristal de Rubí y una Daga a medio armar: primero se terminan esos.
+    let starter = Note::Starter { item: "Espada de Doran".into() };
     let mut g = base.clone();
     me(&mut g).push(item(1055));
-    let n = notes(&g);
-    assert!(n.contains(&Note::Starter { item: "Espada de Doran".into() }), "{n:?}");
+    assert!(!notes(&g).contains(&starter));
+    // Con todo lo demás terminado (las Botas de Mercurio cuentan como terminadas), considera venderlo.
+    // Nunca más de dos tips.
+    let mut full = g.clone();
+    for i in me(&mut full).iter_mut().filter(|i| [1028, 1042].contains(&i.item_id)) {
+        i.item_id = if i.item_id == 1028 { 3071 } else { 3026 };
+    }
+    let n = notes(&full);
+    assert!(n.contains(&starter), "{n:?}");
     assert!(n.len() <= 2);
+    // Unas botas básicas también están a medias.
+    let mut g = full.clone();
+    me(&mut g).iter_mut().filter(|i| i.item_id == 3111).for_each(|i| i.item_id = 1001);
+    assert!(!notes(&g).contains(&starter));
 }
 
 /// Para afinar reglas: muestra el panel de cada captura de una carpeta (las de `%LOCALAPPDATA%\pe.lcoach.app\capturas`).

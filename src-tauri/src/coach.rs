@@ -875,7 +875,9 @@ fn notes(
     let starter = mine.iter().find(|id| {
         item(id).is_some_and(|i| i.has("Lane") && !i.has("Consumable") && !i.has("Trinket") && i.into.as_ref().is_none_or(|v| v.is_empty()) && i.gold.total <= 500.0)
     });
-    if let (true, true, Some(id)) = (time >= 1200.0, slots >= 6, starter) {
+    // Solo con todo lo demás terminado: con un ítem a medias (un componente, o unas botas básicas), primero se termina ese.
+    let unfinished = mine.iter().any(|id| item(id).is_some_and(|i| i.into.as_ref().is_some_and(|v| !v.is_empty()) && !(i.has("Boots") && id != "1001")));
+    if let (true, true, false, Some(id)) = (time >= 1200.0, slots >= 6, unfinished, starter) {
         out.push(Note::Starter { item: name(id) });
     }
 

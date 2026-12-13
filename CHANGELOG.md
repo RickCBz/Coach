@@ -13,6 +13,7 @@ Primera versión.
 - La línea de oro se pinta de dorado cuando te alcanza para un componente o para el ítem completo.
 - El panel en partida cambia como mucho cada 10 segundos, para que alcances a leerlo; el oro va al día. Cambia al toque si compras o vendes algo, o si ya te alcanza para un ítem.
 - El panel siempre sugiere ítems: si no hay nada que contrarrestar, muestra lo que más arma tu campeón.
+- El tip de vender el ítem inicial (Doran) solo sale cuando todo lo demás está terminado: con un componente o unas botas básicas a medias, primero se termina ese.
 - La línea de oro pide lo mismo que la tienda: descuenta todos los componentes que ya tienes, también los de los componentes, y cada uno una sola vez.
 - En la selección de campeones, recomienda (no elige) el mejor de tu pool contra los rivales, qué banear y con qué aliados combina. Los motivos salen en español, inglés y portugués.
 - «Champion pool»: hasta 10 campeones por línea.

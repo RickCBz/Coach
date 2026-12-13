@@ -64,7 +64,7 @@ Solo aparecen cuando hay algo que decir, máximo dos, en este orden:
 2. **Curación contra cortacuras:** llevo robo de vida u omnivampirismo y dos o más enemigos tienen cortacuras.
 3. **Botas que no encajan con el daño enemigo:** Punteras de Acero cuando casi todo el daño es mágico, o Botas de Mercurio cuando casi todo es físico.
 4. **Sin botas** desde el minuto 15. Cassiopeia no puede comprarlas, así que con ella no se avisa.
-5. **Inventario lleno con un ítem inicial** (Doran, Sacrificar) desde el minuto 20.
+5. **Inventario lleno con un ítem inicial** (Doran, Sacrificar) desde el minuto 20, solo si todo lo demás está terminado: con un componente o unas botas básicas a medias, primero se termina ese (pedido del usuario).
 6. **Sin Centinela de Control:** solo para jungla y soporte, desde el minuto 10.
 
 ### 4. Línea de oro
