@@ -2,7 +2,7 @@
 
 Lo que cambió en cada versión de L Coach. Cada sección es el texto del release en GitHub: el workflow de releases la copia de aquí y falla si falta la de la versión que se publica.
 
-## [0.1.0] - sin publicar
+## [0.1.0] - 2026-12-13
 
 Primera versión.
 
@@ -18,7 +18,7 @@ Primera versión.
 - En la selección de campeones, recomienda (no elige) el mejor de tu pool contra los rivales, qué banear y con qué aliados combina. Los motivos salen en español, inglés y portugués.
 - «Champion pool»: hasta 10 campeones por línea. «Traer mis campeones» lo arma con la maestría de la cuenta abierta en el cliente (tus 10 más jugados en «Todos» y, en cada línea, los que juegas ahí); si el pool está vacío, se llena solo al abrir el cliente.
 - «Opciones»: idioma (español por defecto), opacidad, mover el panel y la prioridad de la recomendación: equilibrado, hacer counter, sinergia con tu equipo o tu principal salvo counter.
-- Listo puede elegir lo que recomienda L Coach si activas «Vincular con L Coach» en Listo. En L Coach no hay que activar nada.
+- Listo podrá elegir lo que recomienda L Coach con «Vincular con L Coach», que llega en su próxima versión. En L Coach no hay que activar nada.
 - «¿Ya probaste Listo?» en «Opciones», con un botón «Descargar» que abre su página.
 - Botón para buscar e instalar actualizaciones.
-- Liviana: el panel y el motor no usan navegador interno (WebView), así que en partida la app ocupa pocos MB.
+- Liviana: el panel y el motor no usan navegador interno (WebView), así que en partida la app ocupa unos 40 MB.
