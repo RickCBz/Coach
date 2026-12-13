@@ -1,0 +1,1214 @@
+:root {
+  color-scheme: dark;
+  --bg: oklch(0.165 0.008 80);
+  --bg-2: oklch(0.185 0.009 80);
+  --surface: oklch(0.205 0.01 80);
+  --surface-2: oklch(0.255 0.012 80);
+  --line: oklch(0.32 0.012 80);
+  --text: oklch(0.95 0.008 80);
+  --muted: oklch(0.74 0.014 80);
+  --gold: #ffc857;
+  --ink: #2a1e05;
+  --ink-soft: oklch(0.38 0.06 75);
+  --love: oklch(0.72 0.15 25);
+  /* Colores de Listo, para la sección que la invita a probar */
+  --mint: #6af18f;
+  --mint-ink: #0b2414;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --display: Bahnschrift, "DIN Alternate", "DIN Condensed", sans-serif-condensed, "Roboto Condensed", "Arial Narrow", sans-serif;
+  --body: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --gutter: clamp(20px, 4vw, 48px);
+  font: 17px/1.55 var(--body);
+  background: var(--bg);
+  color: var(--text);
+  scrollbar-color: var(--line) var(--bg);
+}
+
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 24px;
+}
+body {
+  margin: 0;
+  overflow-x: clip;
+}
+::selection {
+  background: color-mix(in oklch, var(--gold) 38%, transparent);
+  color: var(--text);
+}
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+}
+b {
+  font-weight: 600;
+}
+h1,
+h2,
+h3 {
+  margin: 0;
+  text-wrap: balance;
+}
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+img {
+  display: block;
+}
+svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+code {
+  font: 0.92em/1 "Cascadia Mono", Consolas, ui-monospace, monospace;
+  padding: 0.12em 0.4em;
+  border-radius: 6px;
+  background: var(--surface-2);
+  overflow-wrap: anywhere;
+}
+kbd {
+  display: inline-block;
+  padding: 0.05em 0.45em;
+  border: 1px solid currentColor;
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  font: 600 0.82em/1.3 var(--body);
+  white-space: nowrap;
+  opacity: 0.85;
+}
+
+.wrap {
+  width: min(100% - 2 * var(--gutter), 1160px);
+  margin-inline: auto;
+}
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 10;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--gold);
+  transform: translateY(-150%);
+}
+.skip-link:focus {
+  transform: none;
+}
+
+/* Marca: cuadrado redondeado con flecha que sube */
+.mark {
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+.mark rect {
+  fill: var(--gold);
+  stroke: none;
+}
+.mark path {
+  stroke: var(--ink);
+  stroke-width: 3.2;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font: 700 1.3rem/1 var(--display);
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+/* ---------- Hero: el campo dorado del icono ---------- */
+.hero {
+  position: relative;
+  z-index: 1;
+  background: var(--gold);
+  color: var(--ink);
+}
+.hero ::selection {
+  background: var(--ink);
+  color: var(--gold);
+}
+.hero :focus-visible {
+  outline-color: var(--ink);
+}
+.hero .mark rect {
+  fill: var(--ink);
+}
+.hero .mark path {
+  stroke: var(--gold);
+}
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  padding-block: 22px;
+}
+.nav-links {
+  display: flex;
+  gap: 28px;
+  margin: 0 0 0 auto;
+  padding: 0;
+  list-style: none;
+}
+.nav-links a {
+  font-weight: 600;
+  text-decoration: none;
+}
+.nav-links a:hover {
+  text-decoration: underline;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 440px;
+  gap: clamp(40px, 6vw, 96px);
+  padding-top: clamp(24px, 5vw, 64px);
+}
+.hero-copy {
+  padding-bottom: 64px;
+}
+.hero h1 {
+  max-width: 15ch;
+  font: 700 clamp(2.75rem, 1.6rem + 4.2vw, 5.4rem)/0.96 var(--display);
+  font-stretch: 87.5%;
+  letter-spacing: -0.025em;
+}
+.lead {
+  max-width: 44ch;
+  margin-top: 28px;
+  color: var(--ink-soft);
+  font-size: clamp(1.1rem, 1rem + 0.35vw, 1.3rem);
+  line-height: 1.5;
+}
+.cta {
+  margin-top: 40px;
+}
+
+/* Botón de descarga */
+.download {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 28px 18px 22px;
+  border-radius: 16px;
+  background: var(--ink);
+  color: var(--gold);
+  text-decoration: none;
+  box-shadow: 0 14px 28px -14px oklch(0.3 0.07 70 / 0.7);
+  transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
+}
+.download:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 20px 34px -14px oklch(0.3 0.07 70 / 0.8);
+}
+.download:active {
+  transform: translateY(0);
+}
+.download > svg {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  stroke-width: 2;
+}
+.download-text {
+  display: grid;
+  gap: 2px;
+  font: 700 1.3rem/1.1 var(--display);
+  letter-spacing: 0.005em;
+}
+.download-text small {
+  color: color-mix(in oklch, var(--gold) 72%, var(--ink));
+  font: 500 0.88rem/1.2 var(--body);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+.download-text small[hidden] {
+  display: none;
+}
+.perks {
+  margin-top: 16px;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+.perks span {
+  margin-inline: 0.35em;
+}
+.ss-note {
+  margin-top: 6px;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+}
+.ss-note a {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ---------- Escena del hero: lo que ves con Tab y el panel encima ---------- */
+.scene {
+  position: relative;
+  align-self: start;
+  width: 440px;
+  margin-bottom: -330px;
+  font: 14px/1.4 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+.board {
+  position: relative;
+  padding: 16px 18px 76px;
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--text);
+  outline: 1px solid oklch(0.32 0.03 75);
+  box-shadow:
+    0 2px 4px oklch(0.25 0.06 70 / 0.25),
+    0 32px 64px -16px oklch(0.25 0.06 70 / 0.55);
+}
+.board-cap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.team + .team {
+  margin-top: 14px;
+}
+.board-key {
+  position: absolute;
+  top: 14px;
+  right: 18px;
+  color: var(--muted);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 0;
+}
+.row + .row {
+  border-top: 1px solid var(--line);
+}
+.champ {
+  border-radius: 9px;
+}
+.kda {
+  width: 4.2em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.row.you {
+  border-top-color: transparent;
+  margin: 0 -12px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: oklch(0.86 0.14 82 / 0.12);
+}
+.row.you + .row {
+  border-top-color: transparent;
+}
+.you-tag {
+  margin-left: auto;
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.row.hot .kda {
+  color: var(--text);
+  font-weight: 600;
+}
+.items {
+  display: flex;
+  gap: 4px;
+}
+.items img {
+  border-radius: 5px;
+  border: 1px solid var(--line);
+}
+.scene > .coach {
+  position: absolute;
+  right: -28px;
+  bottom: -190px;
+  width: 340px;
+  box-shadow: 0 24px 48px -16px rgb(0 0 0 / 0.6);
+}
+
+/* El panel de L Coach, como se ve sobre el juego */
+.coach {
+  padding: 12px 14px;
+  border: 1px solid oklch(0.86 0.14 82 / 0.35);
+  border-radius: 12px;
+  background: oklch(0.14 0.01 80 / 0.94);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.3;
+}
+.coach .head {
+  margin: 0 0 8px;
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.tip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0;
+}
+.tip img {
+  flex: none;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+}
+.tip > div,
+.tip > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.tip b {
+  font-weight: 600;
+}
+.tip span,
+.tip small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.tip b small {
+  margin-left: 4px;
+  font-weight: 400;
+}
+.tip.main b {
+  font-size: 16px;
+}
+.coach .gold {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  color: var(--gold);
+  font-size: 13px;
+}
+.start {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 0;
+}
+.start img {
+  border-radius: 7px;
+  border: 1px solid var(--line);
+}
+.start span {
+  margin-left: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* ---------- Cómo funciona ---------- */
+.how {
+  padding-block: 96px 120px;
+}
+.how-head {
+  max-width: 34rem;
+}
+h2 {
+  font: 700 clamp(2.1rem, 1.5rem + 2.4vw, 3.6rem)/1 var(--display);
+  font-stretch: 87.5%;
+  letter-spacing: -0.02em;
+}
+.how-head p {
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: 1.15rem;
+}
+.moments {
+  --rail: 28px;
+  position: relative;
+  margin: clamp(72px, 9vw, 112px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.moment {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 24px clamp(32px, 6vw, 88px);
+  align-items: center;
+  padding: 0 0 clamp(64px, 8vw, 104px) calc(var(--rail) + 28px);
+}
+.moment::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  bottom: -8px;
+  left: calc(var(--rail) / 2 - 1px);
+  width: 2px;
+  background: linear-gradient(var(--line), var(--line)) no-repeat;
+}
+.moment:last-child {
+  padding-bottom: 0;
+}
+.moment:last-child::before {
+  bottom: auto;
+  height: 40px;
+  background: linear-gradient(var(--line), transparent);
+}
+.moment-text {
+  align-self: start;
+  max-width: 32rem;
+}
+.when {
+  color: var(--gold);
+}
+.moment h3 {
+  position: relative;
+  text-wrap: pretty;
+  font: 600 clamp(1.45rem, 1.2rem + 0.9vw, 1.95rem)/1.15 var(--display);
+  letter-spacing: -0.01em;
+}
+.moment h3::before {
+  content: "";
+  position: absolute;
+  top: 0.58em;
+  left: calc(-1 * (var(--rail) + 28px) + var(--rail) / 2 - 7px);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 3px var(--gold);
+  transform: translateY(-50%);
+}
+.moment-text p {
+  margin-top: 14px;
+  color: var(--muted);
+}
+.moment-text p b {
+  color: var(--text);
+}
+
+/* Ilustraciones de cada momento */
+.viz {
+  position: relative;
+  display: grid;
+  gap: 14px;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--bg-2);
+  font-size: 15px;
+}
+.viz-cap {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+.viz .coach {
+  max-width: 400px;
+}
+
+/* Lo que ve → lo que sugiere */
+.viz-why {
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 12px 18px;
+  align-items: center;
+}
+.seen {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px 8px 8px;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.seen img {
+  border-radius: 8px;
+}
+.seen b {
+  color: var(--text);
+}
+.seen > span {
+  display: flex;
+  flex-direction: column;
+}
+.seen::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: -14px;
+  width: 8px;
+  height: 8px;
+  border-top: 2px solid var(--gold);
+  border-right: 2px solid var(--gold);
+  transform: translateY(-50%) rotate(45deg);
+}
+.viz-why .tip {
+  padding: 8px 12px 8px 8px;
+  border: 1px solid oklch(0.86 0.14 82 / 0.35);
+  border-radius: 12px;
+  background: oklch(0.14 0.01 80);
+}
+
+/* Idiomas */
+.viz-langs {
+  gap: 10px;
+}
+.lang {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--surface);
+}
+.lang i {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 26px;
+  border-radius: 7px;
+  background: var(--gold);
+  color: var(--ink);
+  font: normal 700 13px/1 var(--display);
+  letter-spacing: 0.04em;
+}
+
+/* ---------- ¿Eres nuevo? Un bloque dorado en medio de la página ---------- */
+.rookie {
+  position: relative;
+  padding-block: clamp(88px, 11vw, 144px);
+  background: var(--gold);
+  color: var(--ink);
+}
+.rookie ::selection {
+  background: var(--ink);
+  color: var(--gold);
+}
+.rookie :focus-visible {
+  outline-color: var(--ink);
+}
+.rookie-head {
+  max-width: 44rem;
+}
+.tag {
+  display: inline-block;
+  margin-bottom: 20px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--gold);
+  font: 700 0.92rem/1.2 var(--display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.rookie h2 {
+  font-size: clamp(2.4rem, 1.4rem + 4vw, 4.8rem);
+  line-height: 0.98;
+}
+.rookie-head > p:last-child {
+  max-width: 40rem;
+  margin-top: 24px;
+  color: var(--ink-soft);
+  font-size: 1.2rem;
+}
+.lessons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: clamp(48px, 6vw, 72px) 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: lesson;
+}
+.lessons li {
+  display: flex;
+  flex-direction: column;
+  padding: 26px 24px 22px;
+  border-radius: 18px;
+  background: var(--ink);
+  color: var(--text);
+  counter-increment: lesson;
+  transition: transform 0.35s var(--ease);
+}
+.lessons li:hover {
+  transform: translateY(-4px);
+}
+.lessons li::before {
+  content: counter(lesson, decimal-leading-zero);
+  margin-bottom: 14px;
+  color: var(--gold);
+  font: 700 2.4rem/1 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+.lessons h3 {
+  font: 600 1.35rem/1.2 var(--display);
+}
+.lessons p {
+  margin-top: 10px;
+  color: var(--muted);
+}
+.lessons kbd {
+  color: var(--text);
+}
+.lessons .assist {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid oklch(0.86 0.14 82 / 0.25);
+  color: var(--text);
+  font-size: 0.95rem;
+}
+.lessons p:nth-last-child(2) {
+  margin-bottom: 18px;
+}
+.lessons .assist b {
+  color: var(--gold);
+}
+
+/* ---------- Liviana ---------- */
+.light {
+  padding-block: clamp(96px, 12vw, 160px);
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-2);
+}
+.light h2 {
+  max-width: 21ch;
+  font-size: clamp(2.2rem, 1.3rem + 3.6vw, 4.6rem);
+  line-height: 1.02;
+}
+.light .num {
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.light-notes {
+  display: grid;
+  gap: 14px;
+  max-width: 40rem;
+  margin: 40px 0 0 auto;
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+
+/* ---------- Instalación ---------- */
+.install {
+  padding-block: clamp(96px, 11vw, 150px);
+}
+.install-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 48px clamp(40px, 7vw, 110px);
+  align-items: start;
+}
+.install-head {
+  position: sticky;
+  top: 40px;
+}
+.install-head p {
+  margin-top: 16px;
+  color: var(--muted);
+}
+.download.small {
+  margin-top: 32px;
+  padding: 14px 22px 14px 18px;
+  background: var(--gold);
+  color: var(--ink);
+  box-shadow: none;
+}
+.download.small > svg {
+  width: 24px;
+  height: 24px;
+}
+.download.small .download-text {
+  font-size: 1.1rem;
+}
+.download.small small {
+  color: var(--ink-soft);
+}
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.steps li {
+  position: relative;
+  padding: 0 0 44px 64px;
+  counter-increment: step;
+}
+.steps li:last-child {
+  padding-bottom: 0;
+}
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  top: -4px;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--gold);
+  font: 700 1.2rem/1 var(--display);
+}
+.steps h3 {
+  font: 600 1.35rem/1.25 var(--display);
+}
+.steps h3 code {
+  font-size: 0.78em;
+  white-space: nowrap;
+}
+.steps p {
+  margin-top: 10px;
+  color: var(--muted);
+}
+.steps p b {
+  color: var(--text);
+}
+
+/* SmartScreen dibujado */
+.smartscreen {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  max-width: 360px;
+  margin-top: 20px;
+  padding: 20px 20px 18px;
+  border-radius: 6px;
+  background: oklch(0.47 0.14 255);
+  color: #fff;
+  font: 14px/1.3 "Segoe UI", system-ui, sans-serif;
+  box-shadow: 0 16px 32px -16px rgb(0 0 0 / 0.7);
+}
+.smartscreen > b {
+  font-size: 19px;
+  font-weight: 600;
+}
+.ss-line {
+  width: 92%;
+  height: 7px;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.3);
+}
+.ss-line.short {
+  width: 60%;
+}
+.ss-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ss-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-self: end;
+  margin-top: 8px;
+}
+.ss-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid rgb(255 255 255 / 0.7);
+}
+.smartscreen i {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--ink);
+  font: normal 700 12px/1 var(--body);
+}
+
+/* ---------- Preguntas ---------- */
+.faq {
+  padding-block: 0 clamp(96px, 11vw, 150px);
+}
+.faq-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 32px clamp(40px, 7vw, 110px);
+  align-items: start;
+  padding-top: clamp(72px, 9vw, 120px);
+  border-top: 1px solid var(--line);
+}
+.qa details {
+  border-bottom: 1px solid var(--line);
+}
+.qa details:first-child {
+  border-top: 1px solid var(--line);
+}
+.qa summary {
+  position: relative;
+  padding: 20px 44px 20px 0;
+  font: 600 1.2rem/1.3 var(--display);
+  cursor: pointer;
+  list-style: none;
+}
+.qa summary::-webkit-details-marker {
+  display: none;
+}
+.qa summary::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: translateY(-70%) rotate(45deg);
+  transition: transform 0.3s var(--ease);
+}
+.qa details[open] summary::after {
+  transform: translateY(-30%) rotate(-135deg);
+}
+.qa summary:hover {
+  color: var(--gold);
+}
+.qa details p {
+  max-width: 62ch;
+  padding-bottom: 22px;
+  color: var(--muted);
+}
+.qa details p b,
+.qa details p a {
+  color: var(--text);
+}
+
+/* ---------- La app hermana: tarjeta con los colores de Listo ---------- */
+.sibling {
+  padding-block: 0 clamp(96px, 11vw, 150px);
+}
+.sibling-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 24px clamp(24px, 4vw, 48px);
+  align-items: center;
+  padding: clamp(28px, 4vw, 48px);
+  border: 1px solid color-mix(in oklch, var(--mint) 35%, transparent);
+  border-radius: 24px;
+  background: color-mix(in oklch, var(--mint) 7%, var(--bg));
+}
+.sibling-mark {
+  width: 72px;
+  height: 72px;
+}
+.sibling-mark rect {
+  fill: var(--mint);
+}
+.sibling-mark path {
+  stroke: var(--mint-ink);
+}
+.sibling .tag {
+  margin-bottom: 14px;
+  background: var(--mint);
+  color: var(--mint-ink);
+}
+.sibling h2 {
+  font-size: clamp(1.8rem, 1.3rem + 1.8vw, 2.8rem);
+}
+.sibling-text > p:last-child {
+  max-width: 48ch;
+  margin-top: 12px;
+  color: var(--muted);
+}
+.sibling-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 22px 15px 24px;
+  border-radius: 14px;
+  background: var(--mint);
+  color: var(--mint-ink);
+  font: 700 1.15rem/1 var(--display);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.3s var(--ease);
+}
+.sibling-btn:hover {
+  transform: translateY(-2px);
+}
+.sibling-btn svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2.2;
+  transition: transform 0.3s var(--ease);
+}
+.sibling-btn:hover svg {
+  transform: translateX(3px);
+}
+.sibling :focus-visible {
+  outline-color: var(--mint);
+}
+
+/* ---------- Apoyo: cierre en dorado ---------- */
+.support {
+  padding-block: clamp(80px, 10vw, 128px);
+  background: var(--gold);
+  color: var(--ink);
+}
+.support ::selection {
+  background: var(--ink);
+  color: var(--gold);
+}
+.support :focus-visible {
+  outline-color: var(--ink);
+}
+.support-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 32px clamp(40px, 7vw, 110px);
+  align-items: end;
+}
+.support h2 {
+  font-size: clamp(2.3rem, 1.4rem + 3.4vw, 4.4rem);
+}
+.support-body p {
+  max-width: 36ch;
+  color: var(--ink-soft);
+  font-size: 1.15rem;
+}
+.support-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 28px;
+  margin-top: 28px;
+}
+.kofi {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 24px 15px 20px;
+  border-radius: 14px;
+  background: var(--ink);
+  color: var(--gold);
+  font: 700 1.15rem/1 var(--display);
+  text-decoration: none;
+  transition: transform 0.3s var(--ease);
+}
+.kofi svg {
+  width: 18px;
+  height: 18px;
+  fill: var(--love);
+  stroke: var(--love);
+  transition: transform 0.25s var(--ease);
+}
+.kofi:hover {
+  transform: translateY(-2px);
+}
+.kofi:hover svg {
+  transform: scale(1.12);
+}
+
+/* ---------- Pie ---------- */
+.foot {
+  padding-block: 56px 64px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.foot-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 28px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--line);
+}
+.foot .brand {
+  color: var(--text);
+}
+.foot-top p {
+  margin-right: auto;
+}
+.gh {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+.gh:hover {
+  text-decoration: underline;
+}
+.gh svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+  stroke: none;
+}
+.legal {
+  max-width: 90ch;
+  margin-top: 20px;
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+.legal + .legal {
+  margin-top: 10px;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1020px) {
+  .hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero-copy {
+    padding-bottom: 8px;
+  }
+  .scene {
+    justify-self: center;
+    margin-bottom: -200px;
+  }
+  /* Sin columna al lado, el panel va en el flujo para que el margen controle cuánto entra en la sección siguiente. */
+  .scene > .coach {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    margin: -64px -28px 0 auto;
+  }
+  .how {
+    padding-top: 260px;
+  }
+  .moments {
+    margin-top: 72px;
+  }
+  .lessons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 860px) {
+  .moment,
+  .install-grid,
+  .faq-grid,
+  .support-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .install-head {
+    position: static;
+  }
+  .light-notes {
+    margin-left: 0;
+  }
+  .sibling-card {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+  .sibling-mark {
+    width: 56px;
+    height: 56px;
+  }
+}
+@media (max-width: 720px) {
+  .nav-links {
+    display: none;
+  }
+  .team.ally {
+    display: none;
+  }
+  .lead {
+    margin-top: 22px;
+  }
+  .cta {
+    margin-top: 32px;
+  }
+  .moment {
+    --rail: 14px;
+    padding-left: calc(var(--rail) + 18px);
+  }
+  .moment h3::before {
+    left: calc(-1 * (var(--rail) + 18px) + var(--rail) / 2 - 7px);
+  }
+  .viz {
+    padding: 22px 18px;
+  }
+  .viz-why {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .viz-why .viz-cap:nth-child(2) {
+    display: none;
+  }
+  .seen::after {
+    top: auto;
+    right: auto;
+    bottom: -9px;
+    left: 26px;
+    transform: rotate(135deg);
+  }
+  .viz-why .tip {
+    margin-left: 22px;
+  }
+  .lessons {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .steps li {
+    padding-left: 54px;
+  }
+}
+@media (max-width: 480px) {
+  .scene {
+    zoom: 0.76;
+    margin-bottom: -230px;
+  }
+  .scene > .coach {
+    margin-right: -12px;
+  }
+  .how {
+    padding-top: 250px;
+  }
+  .download {
+    width: 100%;
+    padding: 16px 20px;
+    gap: 14px;
+  }
+  .download-text {
+    font-size: 1.15rem;
+  }
+  .steps h3 code {
+    font-size: 0.68em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

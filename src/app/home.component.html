@@ -5,31 +5,191 @@
       <path d="M9.5 19l4.5-4.5 3.5 3.5 5-5M18.5 13h4v4" />
     </svg>
     <h1>L Coach</h1>
-    <button class="donate" (click)="donate()" title="Apoya el proyecto con una donación">
+    <button class="donate" (click)="donate()" [title]="t().donateTitle">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.5S2.5 10.2 2.5 6.2A2.9 2.9 0 0 1 8 4.8a2.9 2.9 0 0 1 5.5 1.4c0 4-5.5 7.3-5.5 7.3z" /></svg>
-      Apoyar
+      {{ t().donate }}
     </button>
   </div>
   <p class="status" role="status" [class.on]="inGame()">
-    <span class="dot"></span>{{ inGame() ? "En partida" : "Esperando partida" }}
+    <span class="dot"></span>{{ inGame() ? t().inGame : t().waiting }}
   </p>
 </header>
 
-<main class="card">
-  <p class="lead">Durante la partida, L Coach mira lo mismo que ves con <kbd>Tab</kbd> y te sugiere ítems para ganarle a lo que arma el enemigo. Tú decides qué comprar.</p>
-  <ul>
-    <li>El panel aparece solo al empezar la partida, a la derecha de la pantalla.</li>
-    <li>Juega con LoL en modo de ventana <b>Sin bordes</b>; en pantalla completa el panel no se ve.</li>
-    <li><kbd>{{ hotkey }}</kbd> muestra u oculta el panel.</li>
-    <li>Puedes cerrar esta ventana: L Coach sigue en la bandeja.</li>
-  </ul>
-</main>
+<nav class="tabs" role="tablist" [attr.aria-label]="t().sections">
+  <button role="tab" id="tab-pool" [attr.aria-selected]="tab() === 'pool'" (click)="selectTab('pool')">{{ t().pool }}</button>
+  <button role="tab" id="tab-options" [attr.aria-selected]="tab() === 'options'" (click)="selectTab('options')">{{ t().options }}</button>
+</nav>
 
-<p class="legal">
-  L Coach no está respaldado por Riot Games y no refleja las opiniones de Riot Games ni de nadie involucrado oficialmente en la producción o gestión de sus propiedades. Riot Games y todas sus propiedades asociadas son marcas comerciales o registradas de Riot Games, Inc.
-</p>
+@if (tab() === "pool") {
+  <main class="panel" role="tabpanel" aria-labelledby="tab-pool">
+    <div class="roles" role="tablist" [attr.aria-label]="t().role">
+      @for (r of roles; track r) {
+        <button role="tab" [attr.aria-selected]="role() === r" (click)="selectRole(r)">{{ t().roles[r] }}</button>
+      }
+    </div>
+
+    <div class="pool">
+      @for (i of slots; track i) {
+        @let id = list()[i];
+        @let c = champ(id);
+        <div class="slot">
+          @if (id !== undefined) {
+            <span class="tile">
+              @if (c) {
+                <img [src]="c.icon" alt="" width="48" height="48" />
+              } @else {
+                <span class="noimg">#{{ id }}</span>
+              }
+              <span class="order">{{ i + 1 }}</span>
+            </span>
+            <button class="remove" (click)="remove(i)" [attr.aria-label]="t().remove(c?.name ?? '#' + id)">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+            </button>
+            <span class="name">{{ c?.name }}</span>
+          } @else if (i === list().length) {
+            <button class="tile add" [class.active]="picking()" (click)="open()" [attr.aria-label]="t().addChampTo(t().roles[role()])">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>
+            </button>
+            <span class="name">{{ t().addChamp }}</span>
+          } @else {
+            <span class="tile ghost" aria-hidden="true"></span>
+          }
+        </div>
+      }
+    </div>
+
+    @if (picking()) {
+      <div class="picker" (keydown.escape)="cancel()">
+        <div class="search">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" /><path d="M10.5 10.5L14 14" /></svg>
+          <input #search type="search" [placeholder]="t().search(t().roles[role()])" [attr.aria-label]="t().search(t().roles[role()])" [value]="query()" (input)="query.set($any($event.target).value)" (keydown.enter)="choose(filtered()[0])" />
+          <button class="icon-btn" (click)="cancel()" [attr.aria-label]="t().cancel">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+          </button>
+        </div>
+        @if (champsError()) {
+          <p class="empty-state">{{ t().champsError }}</p>
+        } @else if (!champs().length) {
+          <p class="empty-state">{{ t().champsLoading }}</p>
+        } @else {
+          <ul class="grid">
+            @for (c of filtered(); track c.id) {
+              <li>
+                <button (click)="choose(c)" [disabled]="list().includes(c.id)">
+                  <img [src]="c.icon" alt="" loading="lazy" width="44" height="44" />
+                  <span>{{ c.name }}</span>
+                </button>
+              </li>
+            } @empty {
+              <li class="empty-state">{{ t().noMatch(query()) }}</li>
+            }
+          </ul>
+        }
+      </div>
+    } @else {
+      <p class="full">{{ list().length >= slots.length ? t().poolFull : t().poolHint }}</p>
+      <div class="import">
+        @if (confirming()) {
+          <small>{{ t().importConfirm }}</small>
+          <button class="move" (click)="importPool(true)">{{ t().importYes }}</button>
+          <button class="move" (click)="confirming.set(false)">{{ t().cancel }}</button>
+        } @else {
+          <button class="move" (click)="importPool()" [disabled]="importing()">{{ importing() ? t().importing : t().importButton }}</button>
+          <small [class.error]="importFailed()">{{ importFailed() ? t().importFailed : t().importHint }}</small>
+        }
+      </div>
+    }
+  </main>
+} @else {
+  <main class="panel" role="tabpanel" aria-labelledby="tab-options">
+    <section class="card settings" [attr.aria-label]="t().settings">
+      <label class="field">
+        <span>{{ t().language }}</span>
+        <select [value]="cfg().lang" (change)="set({ lang: $any($event.target).value })">
+          @for (l of langs; track l.id) {
+            <option [value]="l.id" [selected]="l.id === cfg().lang">{{ l.name }}</option>
+          }
+        </select>
+      </label>
+      <label class="field">
+        <span>{{ t().opacity }}</span>
+        <input
+          type="range"
+          min="30"
+          max="100"
+          step="5"
+          [value]="cfg().opacity * 100"
+          (input)="set({ opacity: +$any($event.target).value / 100 }, false)"
+          (change)="set({ opacity: +$any($event.target).value / 100 })"
+        />
+        <output>{{ (cfg().opacity * 100).toFixed(0) }} %</output>
+      </label>
+      <div class="field">
+        <button class="move" [class.on]="moving()" (click)="toggleMove()">{{ moving() ? t().saveMove : t().move }}</button>
+        @if (moving()) {
+          <span class="hint">{{ t().moveHint }}</span>
+        }
+      </div>
+      <label class="field">
+        <span>{{ t().priority }}</span>
+        <select [value]="cfg().priority" (change)="set({ priority: $any($event.target).value })">
+          @for (p of priorities; track p) {
+            <option [value]="p" [selected]="p === cfg().priority">{{ t().priorities[p] }}</option>
+          }
+        </select>
+      </label>
+      <p class="hint priority-hint">{{ t().priorityHint[cfg().priority] }}</p>
+    </section>
+
+    <section class="card sister">
+      <svg class="sister-icon" viewBox="0 0 32 32" width="36" height="36" aria-hidden="true">
+        <rect x="2" y="2" width="28" height="28" rx="9" fill="#6AF18F" />
+        <path d="M10 16.5l4.2 4.2L22.5 11.5" fill="none" stroke="#0B2414" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <div>
+        <b>{{ t().tryTitle }}</b>
+        <small>{{ t().tryText }}</small>
+      </div>
+      <button class="move" (click)="tryListo()">{{ t().tryButton }}</button>
+    </section>
+
+    <section class="card">
+      <p class="lead" [innerHTML]="t().lead"></p>
+      <ul>
+        @for (tip of t().tips(hotkey); track $index) {
+          <li [innerHTML]="tip"></li>
+        }
+      </ul>
+    </section>
+
+    <p class="legal">{{ t().legal }}</p>
+  </main>
+}
 
 <footer class="credits">
   <span>© {{ year }} RickCB</span>
-  <span>v{{ version() }}</span>
+  @let u = update();
+  <span class="ver">
+    <span>v{{ version() }}</span>
+    @switch (u.state) {
+      @case ("available") {
+        <button class="update" (click)="installUpdate()">{{ t().updateTo(u.version ?? "") }}</button>
+      }
+      @case ("downloading") {
+        <span role="status">{{ t().updating }}{{ u.progress === undefined ? "…" : " " + u.progress + " %" }}</span>
+      }
+      @case ("checking") {
+        <span role="status">{{ t().checking }}</span>
+      }
+      @case ("latest") {
+        <span>{{ t().latest }}</span>
+      }
+      @case ("error") {
+        <button class="link" (click)="checkUpdate(true)">{{ t().checkFailed }}</button>
+      }
+      @default {
+        <button class="link" (click)="checkUpdate(true)">{{ t().checkUpdate }}</button>
+      }
+    }
+  </span>
 </footer>

@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>L Coach - Qué comprar contra cada rival, con su motivo</title>
+  <meta name="description" content="App gratuita para Windows que te sugiere ítems de LoL según lo que arma el enemigo, con su motivo, y te recomienda campeón en la selección. Sin anuncios y liviana.">
+  <meta name="theme-color" content="#FFC857">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_LA">
+  <meta property="og:title" content="L Coach - Qué comprar contra cada rival, con su motivo">
+  <meta property="og:description" content="App gratuita para Windows: ítems según lo que arma el enemigo y campeón recomendado en la selección. Sin anuncios y liviana.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="hero" id="inicio">
+    <nav class="nav wrap" aria-label="Principal">
+      <a class="brand" href="#inicio">
+        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="9"/><path d="M9.5 19l4.5-4.5 3.5 3.5 5-5M18.5 13h4v4"/></svg>
+        L Coach
+      </a>
+      <ul class="nav-links">
+        <li><a href="#como-funciona">Cómo funciona</a></li>
+        <li><a href="#nuevos">Para nuevos</a></li>
+        <li><a href="#instalacion">Instalación</a></li>
+        <li><a href="#preguntas">Preguntas</a></li>
+      </ul>
+    </nav>
+
+    <div class="hero-grid wrap">
+      <div class="hero-copy">
+        <h1>Compra lo que el enemigo no quiere que compres.</h1>
+        <p class="lead">L Coach mira lo mismo que ves con <kbd>Tab</kbd> y te sugiere hasta 3 ítems contra lo que arma el enemigo, con su motivo. En la selección, te recomienda el mejor campeón de tu Champion pool. Tú decides.</p>
+        <div class="cta">
+          <a class="download" href="#instalacion" data-download>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+            <span class="download-text">
+              Descargar para Windows
+              <small data-release hidden></small>
+            </span>
+          </a>
+          <p class="perks">Gratis <span aria-hidden="true">-</span> Sin anuncios <span aria-hidden="true">-</span> Liviana</p>
+          <p class="ss-note">Si Windows muestra «Windows protegió tu PC», es normal: <a href="#instalacion">así&nbsp;lo&nbsp;instalas</a>.</p>
+        </div>
+      </div>
+
+      <div class="scene" role="img" aria-label="La tabla de la partida como la ves con Tab y, encima, el panel de L Coach: sugiere Recordatorio Mortal porque Soraka se cura mucho, Ángel Guardián porque Zed te puede matar de un combo y Filo del Infinito porque Caitlyn es frágil.">
+        <div class="board" aria-hidden="true">
+          <kbd class="board-key">Tab</kbd>
+          <div class="team ally">
+          <p class="board-cap">Tu equipo</p>
+          <div class="row">
+            <img class="champ" src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Garen.png" alt="" width="34" height="34">
+            <span class="kda">2/2/1</span>
+            <span class="items">
+              <img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/1055.png" alt="" width="26" height="26">
+              <img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3111.png" alt="" width="26" height="26">
+            </span>
+          </div>
+          <div class="row">
+            <img class="champ" src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Vi.png" alt="" width="34" height="34">
+            <span class="kda">3/3/4</span>
+            <span class="items">
+              <img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3071.png" alt="" width="26" height="26">
+              <img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3047.png" alt="" width="26" height="26">
+            </span>
+          </div>
+          <div class="row">
+            <img class="champ" src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ahri.png" alt="" width="34" height="34">
+            <span class="kda">3/4/3</span>
+            <span class="items">
+              <img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/1056.png" alt="" width="26" height="26">
+              <img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3020.png" alt="" width="26" height="26">
+            </span>
+          </div>
+          <div class="row you">
+            <img class="champ" src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Jinx.png" alt="" width="34" height="34">
+            <span class="kda">4/2/3</span>
+            <span class="items">
+              <img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/2523.png" alt="" width="26" height="26">
+              <img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3006.png" alt="" width="26" height="26">
+            </span>
+            <span class="you-tag">Tú</span>
+          </div>
+          <div class="row">
+            <img class="champ" src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Thresh.png" alt="" width="34" height="34">
+            <span class="kda">0/3/8</span>
+            <span class="items">
+              <img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3107.png" alt="" width="26" height="26">
+              <img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3009.png" alt="" width="26" height="26">
+            </span>
+          </div>
+          </div>
+          <div class="team">
+          <p class="board-cap">Equipo enemigo</p>
+          <div class="row">
+            <img class="champ" src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Malphite.png" alt="" width="34" height="34">
+            <span class="kda">2/3/4</span>
+            <span class="items">
+              <img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3047.png" alt="" width="26" height="26">
+              <img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3110.png" alt="" width="26" height="26">
+            </span>
+          </div>
+          <div class="row">
+            <img class="champ" src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/LeeSin.png" alt="" width="34" height="34">
+            <span class="kda">2/2/5</span>
+            <span class="items">
+              <img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6692.png" alt="" width="26" height="26">
+              <img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3111.png" alt="" width="26" height="26">
+            </span>
+          </div>
+          <div class="row hot">
+            <img class="champ" src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Zed.png" alt="" width="34" height="34">
+            <span class="kda">7/1/2</span>
+            <span class="items">
+              <img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6699.png" alt="" width="26" height="26">
+              <img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3814.png" alt="" width="26" height="26">
+            </span>
+          </div>
+          <div class="row">
+            <img class="champ" src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Caitlyn.png" alt="" width="34" height="34">
+            <span class="kda">2/4/1</span>
+            <span class="items">
+              <img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/1086.png" alt="" width="26" height="26">
+              <img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3006.png" alt="" width="26" height="26">
+              <img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/1036.png" alt="" width="26" height="26">
+            </span>
+          </div>
+          <div class="row hot">
+            <img class="champ" src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Soraka.png" alt="" width="34" height="34">
+            <span class="kda">1/2/11</span>
+            <span class="items">
+              <img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6617.png" alt="" width="26" height="26">
+              <img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3009.png" alt="" width="26" height="26">
+            </span>
+          </div>
+          </div>
+        </div>
+
+        <div class="coach" aria-hidden="true">
+          <p class="head">Considera</p>
+          <div class="tip">
+            <img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3033.png" alt="" width="36" height="36">
+            <div><b>Recordatorio Mortal</b><span>Soraka (1/2/11) se cura mucho</span></div>
+          </div>
+          <div class="tip">
+            <img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3026.png" alt="" width="36" height="36">
+            <div><b>Ángel Guardián</b><span>Zed (7/1/2) te puede matar de un combo</span></div>
+          </div>
+          <div class="tip">
+            <img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png" alt="" width="36" height="36">
+            <div><b>Filo del Infinito</b><span>Caitlyn (2/4/1) es frágil: lo matas más rápido</span></div>
+          </div>
+          <p class="gold">Con tu oro (1500): Último Suspiro → Recordatorio Mortal</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <section class="how" id="como-funciona" aria-labelledby="como-funciona-t">
+      <div class="wrap">
+        <div class="how-head">
+          <h2 id="como-funciona-t">Cómo funciona</h2>
+          <p>Armas tu Champion pool una vez. Después L Coach te acompaña en cada partida, desde la selección hasta la última compra.</p>
+        </div>
+
+        <ol class="moments">
+          <li class="moment">
+            <div class="moment-text">
+              <h3><span class="when">En la selección.</span>&nbsp;Te recomienda campeón; nunca elige por ti.</h3>
+              <p>En tu <b>Champion pool</b> guardas hasta 10 campeones por línea, y el primero es tu principal. Cuando te toca elegir, el panel te dice cuál conviene contra los rivales y con tus aliados.</p>
+              <p>Si te toca banear, te sugiere a quién. En <b>Prioridad</b> decides qué pesa más: hacer counter, la sinergia con tu equipo o tu principal.</p>
+            </div>
+            <div class="viz" aria-hidden="true">
+              <p class="viz-cap">Tu línea: Top - Rival: Yasuo</p>
+              <div class="coach">
+                <p class="head">Elige</p>
+                <div class="tip main">
+                  <img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Malphite.png" alt="" width="48" height="48">
+                  <div><b>Malphite</b><span>Contra Yasuo: su R le atrapa y su armadura le apaga el daño</span></div>
+                </div>
+                <div class="tip">
+                  <img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Renekton.png" alt="" width="36" height="36">
+                  <div><b>Renekton</b><span>Contra Yasuo: le gana los intercambios cortos</span></div>
+                </div>
+                <div class="tip">
+                  <img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Kennen.png" alt="" width="36" height="36">
+                  <div><b>Kennen</b><span>Tu equipo necesita daño mágico</span></div>
+                </div>
+              </div>
+            </div>
+          </li>
+
+          <li class="moment">
+            <div class="moment-text">
+              <h3><span class="when">Al empezar.</span>&nbsp;Tu inicio y tu primer ítem, como en alto elo.</h3>
+              <p>Salen de partidas de Challenger y Grandmaster del parche: lo que más se compra con tu campeón en tu línea, y en qué porcentaje de partidas.</p>
+            </div>
+            <div class="viz viz-start" aria-hidden="true">
+              <p class="viz-cap">Jinx (ADC)</p>
+              <div class="coach">
+                <p class="head">Inicio</p>
+                <div class="start">
+                  <img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/1086.png" alt="" width="36" height="36">
+                  <img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/2003.png" alt="" width="36" height="36">
+                  <img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/2003.png" alt="" width="36" height="36">
+                  <span>88 %</span>
+                </div>
+              </div>
+              <div class="coach">
+                <p class="head">Tu primer ítem</p>
+                <div class="tip">
+                  <img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/2523.png" alt="" width="36" height="36">
+                  <div><b>Hexóptica C44 <small>41 %</small></b></div>
+                </div>
+                <div class="tip">
+                  <img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3032.png" alt="" width="36" height="36">
+                  <div><b>Flechas Salvajes de Yun Tal <small>38 %</small></b></div>
+                </div>
+              </div>
+            </div>
+          </li>
+
+          <li class="moment">
+            <div class="moment-text">
+              <h3><span class="when">En partida.</span>&nbsp;Hasta 3 ítems según lo que arma el enemigo, con su motivo.</h3>
+              <p>Mira lo mismo que ves con <kbd>Tab</kbd>: ítems, K/D/A, runa principal y rol de los 10 jugadores. Si un rival se cura mucho, acumula armadura o te puede matar de un combo, te lo dice y te sugiere el ítem que lo frena.</p>
+              <p>También te avisa cuándo te alcanza el oro. No compra nada y no ve posiciones ni información oculta: tú decides.</p>
+            </div>
+            <div class="viz viz-why" aria-hidden="true">
+              <p class="viz-cap">Lo que ve</p>
+              <p class="viz-cap">Lo que te sugiere</p>
+              <span class="seen">
+                <img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Soraka.png" alt="" width="40" height="40">
+                <span><b>Soraka</b> 1/2/11</span>
+              </span>
+              <span class="tip">
+                <img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3033.png" alt="" width="36" height="36">
+                <span><b>Recordatorio Mortal</b><small>Se cura mucho</small></span>
+              </span>
+              <span class="seen">
+                <img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Zed.png" alt="" width="40" height="40">
+                <span><b>Zed</b> 7/1/2</span>
+              </span>
+              <span class="tip">
+                <img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3026.png" alt="" width="36" height="36">
+                <span><b>Ángel Guardián</b><small>Te puede matar de un combo</small></span>
+              </span>
+              <span class="seen">
+                <img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Malphite.png" alt="" width="40" height="40">
+                <span><b>Malphite</b> 2/3/4</span>
+              </span>
+              <span class="tip">
+                <img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3036.png" alt="" width="36" height="36">
+                <span><b>Recuerdos de Lord Dominik</b><small>Acumula armadura</small></span>
+              </span>
+            </div>
+          </li>
+
+          <li class="moment">
+            <div class="moment-text">
+              <h3><span class="when">En tu idioma.</span>&nbsp;Los motivos, en español, inglés o portugués.</h3>
+              <p>Lo cambias en <b>Opciones</b>. Viene en español.</p>
+            </div>
+            <div class="viz viz-langs" aria-hidden="true">
+              <span class="lang"><i>ES</i>Soraka (1/2/11) se cura mucho</span>
+              <span class="lang"><i>EN</i>Soraka (1/2/11) heals a lot</span>
+              <span class="lang"><i>PT</i>Soraka (1/2/11) se cura muito</span>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="rookie" id="nuevos" aria-labelledby="nuevos-t">
+      <div class="wrap">
+        <div class="rookie-head">
+          <p class="tag">Para nuevos</p>
+          <h2 id="nuevos-t">¿Eres nuevo en LoL? Aprende a armarte jugando.</h2>
+          <p>Comprar bien es la mitad de una partida, y casi nadie te lo explica. Estos consejos son los que más sirven al empezar, y L Coach te los recuerda en el momento justo.</p>
+        </div>
+        <ol class="lessons">
+          <li>
+            <h3>Mira a quién le compras.</h3>
+            <p>Abre <kbd>Tab</kbd> seguido: los ítems y el K/D/A de cada rival te dicen quién es la amenaza.</p>
+            <p class="assist"><b>L Coach</b> lee esa misma tabla y te dice contra quién va cada ítem.</p>
+          </li>
+          <li>
+            <h3>Armadura contra físico, resistencia mágica contra mágico.</h3>
+            <p>Defenderte del daño equivocado es oro tirado. Fíjate qué tipo de daño hace quien te mata.</p>
+            <p class="assist"><b>L Coach</b> te lo pone como motivo: «Zed pega con daño físico».</p>
+          </li>
+          <li>
+            <h3>Si se curan mucho, Heridas Graves.</h3>
+            <p>Algunos campeones se curan tanto que no bajan. Los ítems con Heridas Graves les cortan la curación.</p>
+            <p class="assist"><b>L Coach</b> te avisa quién se cura mucho y qué ítem te sirve.</p>
+          </li>
+          <li>
+            <h3>Vuelve a base cuando te alcanza.</h3>
+            <p>El oro guardado no te hace más fuerte. Vuelve a comprar cuando completas un ítem o una pieza grande.</p>
+            <p class="assist"><b>L Coach</b> te avisa «Ya te alcanza para…» o qué pieza comprar con tu oro.</p>
+          </li>
+          <li>
+            <h3>Empieza con lo que funciona.</h3>
+            <p>El inicio y el primer ítem marcan tu línea. No hace falta inventar.</p>
+            <p class="assist"><b>L Coach</b> te muestra lo que compran en Challenger y Grandmaster con tu campeón.</p>
+          </li>
+          <li>
+            <h3>Juega pocos campeones.</h3>
+            <p>Con 2 o 3 por línea aprendes más rápido sus combos y sus builds.</p>
+            <p class="assist"><b>L Coach</b> te recomienda cuál de tu Champion pool conviene en cada selección.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="light" aria-labelledby="liviana-t">
+      <div class="wrap">
+        <h2 id="liviana-t">Liviana: <span class="num">~40 MB</span> de RAM y <span class="num">0 %</span> de CPU durante una partida.</h2>
+        <div class="light-notes">
+          <p>Que L Coach no le quite rendimiento a LoL es un requisito del proyecto, igual que en Listo. Lee lo que ves con Tab desde la API local del juego y muestra un panel pequeño a un lado, nada más.</p>
+          <p>Fuera de la partida espera en la bandeja de Windows.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="install" id="instalacion" aria-labelledby="instalacion-t">
+      <div class="wrap install-grid">
+        <div class="install-head">
+          <h2 id="instalacion-t">Instalación</h2>
+          <p>Para Windows 10 y 11 de 64 bits.</p>
+          <a class="download small" href="#instalacion" data-download>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+            <span class="download-text">
+              Descargar para Windows
+              <small data-release hidden></small>
+            </span>
+          </a>
+        </div>
+        <ol class="steps">
+          <li>
+            <h3>Descarga <code data-filename>L.Coach_x.y.z_x64-setup.exe</code> y ábrelo.</h3>
+            <p>Se instala solo para tu usuario y no pide permisos de administrador.</p>
+          </li>
+          <li>
+            <h3>Si Windows muestra «Windows protegió tu PC», sigue de largo.</h3>
+            <p>Es SmartScreen, y aparece porque L Coach todavía no tiene firma de código. Haz clic en <b>Más información</b> y luego en <b>Ejecutar de todas formas</b>.</p>
+            <div class="smartscreen" aria-hidden="true">
+              <b>Windows protegió tu PC</b>
+              <span class="ss-line"></span>
+              <span class="ss-line short"></span>
+              <span class="ss-link"><i>1</i>Más información</span>
+              <span class="ss-buttons"><span class="ss-btn primary"><i>2</i>Ejecutar de todas formas</span><span class="ss-btn">No ejecutar</span></span>
+            </div>
+          </li>
+          <li>
+            <h3>Pon LoL en modo de ventana «Sin bordes».</h3>
+            <p>Está en las opciones de video del juego. En pantalla completa el panel no se ve. <kbd>Ctrl+Shift+B</kbd> lo muestra u oculta.</p>
+          </li>
+          <li>
+            <h3>Arma tu Champion pool.</h3>
+            <p>En la ventana de L Coach eliges hasta 10 campeones por línea. El primero es tu principal.</p>
+          </li>
+          <li>
+            <h3>Actualiza con un botón.</h3>
+            <p>Cuando sale una versión nueva, la instalas desde un botón dentro de la app.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="faq" id="preguntas" aria-labelledby="preguntas-t">
+      <div class="wrap faq-grid">
+        <h2 id="preguntas-t">Preguntas frecuentes</h2>
+        <div class="qa">
+          <details open>
+            <summary>¿Juega por mí? ¿Toca el juego?</summary>
+            <p>No. L Coach solo lee: la API local del juego, con lo mismo que ves con <kbd>Tab</kbd>, y la del cliente de LoL para ver la selección de campeones. No compra, no elige ni banea, no lee la memoria del juego y no ve posiciones ni información oculta.</p>
+          </details>
+          <details>
+            <summary>¿Riot lo aprueba? ¿Es seguro para mi cuenta?</summary>
+            <p>L Coach no está aprobado ni respaldado por Riot. Solo muestra consejos y no hace nada dentro del juego por ti. La API del cliente no es oficial y Riot puede cambiarla sin aviso. Úsalo bajo tu responsabilidad.</p>
+          </details>
+          <details>
+            <summary>¿Envía mis datos a algún lado?</summary>
+            <p>No envía datos personales ni de uso. Solo descarga ítems y campeones de Data Dragon, el servicio de datos de Riot. El botón <b>Apoyar</b> abre Ko-fi solo si haces clic.</p>
+          </details>
+          <details>
+            <summary>¿Por qué no veo el panel?</summary>
+            <p>Pon LoL en modo de ventana <b>Sin bordes</b>: en pantalla completa el panel no se ve. Si lo ocultaste, <kbd>Ctrl+Shift+B</kbd> lo vuelve a mostrar.</p>
+          </details>
+          <details>
+            <summary>¿De dónde salen el inicio y el primer ítem?</summary>
+            <p>De partidas de Challenger y Grandmaster del parche, con la API oficial de Riot. Se recalculan en cada parche.</p>
+          </details>
+          <details>
+            <summary>¿Elige el campeón por mí?</summary>
+            <p>No, solo te recomienda. Si quieres que acepte, banee y elija por ti, eso lo hace <a href="https://rickcbz.github.io/Listo/">Listo</a>, su app hermana.</p>
+          </details>
+          <details>
+            <summary>¿En qué idiomas está?</summary>
+            <p>Español, inglés y portugués. Lo cambias en <b>Opciones</b>.</p>
+          </details>
+          <details>
+            <summary>¿Se puede usar en Corea?</summary>
+            <p>No. Riot no permite este tipo de apps a jugadores de Corea.</p>
+          </details>
+          <details>
+            <summary>¿Cuánto cuesta?</summary>
+            <p>Nada. No tiene anuncios ni funciones de pago.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="sibling" aria-labelledby="listo-t">
+      <div class="wrap sibling-card">
+        <svg class="mark sibling-mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="9"/><path d="M10 16.5l4.2 4.2L22.5 11.5"/></svg>
+        <div class="sibling-text">
+          <p class="tag">La app hermana</p>
+          <h2 id="listo-t">Prueba Listo: acepta, banea y elige por ti.</h2>
+          <p>Listo acepta la partida y, en la selección, banea y elige según tu rol aunque no estés frente a la PC. Gratis, sin anuncios y liviana, como L Coach.</p>
+        </div>
+        <a class="sibling-btn" href="https://rickcbz.github.io/Listo/">
+          Descargar Listo
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+    </section>
+
+    <section class="support" aria-labelledby="apoyo-t">
+      <div class="wrap support-grid">
+        <h2 id="apoyo-t">¿Te sirve L Coach? Invítame un café.</h2>
+        <div class="support-body">
+          <p>L Coach es gratis y sin anuncios. Si te ayuda, puedes apoyar su desarrollo con una donación en Ko-fi.</p>
+          <div class="support-actions">
+            <a class="kofi" href="https://ko-fi.com/rickcb" rel="noopener">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.5S2.5 10.2 2.5 6.2A2.9 2.9 0 0 1 8 4.8a2.9 2.9 0 0 1 5.5 1.4c0 4-5.5 7.3-5.5 7.3z"/></svg>
+              Apoyar en Ko-fi
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <div class="foot-top">
+        <a class="brand" href="#inicio">
+          <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="9"/><path d="M9.5 19l4.5-4.5 3.5 3.5 5-5M18.5 13h4v4"/></svg>
+          L Coach
+        </a>
+        <p>© 2026 RickCB</p>
+        <a class="gh" href="#inicio" data-repo>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+          GitHub
+        </a>
+      </div>
+      <p class="legal">L Coach no está respaldado por Riot Games y no refleja las opiniones de Riot Games ni de nadie involucrado oficialmente en la producción o gestión de sus propiedades. Riot Games y todas sus propiedades asociadas son marcas comerciales o registradas de Riot Games, Inc.</p>
+      <p class="legal" lang="en">L Coach isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
+    </div>
+  </footer>
+</body>
+</html>

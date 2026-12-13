@@ -7,7 +7,7 @@ use std::{
     path::Path,
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
-use tauri::{AppHandle, Emitter, Manager};
+use tauri::{AppHandle, Manager};
 use tokio::time::sleep;
 
 const URL: &str = "https://127.0.0.1:2999/liveclientdata/allgamedata";
@@ -54,7 +54,7 @@ pub async fn run(app: AppHandle) {
                     crate::set_in_game(&app, true);
                     SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs())
                 });
-                let _ = app.emit("game", &game);
+                crate::set_game(&app, Some(&game));
                 if let Some(dir) = &captures {
                     if last_capture.is_none_or(|t| t.elapsed() >= Duration::from_secs(60)) {
                         last_capture = Some(Instant::now());
@@ -66,7 +66,7 @@ pub async fn run(app: AppHandle) {
             None => {
                 if started.take().is_some() {
                     last_capture = None;
-                    let _ = app.emit("game", Value::Null);
+                    crate::set_game(&app, None);
                     crate::set_in_game(&app, false);
                 }
                 sleep(Duration::from_secs(5)).await;

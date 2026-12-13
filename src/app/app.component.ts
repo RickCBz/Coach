@@ -1,22 +1,10 @@
 import { Component } from "@angular/core";
-import { getCurrentWindow } from "@tauri-apps/api/window";
 import { HomeComponent } from "./home.component";
-import { OverlayComponent } from "./overlay.component";
 
-/** Las dos ventanas cargan la misma app; la etiqueta de la ventana decide qué se ve. */
+/** La ventana «Abrir». El panel sobre el juego no usa Angular: lo dibuja Rust (src-tauri/src/panel.rs). */
 @Component({
   selector: "app-root",
-  imports: [HomeComponent, OverlayComponent],
-  template: `@if (overlay) {
-      <app-overlay />
-    } @else {
-      <app-home />
-    }`,
+  imports: [HomeComponent],
+  template: `<app-home />`,
 })
-export class AppComponent {
-  readonly overlay = getCurrentWindow().label === "overlay";
-
-  constructor() {
-    document.documentElement.classList.toggle("overlay", this.overlay);
-  }
-}
+export class AppComponent {}
