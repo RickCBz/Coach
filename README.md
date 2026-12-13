@@ -21,6 +21,8 @@ Es la app hermana de [Listo](https://github.com/RickCBz/Listo).
 
 En la pestaña «Champion pool» armas hasta 10 campeones por línea (Top, Jungla, Mid, ADC, Support y Todos). El primero de cada línea es tu principal.
 
+«Traer mis campeones» lo arma con la maestría de la cuenta abierta en el cliente de LoL: en «Todos», tus 10 con más puntos; en cada línea, los que juegas ahí según las estadísticas del parche (al menos el 20 % de sus partidas), de más a menos puntos. Un campeón sin partidas suficientes en las estadísticas queda solo en «Todos». Si ya tienes pool, pide confirmar antes de reemplazarlo. Si el pool está vacío, L Coach lo llena solo la primera vez que encuentra el cliente abierto.
+
 En la selección de campeones, cuando te toca elegir, el panel recomienda el mejor de tu pool (nunca elige por ti):
 
 - **Contra quién:** cada rival pesa según cuánto juega en tu línea (lo dicen las estadísticas del parche). Suma si tu campeón lo contrarresta en la tabla de [counters.json](src-tauri/data/counters.json) o si le gana en las partidas de Challenger y Grandmaster (con 30 o más). Resta si el rival contrarresta a tu campeón.
@@ -31,9 +33,9 @@ En la selección de campeones, cuando te toca elegir, el panel recomienda el mej
 
 No recomienda lo que ya está fijado, baneado o marcado por un aliado, ni campeones que no tienes. En ARAM no hay turnos y el panel no muestra nada.
 
-### Listo puede elegir lo que recomienda L Coach (prueba)
+### Listo puede elegir lo que recomienda L Coach
 
-Con «Enviar a Listo (prueba)» encendido (viene así), L Coach escribe la recomendación en `%LOCALAPPDATA%\pe.lcoach.app\pick.json`:
+En la selección, L Coach siempre escribe su recomendación en `%LOCALAPPDATA%\pe.lcoach.app\pick.json`. La opción está solo en Listo: es Listo quien se vincula con L Coach.
 
 ```json
 { "champion": 55, "ban": null, "role": "middle", "at": 1796854101190 }
@@ -43,9 +45,9 @@ Con «Enviar a Listo (prueba)» encendido (viene así), L Coach escribe la recom
 - `role`: la línea que asignó el cliente (`top`, `jungle`, `middle`, `bottom`, `utility`; `any` si no hay).
 - `at`: milisegundos desde 1970. Se renueva cada segundo mientras dura la selección.
 
-El archivo se borra al terminar la selección, al apagar la opción y cuando ya fijaste tu campeón. Si ocultas el panel con el atajo, se sigue escribiendo.
+El archivo se borra al terminar la selección y cuando ya fijaste tu campeón. Si ocultas el panel con el atajo, se sigue escribiendo.
 
-En Listo, «Seguir a L Coach (prueba)» usa ese campeón si el archivo tiene menos de 20 s y el campeón está libre; si no, sigue con sus propias líneas.
+En Listo, «Vincular con L Coach» usa ese campeón si el archivo tiene menos de 20 s y el campeón está libre; si no, sigue con sus propias líneas.
 
 ## Desarrollo
 
@@ -82,7 +84,7 @@ Sube `version` en `package.json`, agrega su sección en [CHANGELOG.md](CHANGELOG
 L Coach no envía datos personales ni de uso. Solo se conecta a:
 
 - la API local del juego en tu propia PC (`127.0.0.1:2999`);
-- la API local del cliente de LoL en tu propia PC (el puerto y la clave del lockfile), solo para leer la selección de campeones;
+- la API local del cliente de LoL en tu propia PC (el puerto y la clave del lockfile), solo para leer la selección de campeones y la maestría de tu cuenta;
 - `ddragon.leagueoflegends.com`, el CDN público de Riot, para los datos e imágenes de los ítems.
 
 Las capturas de partidas se quedan en tu PC. El botón «Apoyar» abre Ko-fi en tu navegador solo cuando haces clic.

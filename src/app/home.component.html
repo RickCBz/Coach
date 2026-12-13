@@ -88,6 +88,16 @@
       </div>
     } @else {
       <p class="full">{{ list().length >= slots.length ? t().poolFull : t().poolHint }}</p>
+      <div class="import">
+        @if (confirming()) {
+          <small>{{ t().importConfirm }}</small>
+          <button class="move" (click)="importPool(true)">{{ t().importYes }}</button>
+          <button class="move" (click)="confirming.set(false)">{{ t().cancel }}</button>
+        } @else {
+          <button class="move" (click)="importPool()" [disabled]="importing()">{{ importing() ? t().importing : t().importButton }}</button>
+          <small [class.error]="importFailed()">{{ importFailed() ? t().importFailed : t().importHint }}</small>
+        }
+      </div>
     }
   </main>
 } @else {
@@ -129,13 +139,6 @@
         </select>
       </label>
       <p class="hint priority-hint">{{ t().priorityHint[cfg().priority] }}</p>
-      <label class="switch">
-        <span>
-          <b>{{ t().shareListo }}</b>
-          <small>{{ t().shareListoHint }}</small>
-        </span>
-        <input type="checkbox" role="switch" [checked]="cfg().share_listo" (change)="set({ share_listo: $any($event.target).checked })" />
-      </label>
     </section>
 
     <section class="card sister">

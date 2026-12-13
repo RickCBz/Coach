@@ -391,6 +391,24 @@ app-home {
   color: var(--muted);
   text-align: center;
 }
+/* «Traer mis campeones» */
+.import {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+.import button {
+  flex: none;
+}
+.import small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.import small.error {
+  color: var(--love);
+}
 /* Buscador: ocupa el espacio que queda y su grilla hace scroll por dentro */
 .picker {
   display: flex;
@@ -533,56 +551,6 @@ app-home {
 }
 .sister button {
   flex: none;
-}
-/* Interruptor de «Enviar a Listo» */
-.switch {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding-top: 10px;
-  border-top: 1px solid var(--line);
-  cursor: pointer;
-}
-.switch b {
-  display: block;
-  font-weight: 600;
-}
-.switch small {
-  display: block;
-  color: var(--muted);
-  font-size: 12px;
-}
-input[role="switch"] {
-  appearance: none;
-  position: relative;
-  flex: none;
-  width: 40px;
-  height: 24px;
-  margin: 0;
-  border-radius: 999px;
-  background: var(--line);
-  cursor: pointer;
-  transition: background 0.2s var(--ease);
-}
-input[role="switch"]::after {
-  content: "";
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: var(--text);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
-  transition: transform 0.25s var(--ease), background 0.2s;
-}
-input[role="switch"]:checked {
-  background: var(--accent);
-}
-input[role="switch"]:checked::after {
-  transform: translateX(16px);
-  background: var(--accent-ink);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -47,7 +47,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   version = signal("");
   update = signal<UpdateState>({ state: "idle" });
   private pending?: Update;
-  cfg = signal<Config>({ lang: "es", opacity: 1, panel: null, pool: {}, share_listo: true, priority: "balanced" });
+  cfg = signal<Config>({ lang: "es", opacity: 1, panel: null, pool: {}, priority: "balanced" });
   moving = signal(false);
   tab = signal<"pool" | "options">("pool");
   role = signal("middle");
@@ -68,7 +68,10 @@ export class HomeComponent implements OnInit, OnDestroy {
     return [...hits.filter(starts), ...hits.filter((c) => !starts(c))];
   });
   private search = viewChild<ElementRef<HTMLInputElement>>("search");
-  private unlisten?: UnlistenFn;
+  importing = signal(false);
+  confirming = signal(false);
+  importFailed = signal(false);
+  private unlisten: UnlistenFn[] = [];
 
   constructor() {
     effect(() => this.search()?.nativeElement.focus());
@@ -78,7 +81,11 @@ export class HomeComponent implements OnInit, OnDestroy {
   async ngOnInit() {
     this.cfg.set(await getConfig());
     this.inGame.set(await invoke<boolean>("in_game"));
-    this.unlisten = await listen<boolean>("in_game", (e) => this.inGame.set(e.payload));
+    this.unlisten = [
+      await listen<boolean>("in_game", (e) => this.inGame.set(e.payload)),
+      // L Coach llenó el pool vacío con la maestría de la cuenta.
+      await listen("config", async () => this.cfg.set(await getConfig())),
+    ];
     getVersion().then((v) => this.version.set(v));
     this.checkUpdate(false);
   }
@@ -115,7 +122,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    this.unlisten?.();
+    this.unlisten.forEach((u) => u());
   }
 
   donate() {
@@ -172,6 +179,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   cancel() {
     this.query.set("");
     this.picking.set(false);
+    this.confirming.set(false);
   }
 
   choose(c: Champ | undefined) {
@@ -185,6 +193,21 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   remove(i: number) {
     this.setList(this.list().filter((_, j) => j !== i));
+  }
+
+  /** «Traer mis campeones»: reemplaza el pool con la maestría de la cuenta abierta en el cliente. */
+  async importPool(sure = false) {
+    if (!sure && Object.values(this.cfg().pool).some((l) => l.length)) return this.confirming.set(true);
+    this.confirming.set(false);
+    this.importing.set(true);
+    this.importFailed.set(false);
+    try {
+      this.set({ pool: await invoke<Record<string, number[]>>("my_pool") });
+    } catch {
+      this.importFailed.set(true);
+    } finally {
+      this.importing.set(false);
+    }
   }
 
   private setList(list: number[]) {

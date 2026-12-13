@@ -185,6 +185,24 @@ fn win_condition_names_who_carries_each_team() {
 }
 
 #[test]
+fn pool_from_the_account_mastery() {
+    // (campeón, puntos de maestría), sin orden: Akali, Katarina, Bel'Veth, Warwick, Orianna, Aphelios, Maestro Yi,
+    // Leona, Diana, Briar, Teemo con pocos puntos y un id que no existe.
+    let m = [(55, 54254.0), (84, 74104.0), (200, 29324.0), (19, 29122.0), (61, 27504.0), (523, 25661.0), (11, 23533.0), (89, 18156.0), (131, 16400.0), (233, 12631.0), (17, 300.0), (99999, 90000.0)];
+    let pool = draft::pool_from_mastery(&m, &catalog(), crate::ddragon::builds());
+    // «Todos»: los 10 de más maestría, del que más al que menos; Teemo queda afuera y el id desconocido no entra.
+    assert_eq!(pool["any"], [84, 55, 200, 19, 61, 523, 11, 89, 131, 233]);
+    // Cada línea: los que se juegan ahí, también de más a menos maestría.
+    assert!(pool["middle"].starts_with(&[84, 55]) && pool["middle"].contains(&61));
+    assert!([200, 11].iter().all(|c| pool["jungle"].contains(c)));
+    // Briar no tiene partidas suficientes en las estadísticas: no se sabe su línea y queda solo en «Todos».
+    assert!(pool.iter().all(|(k, l)| k == "any" || !l.contains(&233)));
+    assert!(pool["bottom"].contains(&523) && pool["utility"].contains(&89));
+    assert!(!pool["utility"].contains(&84) && !pool["bottom"].contains(&89));
+    assert!(pool.values().all(|l| l.len() <= 10));
+}
+
+#[test]
 fn always_suggests_items_after_the_first_one() {
     // Partida real: Yorick con Fuerza de la Trinidad; nada pasaba el filtro de amenazas y el panel quedaba sin ítems.
     let a = coach::advise(&real("yorick-min09-2.json"), &catalog(), crate::ddragon::builds()).unwrap();

@@ -175,6 +175,25 @@ fn share(builds: Option<&crate::coach::Builds>, champ: &str, role: Option<&str>)
     Some(roles.get(role).map_or(0.0, |r| r.games) / all)
 }
 
+/// Campeones por línea en el pool, como en «Champion pool».
+const POOL_MAX: usize = 10;
+/// Parte mínima de sus partidas en una línea para ponerlo en ella: Akali va en Mid y en Top.
+const LANE_SHARE: f64 = 0.2;
+
+/// El pool armado con la maestría de la cuenta, [(campeón, puntos)]: en «Todos», los 10 con más puntos; en cada
+/// línea, los que se juegan ahí según las estadísticas del parche, de más a menos puntos.
+pub fn pool_from_mastery(mastery: &[(i64, f64)], cat: &Catalog, builds: Option<&crate::coach::Builds>) -> HashMap<String, Vec<i64>> {
+    let by_key: HashMap<i64, &DdChamp> = cat.champs.iter().filter_map(|c| Some((c.key.parse().ok()?, c))).collect();
+    let mut mine: Vec<(i64, f64, &DdChamp)> = mastery.iter().filter_map(|&(id, pts)| Some((id, pts, *by_key.get(&id)?))).collect();
+    mine.sort_by(|a, b| desc(a.1, b.1));
+    let mut pool = HashMap::from([("any".to_string(), mine.iter().take(POOL_MAX).map(|m| m.0).collect())]);
+    for role in ["top", "jungle", "middle", "bottom", "utility"] {
+        let lane = mine.iter().filter(|m| share(builds, &m.2.id, match_role(role)).is_some_and(|s| s >= LANE_SHARE));
+        pool.insert(role.to_string(), lane.take(POOL_MAX).map(|m| m.0).collect());
+    }
+    pool
+}
+
 struct Vs {
     value: f64,
     winrate: f64,

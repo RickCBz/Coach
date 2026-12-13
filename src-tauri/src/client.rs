@@ -94,19 +94,33 @@ fn slim(session: &Value) -> Value {
     })
 }
 
-pub async fn run(app: AppHandle) {
+fn http() -> reqwest::Client {
     // El certificado del cliente es propio de Riot: se acepta cualquiera porque la conexión es solo a 127.0.0.1.
     let tls = native_tls::TlsConnector::builder()
         .danger_accept_invalid_certs(true)
         .danger_accept_invalid_hostnames(true)
         .build()
         .expect("TLS");
-    let http = reqwest::Client::builder()
-        .use_preconfigured_tls(tls)
-        .timeout(Duration::from_secs(2))
-        .build()
-        .expect("cliente HTTP");
+    reqwest::Client::builder().use_preconfigured_tls(tls).timeout(Duration::from_secs(2)).build().expect("cliente HTTP")
+}
+
+/// Maestría de la cuenta conectada al cliente: [(campeón, puntos)]. None si el cliente no está abierto.
+pub async fn mastery() -> Option<Vec<(i64, f64)>> {
+    let (port, pass) = read_lock()?;
+    let url = format!("https://127.0.0.1:{port}/lol-champion-mastery/v1/local-player/champion-mastery");
+    let r = http().get(url).basic_auth("riot", Some(&pass)).send().await.ok()?;
+    if !r.status().is_success() {
+        return None;
+    }
+    let list: Vec<Value> = serde_json::from_str(&r.text().await.ok()?).ok()?;
+    Some(list.iter().filter_map(|m| Some((m["championId"].as_i64()?, m["championPoints"].as_f64()?))).collect())
+}
+
+pub async fn run(app: AppHandle) {
+    let http = http();
     let mut last: Option<Value> = None;
+    // Un pool vacío se llena con la maestría de la cuenta la primera vez que el cliente responde.
+    let mut pool_done = false;
     // Los campeones que tengo se piden una vez por selección.
     let mut pickable: Option<Value> = None;
 
@@ -126,6 +140,9 @@ pub async fn run(app: AppHandle) {
             }
             serde_json::from_str(&r.text().await.ok()?).ok()
         };
+        if !pool_done {
+            pool_done = crate::fill_empty_pool(&app).await;
+        }
         let selecting = get("/lol-gameflow/v1/gameflow-phase").await.is_some_and(|p| p == "ChampSelect");
         let session = if selecting { get("/lol-champ-select/v1/session").await } else { None };
         match session.filter(my_pick) {

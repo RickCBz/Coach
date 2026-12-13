@@ -48,15 +48,13 @@ pub struct Config {
     pub panel: Option<[f64; 2]>,
     /// Campeones por línea (top, jungle, middle, bottom, utility, any), en orden de preferencia.
     pub pool: HashMap<String, Vec<i64>>,
-    /// Escribe la recomendación en pick.json para que Listo la pueda seguir.
-    pub share_listo: bool,
     /// Qué pesa más al recomendar: balanced, counter, synergy o comfort (ver draft.ts).
     pub priority: String,
 }
 
 impl Default for Config {
     fn default() -> Self {
-        Self { lang: "es".into(), opacity: 1.0, panel: None, pool: HashMap::new(), share_listo: true, priority: "balanced".into() }
+        Self { lang: "es".into(), opacity: 1.0, panel: None, pool: HashMap::new(), priority: "balanced".into() }
     }
 }
 
@@ -149,14 +147,40 @@ fn set_config(app: AppHandle, state: State<Shared>, mut cfg: Config) -> Result<(
     cfg.opacity = cfg.opacity.clamp(0.3, 1.0);
     save_config(&app, &cfg)?;
     let old = std::mem::replace(&mut *state.cfg.lock().unwrap(), cfg.clone());
-    if !cfg.share_listo {
-        remove_pick(&app);
-    }
     if old.lang != cfg.lang {
         refresh_tray(&app);
     }
     refresh(&app);
     Ok(())
+}
+
+/// «Traer mis campeones»: el pool armado con la maestría de la cuenta abierta en el cliente. No lo guarda.
+#[tauri::command]
+async fn my_pool(app: AppHandle) -> Result<HashMap<String, Vec<i64>>, String> {
+    let mastery = client::mastery().await.ok_or("sin cliente")?;
+    let cat = ensure_catalog(&app).ok_or("sin catálogo")?;
+    Ok(draft::pool_from_mastery(&mastery, &cat, ddragon::builds()))
+}
+
+/// Con el pool vacío, lo llena con la maestría de la cuenta y avisa a la ventana. Devuelve si ya no hace falta
+/// volver a intentarlo: el pool tiene algo o ya se llenó (aunque la cuenta no tenga maestría).
+pub async fn fill_empty_pool(app: &AppHandle) -> bool {
+    let empty = |c: &Config| c.pool.values().all(Vec::is_empty);
+    if !empty(&app.state::<Shared>().cfg()) {
+        return true;
+    }
+    let Ok(pool) = my_pool(app.clone()).await else { return false };
+    let st = app.state::<Shared>();
+    let mut cfg = st.cfg();
+    // Si mientras tanto el jugador armó su pool, se respeta.
+    if empty(&cfg) {
+        cfg.pool = pool;
+        if save_config(app, &cfg).is_ok() {
+            *st.cfg.lock().unwrap() = cfg;
+            let _ = app.emit("config", ());
+        }
+    }
+    true
 }
 
 /// Encendido: muestra un panel de ejemplo que se puede arrastrar. Apagado: guarda dónde quedó y vuelve al normal.
@@ -228,7 +252,7 @@ fn pick_json(champion: Option<i64>, ban: Option<i64>, role: &str, at: u64) -> St
 pub fn write_pick(app: &AppHandle) {
     let st = app.state::<Shared>();
     let pick = st.pick.lock().unwrap().clone();
-    let (Some((champion, ban, role)), true, Some(path)) = (pick, st.cfg().share_listo, pick_path(app)) else {
+    let (Some((champion, ban, role)), Some(path)) = (pick, pick_path(app)) else {
         return remove_pick(app);
     };
     let at = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64);
@@ -505,7 +529,7 @@ pub fn run() {
                 let _ = move_panel(w.app_handle().clone(), w.state::<Shared>(), false);
             }
         })
-        .invoke_handler(tauri::generate_handler![in_game, get_config, set_config, move_panel])
+        .invoke_handler(tauri::generate_handler![in_game, get_config, set_config, move_panel, my_pool])
         .setup(|app| {
             let cfg = load_config(app.handle());
             let lang = cfg.lang.clone();
@@ -615,12 +639,12 @@ mod tests {
     fn config_defaults() {
         let c: super::Config = serde_json::from_str("{}").unwrap();
         assert_eq!((c.opacity, c.panel), (1.0, None));
-        // Un config.json de la 0.2: pool vacío y el puente con Listo encendido.
-        assert!(c.pool.is_empty() && c.share_listo);
+        assert!(c.pool.is_empty());
         assert_eq!(c.priority, "balanced");
         assert_eq!(c.lang, "es");
+        // Uno de antes, con la opción «Enviar a Listo» que ya no existe: se ignora.
         let c: super::Config = serde_json::from_str(r#"{"pool":{"middle":[103,55]},"share_listo":false}"#).unwrap();
-        assert_eq!((c.pool["middle"].clone(), c.share_listo), (vec![103, 55], false));
+        assert_eq!(c.pool["middle"], [103, 55]);
         let c: super::Config = serde_json::from_str(r#"{"opacity":0.5,"panel":[10.0,20.0]}"#).unwrap();
         assert_eq!((c.opacity, c.panel), (0.5, Some([10.0, 20.0])));
     }

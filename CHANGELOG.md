@@ -16,8 +16,9 @@ Primera versión.
 - El tip de vender el ítem inicial (Doran) solo sale cuando todo lo demás está terminado: con un componente o unas botas básicas a medias, primero se termina ese.
 - La línea de oro pide lo mismo que la tienda: descuenta todos los componentes que ya tienes, también los de los componentes, y cada uno una sola vez.
 - En la selección de campeones, recomienda (no elige) el mejor de tu pool contra los rivales, qué banear y con qué aliados combina. Los motivos salen en español, inglés y portugués.
-- «Champion pool»: hasta 10 campeones por línea.
+- «Champion pool»: hasta 10 campeones por línea. «Traer mis campeones» lo arma con la maestría de la cuenta abierta en el cliente (tus 10 más jugados en «Todos» y, en cada línea, los que juegas ahí); si el pool está vacío, se llena solo al abrir el cliente.
 - «Opciones»: idioma (español por defecto), opacidad, mover el panel y la prioridad de la recomendación: equilibrado, hacer counter, sinergia con tu equipo o tu principal salvo counter.
-- «Enviar a Listo (prueba)»: Listo puede elegir lo que recomienda L Coach si activas «Seguir a L Coach» en Listo.
+- Listo puede elegir lo que recomienda L Coach si activas «Vincular con L Coach» en Listo. En L Coach no hay que activar nada.
+- «¿Ya probaste Listo?» en «Opciones», con un botón «Descargar» que abre su página.
 - Botón para buscar e instalar actualizaciones.
 - Liviana: el panel y el motor no usan navegador interno (WebView), así que en partida la app ocupa pocos MB.
