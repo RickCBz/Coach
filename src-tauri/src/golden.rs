@@ -185,6 +185,36 @@ fn win_condition_names_who_carries_each_team() {
 }
 
 #[test]
+fn always_suggests_items_after_the_first_one() {
+    // Partida real: Yorick con Fuerza de la Trinidad; nada pasaba el filtro de amenazas y el panel quedaba sin ítems.
+    let a = coach::advise(&real("yorick-min09-2.json"), &catalog(), crate::ddragon::builds()).unwrap();
+    assert!(!a.tips.is_empty(), "sin ítems que sugerir");
+    // Lo que más arma su campeón, con cuántas partidas lo arman.
+    assert!(a.tips.iter().all(|t| t.reason.is_none() && t.share.is_some_and(|s| s > 0.0)));
+}
+
+#[test]
+fn gold_counts_what_the_shop_counts() {
+    use coach::{Gold, LiveItem};
+    let cat = catalog();
+    // Al Filo de la Cordura (2800) = Arco Recurvado (Daga + 450) + Capa de Negatrones (850) + Arco Recurvado + 550.
+    // Con un Arco y una Daga, la tienda pide 550 + 850 + 450 = 1850: cada componente cuenta una vez y la Daga
+    // descuenta del segundo Arco.
+    let gold = |g: f64| {
+        let mut game = real("belveth-min13-2.json");
+        let me = game.all_players.iter_mut().find(|p| p.champion_name == "Bel'Veth").unwrap();
+        me.items.extend([LiveItem { item_id: 1043 }, LiveItem { item_id: 1042 }]);
+        game.active_player.as_mut().unwrap().current_gold = g;
+        coach::advise(&game, &cat, crate::ddragon::builds()).unwrap().gold.unwrap()
+    };
+    let item = "Al Filo de la Cordura".to_string();
+    assert_eq!(gold(300.0), Gold::Short { item: item.clone(), gold: 300.0, need: 1850.0 });
+    // Con 500 alcanza para el segundo Arco: solo falta su receta, porque la Daga ya está.
+    assert_eq!(gold(500.0), Gold::Next { part: "Arco Recurvado".into(), item: item.clone(), gold: 500.0 });
+    assert_eq!(gold(1850.0), Gold::Ready { item, gold: 1850.0 });
+}
+
+#[test]
 fn tips_about_what_i_carry() {
     use coach::{LiveItem, Note};
     let cat = catalog();

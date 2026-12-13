@@ -14,7 +14,10 @@ pub struct DdImage {
 }
 
 #[derive(Deserialize, Clone, Default)]
+#[serde(default)]
 pub struct DdGold {
+    /// Lo que cuesta la receta, sin los componentes.
+    pub base: f64,
     pub total: f64,
     pub purchasable: bool,
 }
@@ -768,22 +771,30 @@ fn candidates<'a>(cat: &'a Catalog, owned: &HashSet<String>) -> Vec<(String, &'a
         .collect()
 }
 
-fn gold_line(id: &str, cat: &Catalog, owned: &HashSet<String>, gold: f64) -> Gold {
+/// Lo que pide la tienda: como el juego, descuenta los componentes que tengo a cualquier profundidad,
+/// y cada uno una sola vez (`left` son los que aún no se usaron).
+fn shop_price(id: &str, cat: &Catalog, left: &mut Vec<String>) -> f64 {
+    if let Some(i) = left.iter().position(|o| o == id) {
+        left.swap_remove(i);
+        return 0.0;
+    }
+    let Some(it) = cat.item(id) else { return 0.0 };
+    it.gold.base + it.from.iter().flatten().map(|c| shop_price(c, cat, left)).sum::<f64>()
+}
+
+fn gold_line(id: &str, cat: &Catalog, mine: &[String], gold: f64) -> Gold {
     let item = cat.item(id).expect("los consejos salen del catálogo");
-    let from: &[String] = item.from.as_deref().unwrap_or(&[]);
-    let have = from.iter().filter(|c| owned.contains(*c)).fold(0.0, |sum, c| sum + cat.item(c).map_or(0.0, |i| i.gold.total));
-    let need = item.gold.total - have;
+    let mut left = mine.to_vec();
+    // Lo que falta de cada componente, en orden, gastando lo que tengo (dos Arcos y una Daga: la Daga va a uno solo).
+    let parts: Vec<(&String, f64)> = item.from.iter().flatten().map(|c| (c, shop_price(c, cat, &mut left))).collect();
+    let need = item.gold.base + parts.iter().map(|p| p.1).sum::<f64>();
     let g = gold.floor();
     if g >= need {
         return Gold::Ready { item: item.name.clone(), gold: g };
     }
-    let mut next: Option<&DdItem> = None;
-    for part in from.iter().filter(|c| !owned.contains(*c)).filter_map(|c| cat.item(c)) {
-        if part.gold.total <= g && next.is_none_or(|n| part.gold.total > n.gold.total) {
-            next = Some(part);
-        }
-    }
-    match next {
+    // El más caro que alcanza; si empatan, el primero de la receta (max_by da el último, por eso rev).
+    let next = parts.iter().rev().filter(|p| p.1 > 0.0 && p.1 <= g).max_by(|a, b| a.1.total_cmp(&b.1));
+    match next.and_then(|p| cat.item(p.0)) {
         Some(p) => Gold::Next { part: p.name.clone(), item: item.name.clone(), gold: g },
         None => Gold::Short { item: item.name.clone(), gold: g, need },
     }
@@ -1028,7 +1039,8 @@ pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>) -> Option
         }
         r
     };
-    let gold = |tips: &[Tip]| tips.first().map(|t| gold_line(&t.id, cat, &owned, ap.current_gold));
+    let mine = ids(me);
+    let gold = |tips: &[Tip]| tips.first().map(|t| gold_line(&t.id, cat, &mine, ap.current_gold));
 
     // Win condition de cada equipo, siempre: el que va por delante (2 asesinatos más que muertes, o 2 objetivos sin ir
     // negativo; en mi equipo, otro más si va casi igual); si nadie, el que mejor escala; si tampoco, el de más poder.
@@ -1112,7 +1124,15 @@ pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>) -> Option
         return Some(Advice { title: Title::First, start: vec![], tips, gold, win, notes });
     }
 
-    let tips: Vec<Tip> = scored.iter().take(MAX_TIPS).map(|(id, _, best)| tip(id, Some(reason(id, *best)), None)).collect();
+    let mut tips: Vec<Tip> = scored.iter().take(MAX_TIPS).map(|(id, _, best)| tip(id, Some(reason(id, *best)), None)).collect();
+    if tips.is_empty() {
+        // Nada que contrarrestar: lo que más arma mi campeón, para que el panel nunca quede sin ítems.
+        let free: HashSet<String> = candidates(cat, &owned).into_iter().map(|x| x.0).collect();
+        if let Some(r) = role {
+            let popular = r.items.iter().filter_map(|o| Some((first_id(o)?, o.games))).filter(|(id, _)| free.contains(id));
+            tips = popular.take(MAX_TIPS).map(|(id, games)| tip(&id, None, Some(games / r.games))).collect();
+        }
+    }
     let gold = gold(&tips);
     Some(Advice { title: Title::Counter, start: vec![], tips, gold, win, notes })
 }

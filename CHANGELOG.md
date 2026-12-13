@@ -12,6 +12,8 @@ Primera versión.
 - «Tips» en el panel: avisos sobre lo que ya llevas (un ítem que tu campeón no arma, curación contra cortacuras, botas, inventario lleno, Centinela de Control).
 - La línea de oro se pinta de dorado cuando te alcanza para un componente o para el ítem completo.
 - El panel en partida cambia como mucho cada 10 segundos, para que alcances a leerlo. Cambia al toque si compras o vendes algo, o si ya te alcanza para un ítem.
+- El panel siempre sugiere ítems: si no hay nada que contrarrestar, muestra lo que más arma tu campeón.
+- La línea de oro pide lo mismo que la tienda: descuenta todos los componentes que ya tienes, también los de los componentes, y cada uno una sola vez.
 - En la selección de campeones, recomienda (no elige) el mejor de tu pool contra los rivales, qué banear y con qué aliados combina. Los motivos salen en español, inglés y portugués.
 - «Champion pool»: hasta 10 campeones por línea.
 - «Opciones»: idioma (español por defecto), opacidad, mover el panel y la prioridad de la recomendación: equilibrado, hacer counter, sinergia con tu equipo o tu principal salvo counter.
