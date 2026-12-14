@@ -11,6 +11,12 @@ Al publicar, renombra esta sección a la versión nueva.
 - «Opciones»: «Restablecer» vuelve la opacidad, la posición del panel y la prioridad a sus valores de fábrica. Tu Champion pool y el idioma no cambian.
 
 ### Cambiado
+- «Considera» va del 1 al 3, del ítem más importante al menos, y siempre muestra tres: lo que falta es lo que más arma tu campeón.
+- Botas según tu campeón: primero las que más arma (Yone, Grebas del Berserker) o, si el enemigo pide otras que tu campeón también arma, esas. Ya no sugiere Punteras de Acero a quien casi nunca las arma.
+- Hasta el minuto 14 los ítems apuntan a tu rival de línea; después, a todo el equipo enemigo.
+- Contra 3 o más campeones con mucho control sugiere tenacidad (Botas de Mercurio, Al Filo de la Cordura…) y dice quiénes inmovilizan. Nunca dos ítems de tenacidad a la vez.
+- Los ítems cambian menos: uno que ya se mostraba se queda en su lugar salvo que otro lo supere con claridad.
+- Los motivos usan el género del campeón: «Jinx está fedeada», «Ahri es frágil: la matas más rápido».
 - «Opciones» más ordenada: primero cómo funciona, después los ajustes (prioridad, idioma, opacidad y posición del panel, todos alineados) y al final Listo.
 - El panel arranca con 50 % de opacidad; lo subes en «Opciones». Si ya la habías cambiado, se queda como la tenías.
 

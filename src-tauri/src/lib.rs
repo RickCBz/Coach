@@ -77,6 +77,8 @@ struct Shared {
     icons: Mutex<HashSet<String>>,
     /// La última tarjeta de la partida que cambió, para no cambiarla antes de HOLD.
     held: Mutex<Option<Held>>,
+    /// Los ítems que sugirió el motor la última vez: se mantienen salvo que otro los supere con claridad.
+    tips: Mutex<Vec<String>>,
     /// Lo que el panel recomienda ahora: (campeón, ban, línea).
     pick: Mutex<Option<(Option<i64>, Option<i64>, String)>>,
     cfg: Mutex<Config>,
@@ -418,10 +420,15 @@ pub fn refresh(app: &AppHandle) {
             draft.map(|d| view::draft(&cfg.lang, &d))
         } else {
             let game = st.game.lock().unwrap().clone();
-            game.and_then(|g| {
-                let card = coach::advise(&g, cat, ddragon::builds()).and_then(|a| view::advice(&cfg.lang, &a))?;
-                Some(hold(&mut st.held.lock().unwrap(), card, coach::my_items(&g), Instant::now()))
-            })
+            let mut prev = st.tips.lock().unwrap();
+            let Some(g) = game else {
+                prev.clear(); // Partida nueva, ítems nuevos.
+                return panel::hide();
+            };
+            let advice = coach::advise(&g, cat, ddragon::builds(), &prev);
+            *prev = advice.as_ref().map_or(vec![], |a| a.tips.iter().map(|t| t.id.clone()).collect());
+            let card = advice.and_then(|a| view::advice(&cfg.lang, &a));
+            card.map(|card| hold(&mut st.held.lock().unwrap(), card, coach::my_items(&g), Instant::now()))
         }
     } else {
         let failed = st.data.lock().unwrap().failed.is_some();

@@ -124,11 +124,13 @@ pub struct RoleBuild {
     pub first: Vec<BuildOption>,
     /// Ítems completos que arma el campeón, por cuántas partidas los compró.
     pub items: Vec<BuildOption>,
+    /// Botas de nivel 2, por cuántas partidas las compró.
+    pub boots: Vec<BuildOption>,
 }
 
 impl Default for RoleBuild {
     fn default() -> Self {
-        Self { games: 0.0, start: vec![], first: vec![], items: vec![] }
+        Self { games: 0.0, start: vec![], first: vec![], items: vec![], boots: vec![] }
     }
 }
 
@@ -240,11 +242,13 @@ pub enum Threat {
     PhysicalBurst,
     MagicBurst,
     Squishy,
+    /// Control de masas: aturdimientos, inmovilizaciones, lanzamientos.
+    Cc,
 }
 use Threat::*;
 
-const THREATS: [Threat; 11] = [Physical, Magic, AttackSpeed, Crit, Healing, Armor, Mr, Health, PhysicalBurst, MagicBurst, Squishy];
-type Profile = [f64; 11];
+const THREATS: [Threat; 12] = [Physical, Magic, AttackSpeed, Crit, Healing, Armor, Mr, Health, PhysicalBurst, MagicBurst, Squishy, Cc];
+type Profile = [f64; 12];
 
 /// Ítems con armadura y RM a la vez (Jak'Sho): quién pega con cada tipo de daño.
 #[derive(Serialize, Clone, PartialEq, Debug)]
@@ -260,6 +264,9 @@ pub struct Reason {
     pub champs: Vec<String>,
     /// Si es uno solo: lleva 3 asesinatos o más por encima de sus muertes.
     pub fed: bool,
+    /// Si es uno solo: es mujer («está fedeada»). Data Dragon no lo dice; sale de FEMALE.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub female: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub mixed: Option<Mixed>,
 }
@@ -394,6 +401,8 @@ pub enum Effect {
     MaxHealth,
     AntiBurst,
     Burst,
+    /// Tenacidad o limpiar el control.
+    AntiCc,
 }
 use Effect::*;
 
@@ -427,6 +436,10 @@ pub const RULES: &[(&str, &[Effect])] = &[
     ("3031", &[Burst]),     // Filo del Infinito
     ("3142", &[Burst]),     // Espada Fantasma de Youmuu
     ("6697", &[Burst]),     // Arrogancia
+    ("3111", &[AntiCc]),    // Botas de Mercurio: tenacidad
+    ("3139", &[AntiCc]),    // Cimitarra Mercurial: limpia el control
+    ("3091", &[AntiCc]),    // Al Filo de la Cordura: tenacidad
+    ("3222", &[AntiCc]),    // Bendición de Mikael: limpia el control de un aliado
 ];
 
 fn rules(id: &str) -> &'static [Effect] {
@@ -443,6 +456,27 @@ const SCALERS: &[&str] = &[
     "karthus", "kassadin", "kayle", "kindred", "kogmaw", "masteryi", "nasus", "ryze", "senna", "sivir", "smolder", "tristana",
     "twitch", "vayne", "veigar", "viktor", "vladimir", "yone", "zeri",
 ];
+
+/// Campeonas (ids de Data Dragon en minúsculas): «está fedeada», «la matas». Data Dragon no dice el género.
+pub const FEMALE: &[&str] = &[
+    "ahri", "akali", "ambessa", "anivia", "annie", "ashe", "aurora", "belveth", "briar", "caitlyn", "camille", "cassiopeia",
+    "diana", "elise", "evelynn", "fiora", "gwen", "illaoi", "irelia", "janna", "jinx", "kaisa", "kalista", "karma", "katarina",
+    "kayle", "leblanc", "leona", "lillia", "lissandra", "lulu", "lux", "mel", "missfortune", "morgana", "nami", "neeko",
+    "nidalee", "nilah", "orianna", "poppy", "qiyana", "quinn", "reksai", "rell", "renata", "riven", "samira", "sejuani", "senna",
+    "seraphine", "shyvana", "sivir", "sona", "soraka", "syndra", "taliyah", "tristana", "vayne", "vex", "vi", "xayah", "yuumi",
+    "yunara", "zeri", "zoe", "zyra",
+];
+
+/// Campeones con dos o más controles fuertes (aturdir, inmovilizar, lanzar por los aires); ids en minúsculas.
+const HEAVY_CC: &[&str] = &[
+    "alistar", "amumu", "annie", "ashe", "bard", "blitzcrank", "braum", "chogath", "fiddlesticks", "galio", "gragas", "jarvaniv",
+    "kennen", "leona", "lillia", "lissandra", "lux", "malzahar", "maokai", "morgana", "nami", "nautilus", "neeko", "nunu",
+    "ornn", "pantheon", "poppy", "rakan", "rammus", "rell", "renata", "sejuani", "seraphine", "sion", "skarner", "syndra",
+    "taric", "thresh", "twistedfate", "veigar", "vi", "warwick", "xerath", "zac", "zyra",
+];
+/// Desde cuántos de esos el control cuenta («muchos»), y entonces la tenacidad se sugiere aunque mi campeón casi
+/// nunca la arme.
+const MANY_CC: usize = 3;
 
 /// Campeones que se curan o curan mucho por su kit (ids de Data Dragon en minúsculas).
 const HEALERS: &[&str] = &[
@@ -466,6 +500,7 @@ fn effect_threat(e: Effect) -> Threat {
         ArmorPen => Armor,
         MagicPen => Mr,
         MaxHealth => Health,
+        AntiCc => Cc,
         _ => Squishy, // Burst; AntiBurst se reparte aparte
     }
 }
@@ -524,6 +559,11 @@ const MIN_GAMES: f64 = 20.0;
 const START_S: f64 = 90.0;
 /// Por debajo de esto, el campeón no arma ese ítem (con datos del parche).
 const MIN_BUILT: f64 = 0.02;
+/// Hasta el minuto 14 (caen las placas) se juega en línea: el rival de línea pesa la mitad de todo el equipo.
+const LANE_S: f64 = 840.0;
+const LANE_SHARE: f64 = 0.5;
+/// Lo que ya se mostraba vale un 25 % más: el orden cambia solo si otro ítem lo supera con claridad.
+const KEEP: f64 = 1.25;
 
 /// Orden de mayor a menor que deja los empates como estaban (igual que `sort` de JavaScript).
 pub fn desc(a: f64, b: f64) -> std::cmp::Ordering {
@@ -626,7 +666,8 @@ fn profile(p: &LivePlayer, champ: Option<&DdChamp>, cat: &Catalog) -> Profile {
             + count_tag(&items, cat, "ArmorPenetration") * 0.2
             + count_tag(&items, cat, "MagicPenetration") * 0.2,
     );
-    let healer = HEALERS.contains(&champ.map_or(String::new(), |c| c.id.to_lowercase()).as_str());
+    let id = champ.map_or(String::new(), |c| c.id.to_lowercase());
+    let healer = HEALERS.contains(&id.as_str());
     [
         physical,
         1.0 - physical,
@@ -652,6 +693,7 @@ fn profile(p: &LivePlayer, champ: Option<&DdChamp>, cat: &Catalog) -> Profile {
                 - tank * 2.0
                 - (if tagged("Fighter") { 0.3 } else { 0.0 }),
         ),
+        if HEAVY_CC.contains(&id.as_str()) { 1.0 } else { 0.0 },
     ]
 }
 
@@ -725,10 +767,10 @@ fn fit(item: &DdItem, style: Style, uses_mana: bool, crit: bool) -> f64 {
 fn counters(id: &str, item: &DdItem, covered: &HashSet<Effect>) -> (Profile, Profile) {
     let armor = item.stat("FlatArmorMod");
     let mr = item.stat("FlatSpellBlockMod");
-    let mut stats = [0.0; 11];
+    let mut stats = [0.0; 12];
     stats[Physical as usize] = armor / 60.0;
     stats[Magic as usize] = mr / 50.0;
-    let mut special = [0.0; 11];
+    let mut special = [0.0; 12];
     for &e in rules(id) {
         if covered.contains(&e) {
             continue; // ya tengo un ítem que hace eso
@@ -890,6 +932,12 @@ fn notes(
     out
 }
 
+/// Rivales de línea: la misma posición; en bot, el tirador y el soporte enemigos son los dos rivales.
+fn rivals(mine: &str, theirs: &str) -> bool {
+    let bot = |p: &str| matches!(p, "BOTTOM" | "UTILITY");
+    !mine.is_empty() && (mine == theirs || (bot(mine) && bot(theirs)))
+}
+
 fn me_index(game: &LiveGame) -> Option<usize> {
     let ap = game.active_player.as_ref()?;
     game.all_players.iter().position(|p| same(&ap.riot_id, &p.riot_id) || same(&ap.summoner_name, &p.summoner_name))
@@ -902,7 +950,7 @@ pub fn my_items(game: &LiveGame) -> Vec<i64> {
     v
 }
 
-pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>) -> Option<Advice> {
+pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>, prev: &[String]) -> Option<Advice> {
     let ap = game.active_player.as_ref()?;
     if game.game_data.as_ref().is_some_and(|g| g.map_number != Some(11.0)) {
         return None;
@@ -933,13 +981,35 @@ pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>) -> Option
             pr
         })
         .collect();
-    let weights: Vec<f64> = powers.iter().map(|pw| (pw / mine) * (pw / mine) / 5.0).collect();
-    let mut team = [0.0; 11];
-    for (i, pr) in profiles.iter().enumerate() {
-        for t in THREATS {
-            team[t as usize] += weights[i] * pr[t as usize];
+    let time = game.game_data.as_ref().and_then(|g| g.game_time).unwrap_or(f64::INFINITY);
+    // En la fase de línea, mi rival de línea se lleva la mitad del peso; el resto se reparte como venía.
+    let my_pos = me.position.as_deref().unwrap_or("");
+    let lane: Vec<bool> = enemies.iter().map(|e| rivals(my_pos, e.position.as_deref().unwrap_or(""))).collect();
+    let laning = time < LANE_S && lane.contains(&true);
+    let mut weights: Vec<f64> = powers.iter().map(|pw| (pw / mine) * (pw / mine) / 5.0).collect();
+    let in_lane: f64 = weights.iter().zip(&lane).filter(|x| *x.1).map(|x| x.0).sum();
+    let total: f64 = weights.iter().sum();
+    if laning && in_lane < total {
+        for (w, &l) in weights.iter_mut().zip(&lane) {
+            *w *= if l { LANE_SHARE * total / in_lane } else { (1.0 - LANE_SHARE) * total / (total - in_lane) };
         }
     }
+    // El control inmoviliza aunque quien lo tira vaya detrás: pesa la mitad como los demás y la mitad igual para
+    // todos. En línea solo cuenta el de mi rival; el del resto es de las peleas en equipo.
+    let n = enemies.len() as f64;
+    let even: Vec<f64> = (0..enemies.len()).map(|i| if laning && !lane[i] { 0.0 } else { (weights[i] + 1.0 / n) / 2.0 }).collect();
+    let cc_champs = profiles.iter().zip(&even).filter(|(pr, w)| pr[Cc as usize] >= 0.5 && **w > 0.0).count();
+    let mut team = [0.0; 12];
+    for (i, pr) in profiles.iter().enumerate() {
+        for t in THREATS {
+            team[t as usize] += if t == Cc { even[i] } else { weights[i] } * pr[t as usize];
+        }
+    }
+    // Con uno o dos que inmovilizan mucho, la tenacidad no hace falta.
+    if cc_champs < MANY_CC {
+        team[Cc as usize] = 0.0;
+    }
+    let many_cc = cc_champs >= MANY_CC;
 
     let owned: HashSet<String> = ids(me).into_iter().collect();
     let mut covered: HashSet<Effect> = owned.iter().flat_map(|id| rules(id).iter().copied()).collect();
@@ -963,9 +1033,12 @@ pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>) -> Option
     let crit = all.is_some() || my_champ.is_some_and(|c| c.tagged("Marksman"));
     let in_role = me.position.as_ref().filter(|p| !p.is_empty()).and_then(|p| roles?.get(p));
     let role = in_role.filter(|r| r.games >= MIN_GAMES).or(all);
+    // Sin datos de botas (estadísticas viejas), todas valen.
     let built = |id: &str| match all {
-        Some(all) => all.items.iter().find(|o| first_id(o).as_deref() == Some(id)).map_or(0.0, |o| o.games) / all.games,
-        None => 1.0,
+        Some(all) if !(all.boots.is_empty() && is_tier2_boots(cat.item(id))) => {
+            all.items.iter().chain(&all.boots).find(|o| first_id(o).as_deref() == Some(id)).map_or(0.0, |o| o.games) / all.games
+        }
+        _ => 1.0,
     };
     let item_ref = |id: &str| {
         let it = cat.item(id);
@@ -981,12 +1054,13 @@ pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>) -> Option
     let top = |v: &Profile| THREATS[1..].iter().fold(THREATS[0], |a, &t| if part(v, t) > part(v, a) { t } else { a });
     let mut scored: Vec<(String, f64, Threat)> = candidates(cat, &owned)
         .into_iter()
-        // Con datos del parche, solo lo que este campeón arma de verdad.
-        // Las botas no entran en esas estadísticas (solo cuentan ítems completos).
-        .filter(|(id, it)| is_tier2_boots(Some(it)) || built(id) >= MIN_BUILT)
+        // Con datos del parche, solo lo que este campeón arma de verdad (botas incluidas: Yone, Grebas del Berserker).
+        // Contra mucho control, la tenacidad entra aunque casi no la arme.
+        .filter(|(id, _)| built(id) >= MIN_BUILT || (many_cc && rules(id).contains(&AntiCc)))
         .map(|(id, item)| {
             let (stats, special) = counters(&id, item, &covered);
-            let score = THREATS.iter().fold(0.0, |sum, &t| sum + part(&stats, t) + part(&special, t)) * fit(item, style, uses_mana, crit);
+            let keep = if prev.contains(&id) { KEEP } else { 1.0 };
+            let score = THREATS.iter().fold(0.0, |sum, &t| sum + part(&stats, t) + part(&special, t)) * fit(item, style, uses_mana, crit) * keep;
             // El motivo es el efecto especial del ítem si pesa algo (Corazón de Hielo: velocidad de ataque, no armadura).
             let s = top(&special);
             let best = if part(&special, s) >= 0.1 { s } else { top(&stats) };
@@ -1003,25 +1077,28 @@ pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>) -> Option
     let reason = |id: &str, best: Threat| {
         let t = best as usize;
         // Vida, armadura y RM: manda lo tanque que es, no cómo le va (un Sion 2/4 sigue teniendo más vida que una Morgana 3/0).
-        let tank = matches!(best, Armor | Mr | Health);
+        // El control, igual: no depende de cómo le va.
+        let tank = matches!(best, Armor | Mr | Health | Cc);
         let rank = |j: usize| if tank { profiles[j][t] } else { profiles[j][t] * kda(enemies[j]) };
         let mut order: Vec<usize> = (0..enemies.len()).collect();
         order.sort_by(|&a, &b| desc(rank(a), rank(b)).then(desc(weights[a], weights[b])));
         // Los que la aportan de verdad: buena parte de su perfil y, salvo en lo tanque, al menos un 10 % del total del equipo.
-        let mut named: Vec<usize> =
-            order.iter().copied().filter(|&j| profiles[j][t] >= 0.5 && (tank || weights[j] * profiles[j][t] >= 0.1 * team[t])).take(3).collect();
+        // El control, solo el de quien cuenta (en línea, mi rival).
+        let counts = |j: usize| if best == Cc { even[j] > 0.0 } else { tank || weights[j] * profiles[j][t] >= 0.1 * team[t] };
+        let mut named: Vec<usize> = order.iter().copied().filter(|&j| profiles[j][t] >= 0.5 && counts(j)).take(3).collect();
         if named.is_empty() {
             named.push(order[0]);
         }
         let e = enemies[named[0]];
         let fed = named.len() == 1 && e.scores.kills - e.scores.deaths >= 3.0;
+        let female = named.len() == 1 && champ_of(&index, e).is_some_and(|c| FEMALE.contains(&c.id.to_lowercase().as_str()));
         let mut champs: Vec<String> = vec![];
         for n in named.iter().map(|&j| name(enemies[j])) {
             if !champs.contains(&n) {
                 champs.push(n); // En «Uno para todos» puede haber dos con el mismo campeón.
             }
         }
-        let mut r = Reason { threat: best, champs, fed, mixed: None };
+        let mut r = Reason { threat: best, champs, fed, female, mixed: None };
         let st = cat.item(id);
         let hybrid = st.is_some_and(|s| s.stat("FlatArmorMod") != 0.0 && s.stat("FlatSpellBlockMod") != 0.0);
         if (best == Physical || best == Magic) && hybrid {
@@ -1076,7 +1153,7 @@ pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>) -> Option
     };
     let (ours, our_kind) = carry(&me.team, false);
     let (theirs, their_kind) = carry(&enemies[0].team, true);
-    let notes = notes(game, me, my_champ, style, &team, &enemies, cat, &built);
+    let mut notes = notes(game, me, my_champ, style, &team, &enemies, cat, &built);
     let win = theirs.first().map(|&enemy| WinCondition {
         me: ours.iter().any(|&p| std::ptr::eq(p, me)),
         allies: ours.iter().filter(|&&p| !std::ptr::eq(p, me)).map(|&p| player(p)).collect(),
@@ -1086,7 +1163,6 @@ pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>) -> Option
         theirs: their_kind,
     });
 
-    let time = game.game_data.as_ref().and_then(|g| g.game_time).unwrap_or(f64::INFINITY);
     if let (Some(role), true) = (role, time < START_S) {
         return Some(Advice {
             title: Title::Start,
@@ -1126,14 +1202,37 @@ pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>) -> Option
         return Some(Advice { title: Title::First, start: vec![], tips, gold, win, notes });
     }
 
-    let mut tips: Vec<Tip> = scored.iter().take(MAX_TIPS).map(|(id, _, best)| tip(id, Some(reason(id, *best)), None)).collect();
-    if tips.is_empty() {
-        // Nada que contrarrestar: lo que más arma mi campeón, para que el panel nunca quede sin ítems.
-        let free: HashSet<String> = candidates(cat, &owned).into_iter().map(|x| x.0).collect();
-        if let Some(r) = role {
-            let popular = r.items.iter().filter_map(|o| Some((first_id(o)?, o.games))).filter(|(id, _)| free.contains(id));
-            tips = popular.take(MAX_TIPS).map(|(id, games)| tip(&id, None, Some(games / r.games))).collect();
+    // Del más importante al menos. 1: las botas si no tengo: las que mejor contrarrestan entre las que arma mi
+    // campeón o, si ninguna lo hace, las que más arma. Luego lo que contrarresta y, hasta completar tres, lo que más
+    // arma mi campeón (lo de siempre para pelear en equipo), para que el panel nunca quede sin ítems.
+    let free: HashSet<String> = candidates(cat, &owned).into_iter().map(|x| x.0).collect();
+    let boots = |id: &str| is_tier2_boots(cat.item(id));
+    let popular = |list: &[BuildOption], r: &RoleBuild| list.iter().filter_map(|o| Some((first_id(o)?, o.games / r.games))).filter(|(id, _)| free.contains(id)).collect::<Vec<_>>();
+    let mut tips: Vec<Tip> = match scored.iter().find(|x| boots(&x.0)) {
+        Some((id, _, best)) => vec![tip(id, Some(reason(id, *best)), None)],
+        None => role.and_then(|r| popular(&r.boots, r).into_iter().next()).map(|(id, s)| tip(&id, None, Some(s))).into_iter().collect(),
+    };
+    // Contra el control alcanza con una fuente de tenacidad (las Botas de Mercurio ya cuentan).
+    let mut tenacity = tips.iter().any(|t| rules(&t.id).contains(&AntiCc));
+    for (id, _, best) in scored.iter().filter(|x| !boots(&x.0)) {
+        if tips.len() >= MAX_TIPS {
+            break;
         }
+        if *best == Cc && tenacity {
+            continue;
+        }
+        tenacity |= rules(id).contains(&AntiCc);
+        tips.push(tip(id, Some(reason(id, *best)), None));
+    }
+    if let Some(r) = role {
+        for (id, s) in popular(&r.items, r) {
+            if tips.len() < MAX_TIPS && !tips.iter().any(|t| t.id == id) {
+                tips.push(tip(&id, None, Some(s)));
+            }
+        }
+    }
+    if tips.iter().any(|t| boots(&t.id)) {
+        notes.retain(|n| *n != Note::NoBoots);
     }
     let gold = gold(&tips);
     Some(Advice { title: Title::Counter, start: vec![], tips, gold, win, notes })

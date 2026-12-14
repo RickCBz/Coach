@@ -48,7 +48,7 @@ fn run(case: &Value, cat: &Catalog) -> Value {
                 None => input["game"].to_string(),
             };
             let game: LiveGame = serde_json::from_str(&game).unwrap();
-            serde_json::to_value(coach::advise(&game, cat, builds(&input["builds"]).as_ref()))
+            serde_json::to_value(coach::advise(&game, cat, builds(&input["builds"]).as_ref(), &[]))
         }
         _ => {
             let data: SelectData = serde_json::from_value(input["data"].clone()).unwrap();
@@ -137,14 +137,23 @@ fn real(name: &str) -> LiveGame {
 /// Bel'Veth contra Garen, Nunu, Sion, Vladimir y Morgana (partida real anonimizada).
 #[test]
 fn reasons_name_every_enemy_that_counts() {
-    let a = coach::advise(&real("belveth-min13-2.json"), &catalog(), crate::ddragon::builds()).unwrap();
-    let why = |item: &str| a.tips.iter().find(|t| t.name == item).and_then(|t| t.reason.clone()).unwrap().champs;
-    let magic = why("Al Filo de la Cordura");
+    // Con botas, para que los tres lugares sean ítems contra ellos, y pasada la fase de línea (cuenta todo el equipo).
+    let mut g = real("belveth-min13-2.json");
+    g.all_players.iter_mut().find(|p| p.champion_name == "Bel'Veth").unwrap().items.push(coach::LiveItem { item_id: 3006 });
+    g.game_data.as_mut().unwrap().game_time = Some(1200.0);
+    let a = coach::advise(&g, &catalog(), crate::ddragon::builds(), &[]).unwrap();
+    let reason = |item: &str| a.tips.iter().find(|t| t.name == item).and_then(|t| t.reason.clone()).unwrap_or_else(|| panic!("{item}: {:?}", a.tips));
+    // Jak'Sho (armadura y RM): quién pega con daño mágico.
+    let magic = reason("Jak'Sho, el Proteico").mixed.unwrap().magic;
     for c in ["Morgana", "Vladimir", "Nunu y Willump"] {
         assert!(magic.contains(&c.to_string()), "{c} falta en {magic:?}");
     }
-    // Sion es el tanque aunque vaya 2/4: va primero en «mucha vida».
-    assert_eq!(why("Espada del Rey Arruinado").first().map(String::as_str), Some("Sion"));
+    // Los tres que inmovilizan mucho, aunque Sion vaya 2/5 y Nunu 1/4: el control no depende de cómo les va.
+    let cc = reason("Al Filo de la Cordura");
+    assert_eq!(cc.threat, coach::Threat::Cc);
+    for c in ["Morgana", "Sion", "Nunu y Willump"] {
+        assert!(cc.champs.contains(&c.to_string()), "{c} falta en {:?}", cc.champs);
+    }
 }
 
 #[test]
@@ -152,7 +161,7 @@ fn win_condition_names_who_carries_each_team() {
     use coach::Carry;
     let cat = catalog();
     let g = real("belveth-min27-2.json");
-    let win = |g: &LiveGame| coach::advise(g, &cat, crate::ddragon::builds()).unwrap().win.unwrap();
+    let win = |g: &LiveGame| coach::advise(g, &cat, crate::ddragon::builds(), &[]).unwrap().win.unwrap();
     let champs = |v: &[coach::Player]| v.iter().map(|p| p.champ.clone()).collect::<Vec<_>>();
     // Akali 17/3 y Yone 13/3; Bel'Veth (yo) va 5/5.
     let w = win(&g);
@@ -205,7 +214,7 @@ fn pool_from_the_account_mastery() {
 #[test]
 fn always_suggests_items_after_the_first_one() {
     // Partida real: Yorick con Fuerza de la Trinidad; nada pasaba el filtro de amenazas y el panel quedaba sin ítems.
-    let a = coach::advise(&real("yorick-min09-2.json"), &catalog(), crate::ddragon::builds()).unwrap();
+    let a = coach::advise(&real("yorick-min09-2.json"), &catalog(), crate::ddragon::builds(), &[]).unwrap();
     assert!(!a.tips.is_empty(), "sin ítems que sugerir");
     // Lo que más arma su campeón, con cuántas partidas lo arman.
     assert!(a.tips.iter().all(|t| t.reason.is_none() && t.share.is_some_and(|s| s > 0.0)));
@@ -221,9 +230,10 @@ fn gold_counts_what_the_shop_counts() {
     let gold = |g: f64| {
         let mut game = real("belveth-min13-2.json");
         let me = game.all_players.iter_mut().find(|p| p.champion_name == "Bel'Veth").unwrap();
-        me.items.extend([LiveItem { item_id: 1043 }, LiveItem { item_id: 1042 }]);
+        // Con botas: sin ellas, lo primero que sugiere son unas.
+        me.items.extend([LiveItem { item_id: 1043 }, LiveItem { item_id: 1042 }, LiveItem { item_id: 3006 }]);
         game.active_player.as_mut().unwrap().current_gold = g;
-        coach::advise(&game, &cat, crate::ddragon::builds()).unwrap().gold.unwrap()
+        coach::advise(&game, &cat, crate::ddragon::builds(), &[]).unwrap().gold.unwrap()
     };
     let item = "Al Filo de la Cordura".to_string();
     assert_eq!(gold(300.0), Gold::Short { item: item.clone(), gold: 300.0, need: 1850.0 });
@@ -237,7 +247,7 @@ fn tips_about_what_i_carry() {
     use coach::{LiveItem, Note};
     let cat = catalog();
     let base = real("belveth-min27-2.json");
-    let notes = |g: &LiveGame| coach::advise(g, &cat, crate::ddragon::builds()).unwrap().notes;
+    let notes = |g: &LiveGame| coach::advise(g, &cat, crate::ddragon::builds(), &[]).unwrap().notes;
     fn me(g: &mut LiveGame) -> &mut Vec<LiveItem> {
         &mut g.all_players.iter_mut().find(|p| p.champion_name == "Bel'Veth").unwrap().items
     }
@@ -256,10 +266,12 @@ fn tips_about_what_i_carry() {
     g.all_players.iter_mut().find(|p| p.champion_name == "Sion").unwrap().items.push(item(3075));
     assert_eq!(notes(&g)[0], Note::AntiHeal { count: 2 });
 
-    // Sin botas en el minuto 27.
+    // Sin botas en el minuto 27: las sugiere primero, y entonces no repite el aviso.
     let mut g = base.clone();
     me(&mut g).retain(|i| i.item_id != 3111);
-    assert!(notes(&g).contains(&Note::NoBoots));
+    let a = coach::advise(&g, &cat, crate::ddragon::builds(), &[]).unwrap();
+    assert!(coach::is_tier2_boots(cat.item(&a.tips[0].id)), "{:?}", a.tips);
+    assert!(!a.notes.contains(&Note::NoBoots));
 
     // Inventario lleno con un Doran, pero con un Cristal de Rubí y una Daga a medio armar: primero se terminan esos.
     let starter = Note::Starter { item: "Espada de Doran".into() };
@@ -281,6 +293,114 @@ fn tips_about_what_i_carry() {
     assert!(!notes(&g).contains(&starter));
 }
 
+/// Me vuelvo el jugador de ese campeón en la partida y devuelvo mi jugador.
+fn me_as<'a>(g: &'a mut LiveGame, champ: &str) -> &'a mut coach::LivePlayer {
+    let id = g.all_players.iter().find(|p| p.champion_name == champ).unwrap().riot_id.clone();
+    let ap = g.active_player.as_mut().unwrap();
+    (ap.riot_id, ap.summoner_name) = (id.clone(), id.clone());
+    g.all_players.iter_mut().find(|p| p.riot_id == id).unwrap()
+}
+
+/// Cambia el campeón de un jugador (por el nombre que muestra) por otro (id de Data Dragon).
+fn swap(g: &mut LiveGame, from: &str, to: &str) {
+    let p = g.all_players.iter_mut().find(|p| p.champion_name == from).unwrap();
+    p.champion_name = to.into();
+    p.raw_champion_name = Some(format!("game_character_displayname_{to}"));
+}
+
+/// Yone sin botas, en el minuto 13, contra Garen, Kayn, Zed, Vladimir y Morgana (solo Morgana inmoviliza mucho).
+fn yone_without_boots() -> LiveGame {
+    let mut g = real("belveth-min13-2.json");
+    me_as(&mut g, "Yone").items.retain(|i| i.item_id != 3006);
+    swap(&mut g, "Nunu y Willump", "Kayn");
+    swap(&mut g, "Sion", "Zed");
+    g
+}
+
+#[test]
+fn boots_are_the_ones_my_champion_builds() {
+    let g = yone_without_boots();
+    let a = coach::advise(&g, &catalog(), crate::ddragon::builds(), &[]).unwrap();
+    // Yone arma Grebas del Berserker en casi todas sus partidas: van primero, con cuántas partidas las arman.
+    // Las Punteras de Acero (menos del 2 % de sus partidas) no aparecen.
+    assert_eq!(a.tips[0].id, "3006", "{:?}", a.tips);
+    assert!(a.tips[0].share.is_some_and(|s| s > 0.9));
+    assert!(!a.tips.iter().any(|t| t.id == "3047"), "{:?}", a.tips);
+    // Siempre tres, del más importante al menos.
+    assert_eq!(a.tips.len(), 3);
+    // Ya con botas en el inventario, no sugiere otras ni avisa que faltan.
+    let mut g2 = real("belveth-min13-2.json");
+    me_as(&mut g2, "Yone");
+    let a = coach::advise(&g2, &catalog(), crate::ddragon::builds(), &[]).unwrap();
+    assert!(a.tips.iter().all(|t| !coach::is_boots(catalog().item(&t.id))), "{:?}", a.tips);
+}
+
+#[test]
+fn many_stuns_ask_for_tenacity() {
+    let cat = catalog();
+    let mut g = yone_without_boots();
+    // Minuto 20: ya se pelea en equipo (en línea solo cuenta el control de mi rival).
+    g.game_data.as_mut().unwrap().game_time = Some(1200.0);
+    let mut three = g.clone();
+    swap(&mut three, "Morgana", "Leona");
+    swap(&mut three, "Kayn", "Nautilus");
+    swap(&mut three, "Zed", "Lissandra");
+    let a = coach::advise(&three, &cat, crate::ddragon::builds(), &[]).unwrap();
+    // Tres que inmovilizan: Botas de Mercurio (tenacidad), y dice quiénes. Una sola fuente de tenacidad.
+    assert_eq!(a.tips[0].id, "3111", "{:?}", a.tips);
+    let r = a.tips[0].reason.clone().unwrap();
+    assert_eq!(r.threat, coach::Threat::Cc);
+    for c in ["Leona", "Nautilus", "Lissandra"] {
+        assert!(r.champs.contains(&c.to_string()), "{c} falta en {:?}", r.champs);
+    }
+    assert!(a.tips[1..].iter().all(|t| t.reason.as_ref().is_none_or(|r| r.threat != coach::Threat::Cc)), "{:?}", a.tips);
+    // Con una sola, siguen las botas de siempre.
+    let mut one = g.clone();
+    swap(&mut one, "Morgana", "Leona");
+    assert_eq!(coach::advise(&one, &cat, crate::ddragon::builds(), &[]).unwrap().tips[0].id, "3006");
+}
+
+#[test]
+fn early_tips_beat_my_lane_opponent() {
+    let cat = catalog();
+    let mut g = real("belveth-min13-2.json");
+    me_as(&mut g, "Yone");
+    let garen = g.all_players.iter_mut().find(|p| p.champion_name == "Garen").unwrap();
+    (garen.scores.kills, garen.scores.deaths) = (7.0, 1.0);
+    // Minuto 13: lo que más pesa es Garen 7/1, mi rival de línea, aunque Vladimir y Morgana hacen más daño mágico.
+    let first = |g: &LiveGame| coach::advise(g, &cat, crate::ddragon::builds(), &[]).unwrap().tips.into_iter().find_map(|t| t.reason).map(|r| r.champs);
+    assert_eq!(first(&g).as_deref().and_then(|c| c.first()).map(String::as_str), Some("Garen"), "{:?}", first(&g));
+    // Pasado el minuto 14 ya cuenta todo el equipo.
+    g.game_data.as_mut().unwrap().game_time = Some(1500.0);
+    assert_ne!(first(&g), Some(vec!["Garen".to_string()]));
+}
+
+#[test]
+fn shown_items_keep_their_place() {
+    let cat = catalog();
+    let g = real("belveth-min22.json");
+    let ids = |prev: &[String]| coach::advise(&g, &cat, crate::ddragon::builds(), prev).unwrap().tips.into_iter().map(|t| t.id).collect::<Vec<_>>();
+    // Presagio de Randuin y Danza de la Muerte puntúan parecido: si la Danza ya se mostraba primera, sigue primera.
+    assert_eq!(ids(&[])[..2], ["3143", "6333"]);
+    assert_eq!(ids(&["6333".into()])[..2], ["6333", "3143"]);
+}
+
+#[test]
+fn reasons_use_the_champion_gender() {
+    let cat = catalog();
+    let ids: Vec<&str> = cat.champs.iter().map(|c| c.id.as_str()).collect();
+    let unknown: Vec<&&str> = coach::FEMALE.iter().filter(|id| !ids.iter().any(|x| x.to_lowercase() == **id)).collect();
+    assert!(unknown.is_empty(), "no están en champion.json: {unknown:?}");
+    for c in ["jinx", "leona", "ahri", "missfortune", "belveth", "ambessa"] {
+        assert!(coach::FEMALE.contains(&c), "{c}");
+    }
+    // El escenario grabado del tanque contra Jinx fedeada: «Jinx está fedeada».
+    let text = fs::read_to_string(fixture("golden.jsonl")).unwrap();
+    let case: Value = text.lines().map(|l| serde_json::from_str::<Value>(l).unwrap()).find(|c| c["name"].as_str().unwrap().starts_with("tanque contra un ADC")).unwrap();
+    let reason = &run(&case, &cat)["tips"][0]["reason"];
+    assert_eq!((reason["champs"][0].as_str(), reason["female"].as_bool()), (Some("Jinx"), Some(true)), "{reason}");
+}
+
 /// Para afinar reglas: muestra el panel de cada captura de una carpeta (las de `%LOCALAPPDATA%\pe.lcoach.app\capturas`).
 /// `LCOACH_REPLAY=<carpeta> cargo test replay -- --ignored --nocapture`
 #[test]
@@ -291,9 +411,16 @@ fn replay() {
     let b = crate::ddragon::builds().cloned();
     let mut files: Vec<_> = fs::read_dir(&dir).unwrap().map(|e| e.unwrap().path()).collect();
     files.sort();
+    // Lo que mostraba el minuto anterior de la misma partida (los archivos son <partida>-min-NN.json).
+    let (mut game, mut prev): (String, Vec<String>) = (String::new(), vec![]);
     for f in files {
         let g: LiveGame = serde_json::from_str(&fs::read_to_string(&f).unwrap()).unwrap();
-        let a = coach::advise(&g, &cat, b.as_ref());
+        let id = f.file_name().unwrap().to_string_lossy().split('-').next().unwrap_or("").to_string();
+        if id != game {
+            (game, prev) = (id, vec![]);
+        }
+        let a = coach::advise(&g, &cat, b.as_ref(), &prev);
+        prev = a.as_ref().map_or(vec![], |a| a.tips.iter().map(|t| t.id.clone()).collect());
         let card = a.as_ref().and_then(|a| crate::view::advice("es", a));
         println!("== {}", f.file_name().unwrap().to_string_lossy());
         if let Some(c) = card {
@@ -303,3 +430,4 @@ fn replay() {
         }
     }
 }
+

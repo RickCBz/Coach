@@ -61,15 +61,18 @@ pub fn reason(lang: &str, r: &Reason) -> String {
             Threat::Health => ("Mucha vida", "High health", "Muita vida"),
             Threat::PhysicalBurst | Threat::MagicBurst => ("Te pueden matar de un combo", "Can kill you in one combo", "Podem te matar num combo"),
             Threat::Squishy => ("Frágiles: los matas más rápido", "Squishy: you kill them faster", "Frágeis: você os mata mais rápido"),
+            Threat::Cc => ("Te inmovilizan mucho", "Heavy crowd control", "Te imobilizam muito"),
         };
         return format!("{}: {}", pick(lang, es, en, pt), r.champs.join(", "));
     }
     let champ = r.champs.first().map_or("", String::as_str);
+    // «Jinx está fedeada», «Ahri es frágil: la matas»: Reason.female dice si es campeona.
+    let f = r.female;
     let w = if r.fed {
         match lang {
             "en" => format!("{champ} is fed and"),
-            "pt" => format!("{champ} está fedado e"),
-            _ => format!("{champ} está fedeado y"),
+            "pt" => format!("{champ} está {} e", if f { "fedada" } else { "fedado" }),
+            _ => format!("{champ} está {} y", if f { "fedeada" } else { "fedeado" }),
         }
     } else {
         champ.to_string()
@@ -84,7 +87,9 @@ pub fn reason(lang: &str, r: &Reason) -> String {
         Threat::Mr => ("acumula resistencia mágica", "stacks magic resist", "acumula resistência mágica"),
         Threat::Health => ("tiene mucha vida", "has a lot of health", "tem muita vida"),
         Threat::PhysicalBurst | Threat::MagicBurst => ("te puede matar de un combo", "can kill you in one combo", "pode te matar num combo"),
+        Threat::Squishy if f => ("es frágil: la matas más rápido", "is squishy: you kill them faster", "é frágil: você a mata mais rápido"),
         Threat::Squishy => ("es frágil: lo matas más rápido", "is squishy: you kill them faster", "é frágil: você o mata mais rápido"),
+        Threat::Cc => ("te inmoviliza mucho", "crowd-controls you a lot", "te imobiliza muito"),
     };
     format!("{w} {}", pick(lang, es, en, pt))
 }
@@ -222,12 +227,14 @@ pub fn advice(lang: &str, a: &Advice) -> Option<Card> {
         title: names(s),
         sub: Some(format!("{} ({})", general(lang), share(lang, s.share))),
     });
-    let tips = a.tips.iter().map(|t| {
+    // En «Considera» van por prioridad: 1 es lo que más impacto tiene. «Tu primer ítem» son opciones, sin número.
+    let numbered = a.title == Title::Counter;
+    let tips = a.tips.iter().enumerate().map(|(i, t)| {
         let why = t.reason.as_ref().map_or(general(lang).to_string(), |r| reason(lang, r));
         Row {
             icons: vec![t.icon.clone()],
             big: false,
-            title: t.name.clone(),
+            title: if numbered { format!("{}. {}", i + 1, t.name) } else { t.name.clone() },
             sub: Some(match t.share {
                 Some(n) => format!("{why} ({})", share(lang, n)),
                 None => why,
@@ -310,7 +317,7 @@ pub fn sample(lang: &str, cat: Option<&Catalog>) -> Card {
                 icons: vec![format!("{}/cdn/{version}/img/item/{id}.png", crate::coach::DDRAGON)],
                 big: false,
                 title: it.map_or(id.into(), |i| i.name.clone()),
-                sub: Some(reason(lang, &Reason { threat, champs: vec![champ.into()], fed, mixed: None })),
+                sub: Some(reason(lang, &Reason { threat, champs: vec![champ.into()], fed, female: false, mixed: None })),
             }
         })
         .collect();
@@ -323,7 +330,38 @@ mod tests {
     use crate::coach::{Carry, ItemRef, Mixed, Note, Objective, Player, Tip, WinCondition};
 
     fn r(threat: Threat, champ: &str, fed: bool) -> Reason {
-        Reason { threat, champs: vec![champ.into()], fed, mixed: None }
+        Reason { threat, champs: vec![champ.into()], fed, female: false, mixed: None }
+    }
+
+    #[test]
+    fn reasons_follow_the_champion_gender() {
+        let jinx = Reason { female: true, ..r(Threat::Crit, "Jinx", true) };
+        assert_eq!(reason("es", &jinx), "Jinx está fedeada y pega con críticos");
+        assert_eq!(reason("pt", &jinx), "Jinx está fedada e bate com críticos");
+        assert_eq!(reason("en", &jinx), "Jinx is fed and hits with crits");
+        let ahri = Reason { female: true, ..r(Threat::Squishy, "Ahri", false) };
+        assert_eq!(reason("es", &ahri), "Ahri es frágil: la matas más rápido");
+        assert_eq!(reason("pt", &ahri), "Ahri é frágil: você a mata mais rápido");
+        assert_eq!(reason("es", &r(Threat::Squishy, "Zed", false)), "Zed es frágil: lo matas más rápido");
+    }
+
+    #[test]
+    fn crowd_control_reads_naturally() {
+        assert_eq!(reason("es", &r(Threat::Cc, "Leona", false)), "Leona te inmoviliza mucho");
+        let many = Reason { champs: vec!["Leona".into(), "Nautilus".into(), "Lissandra".into()], ..r(Threat::Cc, "", false) };
+        assert_eq!(reason("es", &many), "Te inmovilizan mucho: Leona, Nautilus, Lissandra");
+        assert_eq!(reason("en", &many), "Heavy crowd control: Leona, Nautilus, Lissandra");
+    }
+
+    #[test]
+    fn counter_tips_are_numbered_by_priority() {
+        let tip = |id: &str, name: &str| Tip { id: id.into(), name: name.into(), icon: String::new(), reason: None, share: Some(0.5) };
+        let a = Advice { title: Title::Counter, start: vec![], tips: vec![tip("3006", "Grebas del Berserker"), tip("6673", "Filo Inmortal")], gold: None, win: None, notes: vec![] };
+        let titles: Vec<String> = advice("es", &a).unwrap().rows.into_iter().map(|r| r.title).collect();
+        assert_eq!(titles, ["1. Grebas del Berserker", "2. Filo Inmortal"]);
+        // «Tu primer ítem» son opciones, no un orden: sin números.
+        let first = Advice { title: Title::First, ..a };
+        assert_eq!(advice("es", &first).unwrap().rows[0].title, "Grebas del Berserker");
     }
 
     #[test]

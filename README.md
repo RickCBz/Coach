@@ -9,7 +9,13 @@ Es la app hermana de [Listo](https://github.com/RickCBz/Listo).
 1. Abre L Coach: queda en la bandeja de Windows.
 2. Pon LoL en modo de ventana **Sin bordes** (en pantalla completa el panel no se ve).
 3. Al empezar la partida aparece un panel a la derecha. <kbd>Ctrl+Shift+B</kbd> lo muestra u oculta.
-4. El panel muestra tu inicio, luego tu primer ítem y, desde ahí, qué considerar según lo que arma el enemigo. Debajo van:
+4. El panel muestra tu inicio, luego tu primer ítem y, desde ahí, qué considerar según lo que arma el enemigo: 3 ítems numerados del más importante al menos.
+   - **1, si no tienes botas:** las que más arma tu campeón (Yone, Grebas del Berserker) o, si el enemigo pide otras que tu campeón también arma, esas, con el motivo.
+   - **Hasta el minuto 14** pesa más tu rival de línea; después, todo el equipo enemigo. Contra 3 o más campeones con mucho control (Leona, Nautilus, Lissandra…) sugiere tenacidad, como las Botas de Mercurio, y dice quiénes.
+   - **Lo que falta** hasta tres es lo que más arma tu campeón. Un ítem que ya se mostraba se queda en su lugar salvo que otro lo supere con claridad.
+   - Los motivos usan el género del campeón: «Jinx está fedeada».
+
+   Debajo van:
    - **Win condition:** siempre hay una en cada equipo. Es el que va por delante; si nadie, el que mejor escala; si tampoco, el que más oro lleva en ítems. En tu equipo puede ser «Tú eres la win condition». La del enemigo cuenta los objetivos que mató.
    - **Tips:** avisos sobre lo que ya llevas, como un ítem que tu campeón no arma, curación contra cortacuras, botas que no encajan, el inventario lleno con un Doran o la falta de un Centinela de Control.
    - **La línea de oro:** se pone dorada oscura cuando te alcanza para un componente y dorada brillante cuando te alcanza el ítem completo.
