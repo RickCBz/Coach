@@ -2,9 +2,7 @@
 
 Lo que cambió en cada versión de L Coach. Cada sección es el texto del release en GitHub: el workflow de releases la copia de aquí y falla si falta la de la versión que se publica.
 
-## [Sin publicar]
-
-Al publicar, renombra esta sección a la versión nueva.
+## [0.1.2] - 2026-12-14
 
 ### Agregado
 - «Champion pool»: arrastra un campeón a otra posición para cambiar el orden, sin borrarlo y volver a ponerlo. Con el teclado, selecciónalo y usa ← y →.
