@@ -15,7 +15,7 @@ Es la app hermana de [Listo](https://github.com/RickCBz/Listo).
    - **La línea de oro:** se pone dorada oscura cuando te alcanza para un componente y dorada brillante cuando te alcanza el ítem completo.
 
    Para que alcances a leerlo, el panel cambia como mucho cada 10 segundos. El oro va al día. Si compras o vendes algo, o si ya te alcanza para un ítem, cambia al toque.
-5. En la pestaña «Opciones» de la ventana «Abrir» eliges el idioma (español, inglés o portugués), la opacidad del panel y dónde va: «Mover panel» muestra un ejemplo que arrastras adonde quieras.
+5. En la pestaña «Opciones» de la ventana «Abrir» eliges la prioridad de la selección, el idioma (español, inglés o portugués), la opacidad del panel (50 % al inicio) y dónde va: «Mover panel» muestra un ejemplo que arrastras adonde quieras. «Restablecer» vuelve la opacidad, la posición y la prioridad a las de fábrica, sin tocar tu pool ni el idioma.
 
 ### Champion pool y la selección de campeones
 

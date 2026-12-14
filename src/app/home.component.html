@@ -102,7 +102,25 @@
   </main>
 } @else {
   <main class="panel" role="tabpanel" aria-labelledby="tab-options">
+    <section class="card">
+      <p class="lead" [innerHTML]="t().lead"></p>
+      <ul>
+        @for (tip of t().tips(hotkey); track $index) {
+          <li [innerHTML]="tip"></li>
+        }
+      </ul>
+    </section>
+
     <section class="card settings" [attr.aria-label]="t().settings">
+      <label class="field">
+        <span>{{ t().priority }}</span>
+        <select [value]="cfg().priority" (change)="set({ priority: $any($event.target).value })">
+          @for (p of priorities; track p) {
+            <option [value]="p" [selected]="p === cfg().priority">{{ t().priorities[p] }}</option>
+          }
+        </select>
+      </label>
+      <p class="hint field-hint">{{ t().priorityHint[cfg().priority] }}</p>
       <label class="field">
         <span>{{ t().language }}</span>
         <select [value]="cfg().lang" (change)="set({ lang: $any($event.target).value })">
@@ -113,32 +131,38 @@
       </label>
       <label class="field">
         <span>{{ t().opacity }}</span>
-        <input
-          type="range"
-          min="30"
-          max="100"
-          step="5"
-          [value]="cfg().opacity * 100"
-          (input)="set({ opacity: +$any($event.target).value / 100 }, false)"
-          (change)="set({ opacity: +$any($event.target).value / 100 })"
-        />
-        <output>{{ (cfg().opacity * 100).toFixed(0) }} %</output>
+        <span class="range">
+          <input
+            type="range"
+            min="30"
+            max="100"
+            step="5"
+            [value]="cfg().opacity * 100"
+            (input)="set({ opacity: +$any($event.target).value / 100 }, false)"
+            (change)="set({ opacity: +$any($event.target).value / 100 })"
+          />
+          <output>{{ (cfg().opacity * 100).toFixed(0) }} %</output>
+        </span>
       </label>
       <div class="field">
+        <span>{{ t().position }}</span>
         <button class="move" [class.on]="moving()" (click)="toggleMove()">{{ moving() ? t().saveMove : t().move }}</button>
-        @if (moving()) {
-          <span class="hint">{{ t().moveHint }}</span>
+      </div>
+      @if (moving()) {
+        <p class="hint field-hint">{{ t().moveHint }}</p>
+      }
+      <div class="field reset">
+        <span>{{ t().defaults }}</span>
+        @if (resetting()) {
+          <span class="confirm">
+            <button class="move" (click)="resetOptions()">{{ t().resetButton }}</button>
+            <button class="move" (click)="resetting.set(false)">{{ t().cancel }}</button>
+          </span>
+        } @else {
+          <button class="move" (click)="resetting.set(true)">{{ t().resetButton }}</button>
         }
       </div>
-      <label class="field">
-        <span>{{ t().priority }}</span>
-        <select [value]="cfg().priority" (change)="set({ priority: $any($event.target).value })">
-          @for (p of priorities; track p) {
-            <option [value]="p" [selected]="p === cfg().priority">{{ t().priorities[p] }}</option>
-          }
-        </select>
-      </label>
-      <p class="hint priority-hint">{{ t().priorityHint[cfg().priority] }}</p>
+      <p class="hint field-hint">{{ resetting() ? t().resetConfirm : t().resetHint }}</p>
     </section>
 
     <section class="card sister">
@@ -151,15 +175,6 @@
         <small>{{ t().tryText }}</small>
       </div>
       <button class="move" (click)="tryListo()">{{ t().tryButton }}</button>
-    </section>
-
-    <section class="card">
-      <p class="lead" [innerHTML]="t().lead"></p>
-      <ul>
-        @for (tip of t().tips(hotkey); track $index) {
-          <li [innerHTML]="tip"></li>
-        }
-      </ul>
     </section>
 
     <p class="legal">{{ t().legal }}</p>

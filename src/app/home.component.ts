@@ -19,6 +19,8 @@ interface UpdateState {
 const DONATE_URL = "https://ko-fi.com/rickcb";
 /** Landing de Listo, la app hermana. */
 const LISTO_URL = "https://rickcbz.github.io/Listo/";
+/** Opacidad del panel de fábrica: la misma que Config::default en lib.rs. */
+const DEFAULT_OPACITY = 0.5;
 /** Campeones por línea en «Champion pool». */
 const POOL_MAX = 10;
 
@@ -48,7 +50,8 @@ export class HomeComponent implements OnInit, OnDestroy {
   version = signal("");
   update = signal<UpdateState>({ state: "idle" });
   private pending?: Update;
-  cfg = signal<Config>({ lang: "es", opacity: 1, panel: null, pool: {}, priority: "balanced" });
+  cfg = signal<Config>({ lang: "es", opacity: DEFAULT_OPACITY, panel: null, pool: {}, priority: "balanced" });
+  resetting = signal(false);
   moving = signal(false);
   tab = signal<"pool" | "options">("pool");
   role = signal("middle");
@@ -88,7 +91,10 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.unlisten = [
       await listen<boolean>("in_game", (e) => this.inGame.set(e.payload)),
       // L Coach llenó el pool vacío con la maestría de la cuenta.
-      await listen("config", async () => this.cfg.set(await getConfig())),
+      await listen("config", async () => {
+        this.cfg.set(await getConfig());
+        this.importFailed.set(false);
+      }),
     ];
     getVersion().then((v) => this.version.set(v));
     this.checkUpdate(false);
@@ -238,6 +244,8 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   /** «Traer mis campeones»: reemplaza el pool con la maestría de la cuenta abierta en el cliente. */
   async importPool(sure = false) {
+    // El aviso de un intento anterior se borra al volver a intentar, también si antes pide confirmar.
+    this.importFailed.set(false);
     if (!sure && Object.values(this.cfg().pool).some((l) => l.length)) return this.confirming.set(true);
     this.confirming.set(false);
     this.importing.set(true);
@@ -253,6 +261,13 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   private setList(list: number[]) {
     this.set({ pool: { ...this.cfg().pool, [this.role()]: list.slice(0, POOL_MAX) } });
+  }
+
+  /** «Restablecer»: opacidad, posición del panel y prioridad de fábrica. El pool y el idioma no se tocan. */
+  async resetOptions() {
+    this.resetting.set(false);
+    if (this.moving()) await this.toggleMove();
+    this.set({ opacity: DEFAULT_OPACITY, panel: null, priority: "balanced" });
   }
 
   async toggleMove() {

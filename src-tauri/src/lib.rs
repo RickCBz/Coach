@@ -54,7 +54,7 @@ pub struct Config {
 
 impl Default for Config {
     fn default() -> Self {
-        Self { lang: "es".into(), opacity: 1.0, panel: None, pool: HashMap::new(), priority: "balanced".into() }
+        Self { lang: "es".into(), opacity: 0.5, panel: None, pool: HashMap::new(), priority: "balanced".into() }
     }
 }
 
@@ -640,7 +640,7 @@ mod tests {
     #[test]
     fn config_defaults() {
         let c: super::Config = serde_json::from_str("{}").unwrap();
-        assert_eq!((c.opacity, c.panel), (1.0, None));
+        assert_eq!((c.opacity, c.panel), (0.5, None));
         assert!(c.pool.is_empty());
         assert_eq!(c.priority, "balanced");
         assert_eq!(c.lang, "es");

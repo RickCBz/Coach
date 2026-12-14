@@ -536,9 +536,6 @@ app-home {
   color: var(--muted);
   text-align: center;
 }
-.priority-hint {
-  margin: -4px 0 0 calc(9.5em + 10px);
-}
 /* «¿Ya probaste Listo?» */
 .sister {
   display: flex;
@@ -570,24 +567,58 @@ app-home {
   }
 }
 
-/* Ajustes de la ventana «Abrir» */
+/* Ajustes de la ventana «Abrir»: la etiqueta a la izquierda y todos los controles en una columna del mismo ancho */
 .settings {
   display: grid;
-  gap: 10px;
 }
 .field {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 11.5em;
   align-items: center;
   gap: 10px;
+  padding: 10px 0;
+}
+.settings > .field:first-child {
+  padding-top: 0;
+}
+.field + .field,
+.field-hint + .field {
+  border-top: 1px solid var(--line);
 }
 .field > span:first-child {
-  flex: 0 0 9.5em;
   color: var(--muted);
 }
 .field select,
-.field input[type="range"] {
+.field .move,
+.field .range {
+  width: 100%;
+  box-sizing: border-box;
+}
+.field-hint {
+  margin: -4px 0 10px;
+  line-height: 1.45;
+}
+/* «Restablecer» va aparte, al final */
+.settings .reset {
+  margin-top: 8px;
+}
+.range {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.range input {
   flex: 1;
   min-width: 0;
+}
+.confirm {
+  display: flex;
+  gap: 6px;
+}
+.confirm .move {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 4px;
 }
 .field select {
   padding: 5px 8px;

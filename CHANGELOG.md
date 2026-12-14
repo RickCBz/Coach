@@ -8,6 +8,14 @@ Al publicar, renombra esta sección a la versión nueva.
 
 ### Agregado
 - «Champion pool»: arrastra un campeón a otra posición para cambiar el orden, sin borrarlo y volver a ponerlo. Con el teclado, selecciónalo y usa ← y →.
+- «Opciones»: «Restablecer» vuelve la opacidad, la posición del panel y la prioridad a sus valores de fábrica. Tu Champion pool y el idioma no cambian.
+
+### Cambiado
+- «Opciones» más ordenada: primero cómo funciona, después los ajustes (prioridad, idioma, opacidad y posición del panel, todos alineados) y al final Listo.
+- El panel arranca con 50 % de opacidad; lo subes en «Opciones». Si ya la habías cambiado, se queda como la tenías.
+
+### Arreglado
+- «Traer mis campeones»: el aviso «No se pudo» ya no queda puesto después de que el pool se llena al abrir el cliente o al volver a intentar.
 
 ## [0.1.1] - 2026-12-13
 
