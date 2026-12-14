@@ -28,15 +28,15 @@
       }
     </div>
 
-    <div class="pool">
+    <div class="pool" role="list" [attr.aria-label]="t().roles[role()]">
       @for (i of slots; track i) {
         @let id = list()[i];
         @let c = champ(id);
-        <div class="slot">
+        <div class="slot" [class.over]="over() === i" (dragover)="dragOver($event, i)" (dragleave)="over.set(null)" (drop)="drop(i)">
           @if (id !== undefined) {
-            <span class="tile">
+            <span class="tile" role="listitem" draggable="true" tabindex="0" [attr.data-slot]="i" [class.dragging]="dragging() === i" [attr.aria-label]="t().moveChamp(c?.name ?? '#' + id, i + 1)" [title]="t().reorderHint" (dragstart)="dragStart($event, i)" (dragend)="dragEnd()" (keydown.arrowleft)="step(i, -1)" (keydown.arrowright)="step(i, 1)">
               @if (c) {
-                <img [src]="c.icon" alt="" width="48" height="48" />
+                <img [src]="c.icon" alt="" width="48" height="48" draggable="false" />
               } @else {
                 <span class="noimg">#{{ id }}</span>
               }

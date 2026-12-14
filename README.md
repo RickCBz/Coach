@@ -19,7 +19,7 @@ Es la app hermana de [Listo](https://github.com/RickCBz/Listo).
 
 ### Champion pool y la selección de campeones
 
-En la pestaña «Champion pool» armas hasta 10 campeones por línea (Top, Jungla, Mid, ADC, Support y Todos). El primero de cada línea es tu principal.
+En la pestaña «Champion pool» armas hasta 10 campeones por línea (Top, Jungla, Mid, ADC, Support y Todos). El primero de cada línea es tu principal. Para cambiar el orden, arrastra un campeón a otra posición (o selecciónalo con Tab y usa ← y →).
 
 «Traer mis campeones» lo arma con la maestría de la cuenta abierta en el cliente de LoL: en «Todos», tus 10 con más puntos; en cada línea, los que juegas ahí según las estadísticas del parche (al menos el 20 % de sus partidas), de más a menos puntos. Un campeón sin partidas suficientes en las estadísticas queda solo en «Todos». Si ya tienes pool, pide confirmar antes de reemplazarlo. Si el pool está vacío, L Coach lo llena solo la primera vez que encuentra el cliente abierto.
 

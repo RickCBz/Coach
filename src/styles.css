@@ -311,6 +311,17 @@ app-home {
   height: 100%;
   transform: scale(1.1);
 }
+/* Arrastrar para cambiar el orden */
+.tile[draggable="true"] {
+  cursor: grab;
+}
+.tile.dragging {
+  opacity: 0.35;
+}
+.slot.over .tile {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
 .tile.add {
   border: 1.5px dashed var(--line);
   background: transparent;

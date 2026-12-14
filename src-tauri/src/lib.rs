@@ -464,7 +464,9 @@ fn open_home(app: &AppHandle) {
         let _ = w.set_focus();
         return;
     }
+    // Sin el manejador de archivos soltados: en Windows se come el arrastrar del HTML (ordenar el pool).
     let built = WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
+        .disable_drag_drop_handler()
         .title("L Coach")
         .inner_size(HOME.0, HOME.1)
         .resizable(false)

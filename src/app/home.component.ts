@@ -7,6 +7,7 @@ import { check, Update } from "@tauri-apps/plugin-updater";
 import { Config, getConfig, Priority, saveConfig } from "./config";
 import { DDRAGON, loadCatalog } from "./ddragon";
 import { LANGS, TEXTS } from "./i18n";
+import { moved } from "./order";
 
 interface UpdateState {
   state: "idle" | "checking" | "latest" | "available" | "downloading" | "error";
@@ -68,6 +69,9 @@ export class HomeComponent implements OnInit, OnDestroy {
     return [...hits.filter(starts), ...hits.filter((c) => !starts(c))];
   });
   private search = viewChild<ElementRef<HTMLInputElement>>("search");
+  /** Posición del campeón que se está arrastrando y de la casilla bajo el puntero. */
+  dragging = signal<number | null>(null);
+  over = signal<number | null>(null);
   importing = signal(false);
   confirming = signal(false);
   importFailed = signal(false);
@@ -193,6 +197,43 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   remove(i: number) {
     this.setList(this.list().filter((_, j) => j !== i));
+  }
+
+  dragStart(e: DragEvent, i: number) {
+    this.dragging.set(i);
+    e.dataTransfer!.effectAllowed = "move";
+    e.dataTransfer!.setData("text/plain", String(i));
+  }
+
+  dragOver(e: DragEvent, i: number) {
+    // Solo se suelta un campeón del pool; un archivo o un texto de afuera no hace nada.
+    if (this.dragging() === null) return;
+    e.preventDefault();
+    e.dataTransfer!.dropEffect = "move";
+    this.over.set(i);
+  }
+
+  drop(i: number) {
+    const from = this.dragging();
+    if (from !== null) this.move(from, i);
+    this.dragEnd();
+  }
+
+  dragEnd() {
+    this.dragging.set(null);
+    this.over.set(null);
+  }
+
+  /** Flechas del teclado: un lugar a la izquierda o a la derecha, y el foco lo sigue. */
+  step(i: number, by: number) {
+    if (this.move(i, i + by)) setTimeout(() => document.querySelector<HTMLElement>(`.pool [data-slot="${i + by}"]`)?.focus());
+  }
+
+  private move(from: number, to: number) {
+    const list = moved(this.list(), from, to);
+    const changed = list !== this.list();
+    if (changed) this.setList(list);
+    return changed;
   }
 
   /** «Traer mis campeones»: reemplaza el pool con la maestría de la cuenta abierta en el cliente. */
