@@ -2,9 +2,7 @@
 
 Lo que cambió en cada versión de L Coach. Cada sección es el texto del release en GitHub: el workflow de releases la copia de aquí y falla si falta la de la versión que se publica.
 
-## [Sin publicar]
-
-Al publicar, renombra esta sección a la versión nueva.
+## [0.1.3] - 2026-12-14
 
 ### Cambiado
 - «Considera» pone el núcleo de tu campeón antes que lo defensivo: lo que arma en la mitad o más de sus partidas va justo después de las botas (Yone, Filo del Infinito; Bel'Veth, Matakrakens).
