@@ -12,6 +12,7 @@ Es la app hermana de [Listo](https://github.com/RickCBz/Listo).
 4. El panel muestra tu inicio, luego tu primer ítem y, desde ahí, qué considerar según lo que arma el enemigo: 3 ítems numerados del más importante al menos.
    - **1, si no tienes botas:** las que más arma tu campeón (Yone, Grebas del Berserker) o, si el enemigo pide otras que tu campeón también arma, esas, con el motivo.
    - **Hasta el minuto 14** pesa más tu rival de línea; después, todo el equipo enemigo. Contra 3 o más campeones con mucho control (Leona, Nautilus, Lissandra…) sugiere tenacidad, como las Botas de Mercurio, y dice quiénes.
+   - **Después, el núcleo que te falta:** lo que tu campeón arma en la mitad o más de sus partidas (Yone, Filo del Infinito). Luego lo que contrarresta, solo entre lo que tu campeón arma: un ítem que solo suma armadura o RM (Jak'Sho) necesita que lo arme en 1 de cada 10 partidas; uno de efecto puntual (antisanación, tenacidad) entra aunque lo arme poco.
    - **Lo que falta** hasta tres es lo que más arma tu campeón. Un ítem que ya se mostraba se queda en su lugar salvo que otro lo supere con claridad.
    - Los motivos usan el género del campeón: «Jinx está fedeada».
 

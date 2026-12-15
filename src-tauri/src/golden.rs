@@ -138,18 +138,23 @@ fn real(name: &str) -> LiveGame {
 #[test]
 fn reasons_name_every_enemy_that_counts() {
     // Con botas, para que los tres lugares sean ítems contra ellos, y pasada la fase de línea (cuenta todo el equipo).
-    let mut g = real("belveth-min13-2.json");
-    g.all_players.iter_mut().find(|p| p.champion_name == "Bel'Veth").unwrap().items.push(coach::LiveItem { item_id: 3006 });
-    g.game_data.as_mut().unwrap().game_time = Some(1200.0);
-    let a = coach::advise(&g, &catalog(), crate::ddragon::builds(), &[]).unwrap();
-    let reason = |item: &str| a.tips.iter().find(|t| t.name == item).and_then(|t| t.reason.clone()).unwrap_or_else(|| panic!("{item}: {:?}", a.tips));
-    // Jak'Sho (armadura y RM): quién pega con daño mágico.
-    let magic = reason("Jak'Sho, el Proteico").mixed.unwrap().magic;
+    let advice = |me: &str| {
+        let mut g = real("belveth-min13-2.json");
+        g.all_players.iter_mut().find(|p| p.champion_name == "Bel'Veth").unwrap().items.push(coach::LiveItem { item_id: 3006 });
+        g.game_data.as_mut().unwrap().game_time = Some(1200.0);
+        if me != "Bel'Veth" {
+            swap(&mut g, "Bel'Veth", me);
+        }
+        coach::advise(&g, &catalog(), crate::ddragon::builds(), &[]).unwrap()
+    };
+    let reason = |a: &coach::Advice, item: &str| a.tips.iter().find(|t| t.name == item).and_then(|t| t.reason.clone()).unwrap_or_else(|| panic!("{item}: {:?}", a.tips));
+    // Jak'Sho (armadura y RM), con Ornn, que lo arma (Bel'Veth casi nunca): quién pega con daño mágico.
+    let magic = reason(&advice("Ornn"), "Jak'Sho, el Proteico").mixed.unwrap().magic;
     for c in ["Morgana", "Vladimir", "Nunu y Willump"] {
         assert!(magic.contains(&c.to_string()), "{c} falta en {magic:?}");
     }
     // Los tres que inmovilizan mucho, aunque Sion vaya 2/5 y Nunu 1/4: el control no depende de cómo les va.
-    let cc = reason("Al Filo de la Cordura");
+    let cc = reason(&advice("Bel'Veth"), "Al Filo de la Cordura");
     assert_eq!(cc.threat, coach::Threat::Cc);
     for c in ["Morgana", "Sion", "Nunu y Willump"] {
         assert!(cc.champs.contains(&c.to_string()), "{c} falta en {:?}", cc.champs);
@@ -380,9 +385,10 @@ fn shown_items_keep_their_place() {
     let cat = catalog();
     let g = real("belveth-min22.json");
     let ids = |prev: &[String]| coach::advise(&g, &cat, crate::ddragon::builds(), prev).unwrap().tips.into_iter().map(|t| t.id).collect::<Vec<_>>();
-    // Presagio de Randuin y Danza de la Muerte puntúan parecido: si la Danza ya se mostraba primera, sigue primera.
-    assert_eq!(ids(&[])[..2], ["3143", "6333"]);
-    assert_eq!(ids(&["6333".into()])[..2], ["6333", "3143"]);
+    // Primero el Matakrakens (su núcleo). Después, Presagio de Randuin y Danza de la Muerte puntúan parecido: si la
+    // Danza ya se mostraba antes, sigue antes.
+    assert_eq!(ids(&[]), ["6672", "3143", "6333"]);
+    assert_eq!(ids(&["6333".into()]), ["6672", "6333", "3143"]);
 }
 
 #[test]
@@ -431,3 +437,26 @@ fn replay() {
     }
 }
 
+
+/// Yone en mid, minuto 14, con Arcoescudo y botas, contra Sett, Jax, Vladimir, Jinx y Swain (partida real anonimizada).
+fn yone_min14() -> coach::Advice {
+    let mut g = real("yone-min14.json");
+    me_as(&mut g, "Yone");
+    coach::advise(&g, &catalog(), crate::ddragon::builds(), &[]).unwrap()
+}
+
+#[test]
+fn core_item_goes_first() {
+    // Filo del Infinito: Yone en mid lo arma en más de la mitad de sus partidas. Sin eso, lo demás rinde menos.
+    let a = yone_min14();
+    assert_eq!(a.tips[0].id, "3031", "{:?}", a.tips);
+}
+
+#[test]
+fn rare_defense_does_not_push_out_what_my_champion_builds() {
+    // Jak'Sho y Rukerno Kaénico (3 % y 2 % de sus partidas) solo suman armadura y RM: no van si casi nunca los arma.
+    // Lo que contrarresta y sí arma se queda: Danza de la Muerte (físico) y Recordatorio Mortal (curación).
+    let ids: Vec<String> = yone_min14().tips.into_iter().map(|t| t.id).collect();
+    assert!(!ids.contains(&"6665".into()) && !ids.contains(&"2504".into()), "{ids:?}");
+    assert!(ids.contains(&"6333".into()) && ids.contains(&"3033".into()), "{ids:?}");
+}

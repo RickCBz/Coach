@@ -559,6 +559,12 @@ const MIN_GAMES: f64 = 20.0;
 const START_S: f64 = 90.0;
 /// Por debajo de esto, el campeón no arma ese ítem (con datos del parche).
 const MIN_BUILT: f64 = 0.02;
+/// Un ítem que contrarresta solo con armadura o RM (Jak'Sho, Rukerno Kaénico) necesita que el campeón lo arme en 1 de
+/// cada 10 partidas: si no, le quita el lugar a su daño. Los de efecto puntual (antisanación, tenacidad…) se arman solo
+/// cuando hacen falta, y les basta MIN_BUILT.
+const MIN_BUILT_STATS: f64 = 0.10;
+/// Núcleo: lo que el campeón arma en la mitad o más de sus partidas en su rol (Yone, Filo del Infinito).
+const CORE: f64 = 0.5;
 /// Hasta el minuto 14 (caen las placas) se juega en línea: el rival de línea pesa la mitad de todo el equipo.
 const LANE_S: f64 = 840.0;
 const LANE_SHARE: f64 = 0.5;
@@ -1056,7 +1062,10 @@ pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>, prev: &[S
         .into_iter()
         // Con datos del parche, solo lo que este campeón arma de verdad (botas incluidas: Yone, Grebas del Berserker).
         // Contra mucho control, la tenacidad entra aunque casi no la arme.
-        .filter(|(id, _)| built(id) >= MIN_BUILT || (many_cc && rules(id).contains(&AntiCc)))
+        .filter(|(id, _)| {
+            let min = if rules(id).is_empty() { MIN_BUILT_STATS } else { MIN_BUILT };
+            built(id) >= min || (many_cc && rules(id).contains(&AntiCc))
+        })
         .map(|(id, item)| {
             let (stats, special) = counters(&id, item, &covered);
             let keep = if prev.contains(&id) { KEEP } else { 1.0 };
@@ -1203,8 +1212,9 @@ pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>, prev: &[S
     }
 
     // Del más importante al menos. 1: las botas si no tengo: las que mejor contrarrestan entre las que arma mi
-    // campeón o, si ninguna lo hace, las que más arma. Luego lo que contrarresta y, hasta completar tres, lo que más
-    // arma mi campeón (lo de siempre para pelear en equipo), para que el panel nunca quede sin ítems.
+    // campeón o, si ninguna lo hace, las que más arma. 2: el núcleo que me falta. Luego lo que contrarresta y, hasta
+    // completar tres, lo que más arma mi campeón (lo de siempre para pelear en equipo), para que el panel nunca quede
+    // sin ítems.
     let free: HashSet<String> = candidates(cat, &owned).into_iter().map(|x| x.0).collect();
     let boots = |id: &str| is_tier2_boots(cat.item(id));
     let popular = |list: &[BuildOption], r: &RoleBuild| list.iter().filter_map(|o| Some((first_id(o)?, o.games / r.games))).filter(|(id, _)| free.contains(id)).collect::<Vec<_>>();
@@ -1212,13 +1222,16 @@ pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>, prev: &[S
         Some((id, _, best)) => vec![tip(id, Some(reason(id, *best)), None)],
         None => role.and_then(|r| popular(&r.boots, r).into_iter().next()).map(|(id, s)| tip(&id, None, Some(s))).into_iter().collect(),
     };
+    if let Some((id, s)) = role.and_then(|r| popular(&r.items, r).into_iter().find(|x| x.1 >= CORE)) {
+        tips.push(tip(&id, None, Some(s)));
+    }
     // Contra el control alcanza con una fuente de tenacidad (las Botas de Mercurio ya cuentan).
     let mut tenacity = tips.iter().any(|t| rules(&t.id).contains(&AntiCc));
     for (id, _, best) in scored.iter().filter(|x| !boots(&x.0)) {
         if tips.len() >= MAX_TIPS {
             break;
         }
-        if *best == Cc && tenacity {
+        if (*best == Cc && tenacity) || tips.iter().any(|t| &t.id == id) {
             continue;
         }
         tenacity |= rules(id).contains(&AntiCc);

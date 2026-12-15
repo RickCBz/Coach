@@ -2,6 +2,14 @@
 
 Lo que cambió en cada versión de L Coach. Cada sección es el texto del release en GitHub: el workflow de releases la copia de aquí y falla si falta la de la versión que se publica.
 
+## [Sin publicar]
+
+Al publicar, renombra esta sección a la versión nueva.
+
+### Cambiado
+- «Considera» pone el núcleo de tu campeón antes que lo defensivo: lo que arma en la mitad o más de sus partidas va justo después de las botas (Yone, Filo del Infinito; Bel'Veth, Matakrakens).
+- Jak'Sho, Rukerno Kaénico y otros ítems que solo suman armadura o RM ya no se sugieren a quien los arma en menos de 1 de cada 10 partidas. A Yone le quitaban el lugar a su daño. Los de efecto puntual (antisanación, tenacidad, contra críticos o burst) siguen entrando cuando el enemigo los pide.
+
 ## [0.1.2] - 2026-12-14
 
 ### Agregado
