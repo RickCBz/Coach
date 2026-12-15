@@ -2,9 +2,7 @@
 
 Lo que cambió en cada versión de L Coach. Cada sección es el texto del release en GitHub: el workflow de releases la copia de aquí y falla si falta la de la versión que se publica.
 
-## [Sin publicar]
-
-Al publicar, renombra esta sección a la versión nueva.
+## [0.1.4] - 2026-12-14
 
 ### Arreglado
 - Las Grebas de Armacero (las Grebas del Berserker mejoradas) cuentan como botas: el panel ya no pide Grebas del Berserker a quien ya las mejoró.
