@@ -14,6 +14,7 @@ Es la app hermana de [Listo](https://github.com/RickCBz/Listo).
    - **Hasta el minuto 14** pesa más tu rival de línea; después, todo el equipo enemigo. Contra 3 o más campeones con mucho control (Leona, Nautilus, Lissandra…) sugiere tenacidad, como las Botas de Mercurio, y dice quiénes.
    - **Después, el núcleo que te falta:** lo que tu campeón arma en la mitad o más de sus partidas (Yone, Filo del Infinito). Luego lo que contrarresta, solo entre lo que tu campeón arma: un ítem que solo suma armadura o RM (Jak'Sho) necesita que lo arme en 1 de cada 10 partidas; uno de efecto puntual (antisanación, tenacidad) entra aunque lo arme poco.
    - **Lo que falta** hasta tres es lo que más arma tu campeón. Un ítem que ya se mostraba se queda en su lugar salvo que otro lo supere con claridad.
+   - **Solo lo que la tienda te deja comprar:** nada del grupo de un ítem que ya tienes (con la Fuerza de la Trinidad, no el Guantelete del Hijo del Hielo), y los tres se pueden tener juntos (nunca Cuchilla Oscura y Recordatorio Mortal a la vez).
    - Los motivos usan el género del campeón: «Jinx está fedeada».
 
    Debajo van:
@@ -71,7 +72,7 @@ npm run stats               # builds del parche (ver abajo)
 
 Todo lo que corre durante la partida es Rust, sin WebView: así la app ocupa pocos MB mientras juegas. Angular solo dibuja la ventana «Abrir», que existe mientras está abierta.
 
-- [src-tauri/src/coach.rs](src-tauri/src/coach.rs): el motor de ítems. Calcula la amenaza del equipo enemigo y puntúa los ítems; `RULES` dice contra qué sirve cada ítem (revisarlo en cada parche: una prueba avisa si un ID desaparece).
+- [src-tauri/src/coach.rs](src-tauri/src/coach.rs): el motor de ítems. Calcula la amenaza del equipo enemigo y puntúa los ítems; `RULES` dice contra qué sirve cada ítem y `GROUPS` qué ítems no se pueden tener juntos (de la [wiki de LoL](https://wiki.leagueoflegends.com/en-us/Item_group)). Revisar los dos en cada parche: una prueba avisa si un ID desaparece.
 - [src-tauri/src/draft.rs](src-tauri/src/draft.rs): la recomendación en la selección. Puntúa tu pool y los bans con las tablas [counters.json](src-tauri/data/counters.json) y [synergies.json](src-tauri/data/synergies.json) (en es, en y pt), para revisar y ampliar a mano.
 - [src-tauri/src/golden.rs](src-tauri/src/golden.rs): prueba el motor con [golden.jsonl](src-tauri/fixtures/golden.jsonl), escenarios con su respuesta esperada (partidas reales anonimizadas, bans, prioridades…). Si cambias reglas a propósito, el fallo dice qué escenario cambió; revísalo y regrábalo con `LCOACH_GOLDEN_WRITE=1 cargo test golden`.
 - [src-tauri/src/panel.rs](src-tauri/src/panel.rs): el panel sobre el juego, una ventana de Windows dibujada con GDI. [view.rs](src-tauri/src/view.rs) arma sus textos en los tres idiomas.

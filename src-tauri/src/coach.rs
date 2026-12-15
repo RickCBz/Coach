@@ -94,8 +94,16 @@ impl Catalog {
         struct Champs {
             data: indexmap::IndexMap<String, DdChamp>,
         }
-        let items: Items = serde_json::from_str(items)?;
+        let mut items: Items = serde_json::from_str(items)?;
         let champs: Champs = serde_json::from_str(champs)?;
+        // Data Dragon no le pone la etiqueta de botas a todas las mejoradas (Grebas de Armacero): lo que se arma con
+        // botas también es botas.
+        let boots: Vec<String> = items.data.iter().filter(|(_, i)| i.has("Boots")).map(|(k, _)| k.clone()).collect();
+        for it in items.data.values_mut() {
+            if !it.has("Boots") && it.from.iter().flatten().any(|f| boots.contains(f)) {
+                it.tags.push("Boots".into());
+            }
+        }
         Ok(Self {
             version: version.into(),
             items: items.data.into_iter().filter_map(|(k, v)| Some((k.parse().ok()?, v))).collect(),
@@ -484,13 +492,35 @@ const HEALERS: &[&str] = &[
     "vladimir", "warwick", "yuumi",
 ];
 
-/// Ítems de los que el juego deja tener uno solo (comparten pasiva única).
+/// Grupos de la tienda: el juego no deja tener dos ítems del mismo grupo (wiki de LoL, «Item group», diciembre de
+/// 2026). Un componente no bloquea lo que se arma con él: con Brillo se puede comprar la Fuerza de la Trinidad.
 pub const GROUPS: &[&[u64]] = &[
-    &[3033, 3036, 6694],                   // Último Suspiro
-    &[3053, 3156, 6673],                   // Salvavidas
-    &[3074, 3748, 6698, 6631],             // Hidra
-    &[3003, 3004, 3119, 3040, 3042, 3121], // Carga de maná, con sus formas transformadas
+    &[3057, 3877, 2510, 3508, 6662, 3100, 3078],       // Brillo, Fuerza de la Trinidad, Guantelete del Hijo del Hielo…
+    &[3003, 3040, 3155, 6673, 3156, 2525, 3053],       // Salvavidas (con el Báculo del Arcángel y su forma transformada)
+    &[3035, 3071, 3036, 3033, 6694, 3302],             // Último Suspiro, Cuchilla Oscura, Terminus…
+    &[3077, 6698, 3074, 6631, 3748],                   // Tiamat y las hidras
+    &[3070, 3003, 3004, 2526, 3119, 3040, 3042, 3121], // Carga de maná, con sus formas transformadas
+    &[6660, 3068, 6664],                               // Ceniza de Bami, Égida de Fuego Solar, Resplandor Vacío
+    &[4630, 8010, 3137, 3302, 3135],                   // Joya Maldita, Báculo del Vacío, Criptorretoño…
+    &[3140, 3139],                                     // Fajín y Cimitarra Mercurial
+    &[4632, 3102, 3814],                               // Barrera Esmeralda, Velo de la Banshee, Filo de la Noche
+    &[2420, 2421, 3157],                               // Guardabrazos y Reloj de Arena de Zhonya
+    &[3803, 6657],                                     // Catalizador de Eones y Vara de las Edades
+    &[1082, 3041],                                     // El Sello de la Oscuridad y Robaalmas de Mejai
 ];
+
+/// Si `id` se arma con `part`, a cualquier profundidad.
+fn made_from(cat: &Catalog, id: &str, part: &str) -> bool {
+    cat.item(id).and_then(|i| i.from.as_ref()).is_some_and(|f| f.iter().any(|c| c == part || made_from(cat, c, part)))
+}
+
+/// Si la tienda no me deja comprar `id`: ya tengo otro de su grupo y no es uno de sus componentes.
+fn blocked(cat: &Catalog, owned: &HashSet<String>, id: &str) -> bool {
+    GROUPS.iter().any(|g| {
+        g.iter().any(|x| x.to_string() == id)
+            && g.iter().map(|x| x.to_string()).any(|o| o != id && owned.contains(&o) && !made_from(cat, id, &o))
+    })
+}
 
 fn effect_threat(e: Effect) -> Threat {
     match e {
@@ -798,16 +828,11 @@ fn counters(id: &str, item: &DdItem, covered: &HashSet<Effect>) -> (Profile, Pro
 
 fn candidates<'a>(cat: &'a Catalog, owned: &HashSet<String>) -> Vec<(String, &'a DdItem)> {
     let has_boots = owned.iter().any(|id| is_boots(cat.item(id)) && id != "1001");
-    let blocked: HashSet<String> = GROUPS
-        .iter()
-        .filter(|g| g.iter().any(|id| owned.contains(&id.to_string())))
-        .flat_map(|g| g.iter().map(|id| id.to_string()))
-        .collect();
     cat.items
         .iter()
         .map(|(k, it)| (k.to_string(), it))
         .filter(|(id, it)| {
-            if owned.contains(id) || blocked.contains(id) {
+            if owned.contains(id) || blocked(cat, owned, id) {
                 return false;
             }
             // Botas: solo las de nivel 2 y si aún no tengo unas.
@@ -1194,7 +1219,7 @@ pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>, prev: &[S
         role.map_or(&[][..], |r| &r.first[..])
             .iter()
             .filter_map(first_id)
-            .filter(|id| !owned.contains(id) && cat.item(id).is_some())
+            .filter(|id| !owned.contains(id) && !blocked(cat, &owned, id) && cat.item(id).is_some())
             .collect()
     };
     if let (Some(role), false) = (role, first.is_empty()) {
@@ -1225,13 +1250,15 @@ pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>, prev: &[S
     if let Some((id, s)) = role.and_then(|r| popular(&r.items, r).into_iter().find(|x| x.1 >= CORE)) {
         tips.push(tip(&id, None, Some(s)));
     }
+    // Los tres se pueden tener juntos: nada del grupo de otro ya sugerido (Cuchilla Oscura y Recordatorio Mortal).
+    let clash = |tips: &[Tip], id: &str| blocked(cat, &tips.iter().map(|t| t.id.clone()).collect(), id);
     // Contra el control alcanza con una fuente de tenacidad (las Botas de Mercurio ya cuentan).
     let mut tenacity = tips.iter().any(|t| rules(&t.id).contains(&AntiCc));
     for (id, _, best) in scored.iter().filter(|x| !boots(&x.0)) {
         if tips.len() >= MAX_TIPS {
             break;
         }
-        if (*best == Cc && tenacity) || tips.iter().any(|t| &t.id == id) {
+        if (*best == Cc && tenacity) || tips.iter().any(|t| &t.id == id) || clash(&tips, id) {
             continue;
         }
         tenacity |= rules(id).contains(&AntiCc);
@@ -1239,7 +1266,7 @@ pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>, prev: &[S
     }
     if let Some(r) = role {
         for (id, s) in popular(&r.items, r) {
-            if tips.len() < MAX_TIPS && !tips.iter().any(|t| t.id == id) {
+            if tips.len() < MAX_TIPS && !tips.iter().any(|t| t.id == id) && !clash(&tips, &id) {
                 tips.push(tip(&id, None, Some(s)));
             }
         }

@@ -460,3 +460,66 @@ fn rare_defense_does_not_push_out_what_my_champion_builds() {
     assert!(!ids.contains(&"6665".into()) && !ids.contains(&"2504".into()), "{ids:?}");
     assert!(ids.contains(&"6333".into()) && ids.contains(&"3033".into()), "{ids:?}");
 }
+
+/// Yorick (Fuerza de la Trinidad, Presagio de Randuin) y Yone (Grebas de Armacero) en el minuto 22 (partida real
+/// anonimizada).
+fn yorick_yone(me: &str, items: impl FnOnce(&mut Vec<coach::LiveItem>)) -> coach::Advice {
+    let mut g = real("yorick-yone-min22.json");
+    items(&mut me_as(&mut g, me).items);
+    coach::advise(&g, &catalog(), crate::ddragon::builds(), &[]).unwrap()
+}
+
+fn tip_ids(a: coach::Advice) -> Vec<String> {
+    a.tips.into_iter().map(|t| t.id).collect()
+}
+
+#[test]
+fn upgraded_boots_are_boots() {
+    // Grebas de Armacero (las Grebas del Berserker mejoradas): Data Dragon no les pone la etiqueta de botas.
+    let cat = catalog();
+    let a = yorick_yone("Yone", |_| {});
+    assert!(!a.tips.iter().any(|t| coach::is_boots(cat.item(&t.id))), "{:?}", a.tips);
+    assert!(!a.notes.contains(&coach::Note::NoBoots), "{:?}", a.notes);
+}
+
+#[test]
+fn one_item_per_shop_group() {
+    // Con la Fuerza de la Trinidad no se puede comprar el Guantelete del Hijo del Hielo: los dos son de Brillo.
+    let ids = tip_ids(yorick_yone("Yorick", |_| {}));
+    assert!(!ids.contains(&"6662".into()), "{ids:?}");
+    // Con el Último Suspiro, tampoco la Cuchilla Oscura (no se arma con él).
+    let ids = tip_ids(yorick_yone("Yorick", |it| it.push(coach::LiveItem { item_id: 3035 })));
+    assert!(!ids.contains(&"3071".into()), "{ids:?}");
+}
+
+#[test]
+fn first_item_follows_the_shop_groups_too() {
+    // Sin ítems completos y con el Último Suspiro: el primer ítem no puede ser la Cuchilla Oscura.
+    let a = yorick_yone("Yorick", |it| {
+        it.retain(|i| ![3078, 3143].contains(&i.item_id));
+        it.push(coach::LiveItem { item_id: 3035 });
+    });
+    assert_eq!(a.title, coach::Title::First);
+    let ids = tip_ids(a);
+    assert!(!ids.contains(&"3071".into()), "{ids:?}");
+}
+
+#[test]
+fn the_three_tips_can_be_owned_together() {
+    // Yorick con la Fuerza de la Trinidad contra Warwick fedeado (partida real anonimizada): la Cuchilla Oscura y el
+    // Recordatorio Mortal son del mismo grupo; «Considera» no puede pedir los dos, aunque los dos ya se mostraban.
+    let prev = ["3143".to_string(), "3071".into(), "3033".into()];
+    let a = coach::advise(&real("yorick-min20.json"), &catalog(), crate::ddragon::builds(), &prev).unwrap();
+    let ids = tip_ids(a);
+    for g in GROUPS {
+        let same: Vec<&String> = ids.iter().filter(|id| g.iter().any(|x| x.to_string() == **id)).collect();
+        assert!(same.len() < 2, "{same:?} de {ids:?}");
+    }
+}
+
+#[test]
+fn a_component_does_not_block_what_is_built_from_it() {
+    // Con Brillo en vez de la Fuerza de la Trinidad, la Trinidad (su núcleo) sí va: se arma con él.
+    let a = yorick_yone("Yorick", |it| it.iter_mut().filter(|i| i.item_id == 3078).for_each(|i| i.item_id = 3057));
+    assert_eq!(a.tips[0].id, "3078", "{:?}", a.tips);
+}

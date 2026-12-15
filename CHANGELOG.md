@@ -2,6 +2,15 @@
 
 Lo que cambió en cada versión de L Coach. Cada sección es el texto del release en GitHub: el workflow de releases la copia de aquí y falla si falta la de la versión que se publica.
 
+## [Sin publicar]
+
+Al publicar, renombra esta sección a la versión nueva.
+
+### Arreglado
+- Las Grebas de Armacero (las Grebas del Berserker mejoradas) cuentan como botas: el panel ya no pide Grebas del Berserker a quien ya las mejoró.
+- Nunca sugiere un ítem que la tienda no te deja comprar por tener otro de su grupo: con la Fuerza de la Trinidad, el Guantelete del Hijo del Hielo; con el Último Suspiro, la Cuchilla Oscura. Un componente no bloquea lo que se arma con él (con Brillo, la Fuerza de la Trinidad sí).
+- Los tres ítems de «Considera» se pueden tener juntos: ya no pide, por ejemplo, Cuchilla Oscura y Recordatorio Mortal a la vez.
+
 ## [0.1.3] - 2026-12-14
 
 ### Cambiado
