@@ -1,5 +1,5 @@
 // Repositorio en GitHub, "usuario/repositorio". Es el único lugar donde se configura.
-const REPO = "RickCBz/coach";
+const REPO = "RickCBz/Coach";
 
 const $$ = (sel) => document.querySelectorAll(sel);
 
