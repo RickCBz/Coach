@@ -1,14 +1,14 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "L Coach",
-  "mainBinaryName": "lcoach",
+  "productName": "Coach",
+  "mainBinaryName": "coach",
   "version": "../package.json",
-  "identifier": "pe.lcoach.app",
+  "identifier": "pe.coach.app",
   "build": {
     "beforeDevCommand": "npm run start",
     "devUrl": "http://localhost:1420",
     "beforeBuildCommand": "npm run build",
-    "frontendDist": "../dist/lcoach/browser"
+    "frontendDist": "../dist/coach/browser"
   },
   "app": {
     "windows": [],
@@ -21,12 +21,12 @@
     "targets": ["nsis"],
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.ico"],
     "createUpdaterArtifacts": true,
-    "windows": { "nsis": { "installerIcon": "icons/icon.ico" } }
+    "windows": { "nsis": { "installerIcon": "icons/icon.ico", "installerHooks": "hooks.nsh" } }
   },
   "plugins": {
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDk3OUZEM0I4NTQwQkQ0RTkKUldUcDFBdFV1Tk9mbDF3Rm5INDA1azh0ZmYwRS9YUEYxUzZKODl5ZVBjYWZnSUlrNklPWDhodVAK",
-      "endpoints": ["https://github.com/RickCBz/lcoach/releases/latest/download/latest.json"]
+      "endpoints": ["https://github.com/RickCBz/coach/releases/latest/download/latest.json"]
     }
   }
 }

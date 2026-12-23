@@ -297,9 +297,9 @@ pub fn no_data(lang: &str) -> Card {
     Card {
         head: pick(
             lang,
-            "L Coach no pudo bajar los datos de ítems. Revisa tu internet.",
-            "L Coach couldn't download the item data. Check your internet.",
-            "O L Coach não conseguiu baixar os dados dos itens. Verifique sua internet.",
+            "Coach no pudo bajar los datos de ítems. Revisa tu internet.",
+            "Coach couldn't download the item data. Check your internet.",
+            "O Coach não conseguiu baixar os dados dos itens. Verifique sua internet.",
         )
         .into(),
         ..Default::default()

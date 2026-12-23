@@ -17,7 +17,7 @@ const PLATFORMS: Record<string, string> = { kr: "asia", euw1: "europe", na1: "am
 const OUT = new URL("../src-tauri/data/builds.json", import.meta.url);
 const VS = new URL("../src-tauri/data/matchups.json", import.meta.url);
 // Avance de la corrida, para retomarla si se corta: junta partidas por una hora o más.
-const CACHE = new URL("../node_modules/.cache/lcoach-stats.json", import.meta.url);
+const CACHE = new URL("../node_modules/.cache/coach-stats.json", import.meta.url);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 class KeyError extends Error {}

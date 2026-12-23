@@ -1,5 +1,5 @@
 // Repositorio en GitHub, "usuario/repositorio". Es el único lugar donde se configura.
-const REPO = "RickCBz/lcoach";
+const REPO = "RickCBz/coach";
 
 const $$ = (sel) => document.querySelectorAll(sel);
 
@@ -13,7 +13,7 @@ async function latestRelease() {
     const release = await res.json();
     const exe = release.assets.find((a) => a.name.endsWith("-setup.exe"));
     if (!exe) return;
-    // L.Coach_0.1.0_x64-setup.exe -> 0.1.0
+    // Coach_0.1.0_x64-setup.exe -> 0.1.0
     const version = exe.name.split("_")[1] ?? release.tag_name.replace(/^\D+/, "");
     const mb = (exe.size / 1048576).toLocaleString(undefined, { maximumFractionDigits: 1 });
     $$("[data-download]").forEach((a) => (a.href = exe.browser_download_url));

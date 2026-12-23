@@ -24,9 +24,9 @@ fn parse_install_path(yaml: &str) -> Option<String> {
     })
 }
 
-/// Dónde buscar el lockfile. `LCOACH_LEAGUE_DIR` manda sobre todo: sirve para probar con un cliente falso.
+/// Dónde buscar el lockfile. `COACH_LEAGUE_DIR` manda sobre todo: sirve para probar con un cliente falso.
 fn league_dirs() -> Vec<PathBuf> {
-    if let Some(dir) = std::env::var_os("LCOACH_LEAGUE_DIR") {
+    if let Some(dir) = std::env::var_os("COACH_LEAGUE_DIR") {
         return vec![dir.into()];
     }
     let mut dirs: Vec<PathBuf> = fs::read_to_string(SETTINGS_YAML)

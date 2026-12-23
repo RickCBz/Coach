@@ -1,4 +1,4 @@
-# L Coach 0.2: inicio por campeón, consejos según el peligro real y ajustes
+# Coach 0.2: inicio por campeón, consejos según el peligro real y ajustes
 
 ## Por qué
 En la primera partida real (Bel'Veth jungla, 10/4/3) salieron tres fallas:

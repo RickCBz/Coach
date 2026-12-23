@@ -1,7 +1,7 @@
-# L Coach 0.3: pool de campeones y recomendación en la selección
+# Coach 0.3: pool de campeones y recomendación en la selección
 
 ## Para qué
-En la selección de campeones, el usuario quiere que L Coach le diga **cuál de los campeones que sabe jugar** conviene elegir contra lo que ya eligió el rival, y **por qué** («Katarina esquiva la jaula de Veigar»). Solo recomienda: elegir sigue siendo cosa del jugador o, más adelante, de Listo si el usuario lo activa.
+En la selección de campeones, el usuario quiere que Coach le diga **cuál de los campeones que sabe jugar** conviene elegir contra lo que ya eligió el rival, y **por qué** («Katarina esquiva la jaula de Veigar»). Solo recomienda: elegir sigue siendo cosa del jugador o, más adelante, de Listo si el usuario lo activa.
 
 ## Objetivos
 - La ventana «Abrir» tiene dos pestañas, como Listo:
@@ -16,7 +16,7 @@ En la selección de campeones, el usuario quiere que L Coach le diga **cuál de 
   - muestra el campeón recomendado con su motivo y hasta dos alternativas;
   - desaparece al terminar la selección; el panel de partida sigue igual que hoy.
 - Si todavía no hay rival en tu línea, o nada de tu pool lo contrarresta, recomienda tu principal disponible con el motivo «tu principal».
-- **Puente con Listo, solo preparado.** Mientras dura la selección, L Coach escribe su recomendación en `%LOCALAPPDATA%\pe.lcoach.app\pick.json` y borra el archivo al terminar. El formato queda documentado en el README. Listo no se toca en esta versión.
+- **Puente con Listo, solo preparado.** Mientras dura la selección, Coach escribe su recomendación en `%LOCALAPPDATA%\pe.coach.app\pick.json` y borra el archivo al terminar. El formato queda documentado en el README. Listo no se toca en esta versión.
 
 - **Bans:** cuando te toca banear, el panel dice «Banea» con hasta 3 campeones. Prioriza los que contrarrestan a los primeros de tu línea y juegan tu rol. Si no hay ninguno, el más jugado en tu línea.
 - **Sinergias:**
@@ -24,15 +24,15 @@ En la selección de campeones, el usuario quiere que L Coach le diga **cuál de 
   - también suma si tu equipo va casi todo con un tipo de daño y tu campeón aporta el otro. El tipo de daño sale de los ítems que arma cada campeón en `builds.json`.
 - **Motivos en es, en y pt:** la tabla de counters y la de sinergias traen los tres idiomas.
 - **Puente con Listo, hecho en los dos lados:**
-  - L Coach tiene el interruptor «Enviar a Listo (prueba)», encendido por defecto. Apagado, no escribe `pick.json`;
+  - Coach tiene el interruptor «Enviar a Listo (prueba)», encendido por defecto. Apagado, no escribe `pick.json`;
   - `pick.json` lleva también el ban: `{ "champion", "ban", "role", "at" }`;
-  - Listo tiene el interruptor «Seguir a L Coach (prueba)», apagado por defecto. Encendido, al elegir o banear usa lo que recomienda L Coach si el archivo tiene menos de 20 s y ese campeón está disponible; si no, sigue con sus líneas como hoy.
+  - Listo tiene el interruptor «Seguir a Coach (prueba)», apagado por defecto. Encendido, al elegir o banear usa lo que recomienda Coach si el archivo tiene menos de 20 s y ese campeón está disponible; si no, sigue con sus líneas como hoy.
 
 ## No entra en esta versión
 - ARAM y Arena.
 
 ## Lo que no puede pasar
-- Que L Coach elija, banee o marque un campeón: solo muestra.
+- Que Coach elija, banee o marque un campeón: solo muestra.
 - Que use información que el cliente no muestra. Solo cuentan los picks enemigos ya fijados, que el cliente sí muestra.
 - Que recomiende un campeón baneado, ya elegido o que no tienes.
 
@@ -43,7 +43,7 @@ En la selección de campeones, el usuario quiere que L Coach le diga **cuál de 
 ## Enfoques
 | | Counters | Puente con Listo |
 |---|---|---|
-| **Elegido** | **A. Tabla con motivos + estadísticas de enfrentamientos.** La tabla da el motivo; las estadísticas desempatan y cubren campeones que no están en la tabla. | **A. Archivo `pick.json`.** Si L Coach no está, el archivo no existe y Listo funciona igual. |
+| **Elegido** | **A. Tabla con motivos + estadísticas de enfrentamientos.** La tabla da el motivo; las estadísticas desempatan y cubren campeones que no están en la tabla. | **A. Archivo `pick.json`.** Si Coach no está, el archivo no existe y Listo funciona igual. |
 | Descartado | B. Solo estadísticas: sin motivo y con muy pocas partidas por enfrentamiento. | B. Servidor local: más piezas para lo mismo. |
 | Descartado | C. Solo la tabla: no se entera de los cambios de parche. | |
 
@@ -55,7 +55,7 @@ El usuario eligió ver la recomendación en el panel sobre el cliente, en vez de
   - Al empezar la selección pide `/lol-champ-select/v1/pickable-champion-ids` para saber qué campeones tienes.
   - Emite el evento `select` con `{ session, pickable }`, o `null` al terminar, y muestra u oculta el panel. Si ocultaste el panel con el atajo, se respeta.
   - Solo cuenta una selección en la que tengo una acción de pick, lo que deja fuera ARAM y Arena. Si falla el pedido de `pickable`, se dan por disponibles todos.
-- **Pool:** `Config.pool: { [rol]: number[] }` en el `config.json` de L Coach, con la `key` numérica de Data Dragon, la misma que usa el cliente.
+- **Pool:** `Config.pool: { [rol]: number[] }` en el `config.json` de Coach, con la `key` numérica de Data Dragon, la misma que usa el cliente.
 - **Motor de selección (hoy en Rust, `src-tauri/src/draft.rs`).** `recommend(select, pool, cat, builds, matchups)` devuelve hasta 3 opciones, cada una `{ campeón, motivo }`.
   1. **Mi rol:** sale de `assignedPosition`. Si no hay rol o esa línea está vacía, se usa «Todos».
   2. **Candidatos:** mi línea, en orden, sin los campeones baneados, ya elegidos por cualquiera o que no tengo.
@@ -80,9 +80,9 @@ El usuario eligió ver la recomendación en el panel sobre el cliente, en vez de
 - 10 campeones por línea: caben en dos filas de cinco en la ventana de 420 px.
 - Se reordena quitando y volviendo a agregar, sin arrastrar.
 - La carpeta del juego no se configura por ahora: se usan las de instalación por defecto, como Listo sin la opción personalizada.
-- «Prueba» en los dos interruptores lo leo como «experimental», según el pedido del usuario: «en Listo un botón que siga, PRUEBA LCOACH; en L Coach, PRUEBA LISTO».
+- «Prueba» en los dos interruptores lo leo como «experimental», según el pedido del usuario: «en Listo un botón que siga, PRUEBA COACH; en Coach, PRUEBA LISTO».
 - Las estadísticas de enfrentamientos se acumulan de los últimos 3 parches.
 
 ## Lo que queda a criterio de quien lo construya
-- El estilo de la pestaña y del panel de selección, siguiendo lo que ya existe en L Coach y Listo.
+- El estilo de la pestaña y del panel de selección, siguiendo lo que ya existe en Coach y Listo.
 - Los pesos exactos del puntaje, ajustados con pruebas en las que la tabla gana sobre la prioridad y la prioridad decide cuando no hay rival.

@@ -158,12 +158,12 @@ fn hwnd() -> HWND {
             let input = GdiplusStartupInput { GdiplusVersion: 1, ..Default::default() };
             GdiplusStartup(&mut token, &input, null_mut());
             let instance = GetModuleHandleW(null());
-            let class = WNDCLASSW { lpfnWndProc: Some(proc), hInstance: instance, lpszClassName: w!("LCoachPanel"), ..std::mem::zeroed() };
+            let class = WNDCLASSW { lpfnWndProc: Some(proc), hInstance: instance, lpszClassName: w!("CoachPanel"), ..std::mem::zeroed() };
             RegisterClassW(&class);
             let h = CreateWindowExW(
                 WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
-                w!("LCoachPanel"),
-                w!("L Coach"),
+                w!("CoachPanel"),
+                w!("Coach"),
                 WS_POPUP,
                 0,
                 0,

@@ -90,7 +90,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.inGame.set(await invoke<boolean>("in_game"));
     this.unlisten = [
       await listen<boolean>("in_game", (e) => this.inGame.set(e.payload)),
-      // L Coach llenó el pool vacío con la maestría de la cuenta.
+      // Coach llenó el pool vacío con la maestría de la cuenta.
       await listen("config", async () => {
         this.cfg.set(await getConfig());
         this.importFailed.set(false);

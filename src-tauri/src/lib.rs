@@ -14,7 +14,7 @@ use std::{
     collections::HashMap,
     fs,
     collections::HashSet,
-    path::PathBuf,
+    path::{Path, PathBuf},
     sync::{
         atomic::{AtomicBool, Ordering},
         Arc, Mutex,
@@ -109,8 +109,8 @@ const TEXTS: &[(&str, [&str; 3])] = &[
     ("open", ["Abrir", "Open", "Abrir"]),
     ("toggle", ["Mostrar u ocultar panel", "Show or hide panel", "Mostrar ou ocultar painel"]),
     ("quit", ["Salir", "Quit", "Sair"]),
-    ("in_game", ["L Coach (En partida)", "L Coach (In game)", "L Coach (Em partida)"]),
-    ("waiting", ["L Coach (Esperando partida)", "L Coach (Waiting for a game)", "L Coach (Aguardando partida)"]),
+    ("in_game", ["Coach (En partida)", "Coach (In game)", "Coach (Em partida)"]),
+    ("waiting", ["Coach (Esperando partida)", "Coach (Waiting for a game)", "Coach (Aguardando partida)"]),
 ];
 
 fn t(lang: &str, key: &str) -> &'static str {
@@ -120,6 +120,22 @@ fn t(lang: &str, key: &str) -> &'static str {
         _ => 0,
     };
     TEXTS.iter().find(|(k, _)| *k == key).map_or("", |(_, v)| v[i])
+}
+
+/// La app se llamaba L Coach: lo que guardó en `pe.lcoach.app` pasa a la carpeta nueva, sin pisar nada.
+/// Se mueve cosa por cosa: lo que Windows todavía tenga abierto se queda y pasa en el próximo inicio.
+fn adopt(new: &Path) {
+    let old = new.with_file_name("pe.lcoach.app");
+    let Ok(entries) = fs::read_dir(&old) else { return };
+    let _ = fs::create_dir_all(new);
+    for e in entries.flatten() {
+        let to = new.join(e.file_name());
+        if !to.exists() {
+            let _ = fs::rename(e.path(), to);
+        }
+    }
+    // Solo se borra si quedó vacía.
+    let _ = fs::remove_dir(old);
 }
 
 fn config_path(app: &AppHandle) -> Option<PathBuf> {
@@ -250,7 +266,7 @@ fn pick_json(champion: Option<i64>, ban: Option<i64>, role: &str, at: u64) -> St
     json!({ "champion": champion, "ban": ban, "role": role, "at": at }).to_string()
 }
 
-/// Se reescribe cada segundo de la selección para que `at` diga que L Coach sigue ahí.
+/// Se reescribe cada segundo de la selección para que `at` diga que Coach sigue ahí.
 pub fn write_pick(app: &AppHandle) {
     let st = app.state::<Shared>();
     let pick = st.pick.lock().unwrap().clone();
@@ -474,7 +490,7 @@ fn open_home(app: &AppHandle) {
     // Sin el manejador de archivos soltados: en Windows se come el arrastrar del HTML (ordenar el pool).
     let built = WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
         .disable_drag_drop_handler()
-        .title("L Coach")
+        .title("Coach")
         .inner_size(HOME.0, HOME.1)
         .resizable(false)
         .maximizable(false)
@@ -540,6 +556,9 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![in_game, get_config, set_config, move_panel, my_pool])
         .setup(|app| {
+            for dir in [app.path().app_config_dir(), app.path().app_local_data_dir()].into_iter().flatten() {
+                adopt(&dir);
+            }
             let cfg = load_config(app.handle());
             let lang = cfg.lang.clone();
             *app.state::<Shared>().cfg.lock().unwrap() = cfg;
@@ -570,7 +589,7 @@ pub fn run() {
             Ok(())
         })
         .build(tauri::generate_context!())
-        .expect("error al iniciar L Coach")
+        .expect("error al iniciar Coach")
         .run(|_, e| {
             // Cerrar la ventana no cierra la app; solo "Salir" (con código) la termina.
             if let RunEvent::ExitRequested { code: None, api, .. } = e {
@@ -630,6 +649,31 @@ mod tests {
         // Guardada en un segundo monitor que ya no está.
         assert_eq!(super::panel_position(Some([2500.0, 200.0]), &screens, [1600.0, 300.0]), [1600.0, 300.0]);
         assert_eq!(super::panel_position(None, &screens, [1600.0, 300.0]), [1600.0, 300.0]);
+    }
+
+    #[test]
+    fn data_saved_as_l_coach_moves_to_the_new_folder() {
+        use std::fs;
+        let base = std::env::temp_dir().join(format!("coach-adopt-{}", std::process::id()));
+        let (old, new) = (base.join("pe.lcoach.app"), base.join("pe.coach.app"));
+        fs::create_dir_all(old.join("capturas")).unwrap();
+        fs::write(old.join("capturas/1.json"), "{}").unwrap();
+        fs::write(old.join("config.json"), "viejo").unwrap();
+        super::adopt(&new);
+        assert_eq!(fs::read_to_string(new.join("config.json")).unwrap(), "viejo");
+        assert!(new.join("capturas/1.json").exists());
+        assert!(!old.exists(), "la carpeta anterior no queda vacía");
+
+        // Lo guardado con el nombre nuevo nunca se pisa, y lo anterior no se borra.
+        fs::create_dir_all(&old).unwrap();
+        fs::write(old.join("config.json"), "otro").unwrap();
+        super::adopt(&new);
+        assert_eq!(fs::read_to_string(new.join("config.json")).unwrap(), "viejo");
+        assert_eq!(fs::read_to_string(old.join("config.json")).unwrap(), "otro");
+        fs::remove_dir_all(&base).unwrap();
+
+        super::adopt(&new);
+        assert!(!new.exists(), "sin nada anterior, no crea nada");
     }
 
     #[test]

@@ -3,8 +3,8 @@
 //! `fixtures/golden.jsonl` guarda, por escenario, la entrada y lo que responde el motor (nació de las pruebas
 //! del motor en TypeScript: tanque contra Jinx fedeada, partidas reales anonimizadas, bans, prioridades…).
 //! Si un cambio de reglas lo mueve a propósito, el fallo dice qué escenario cambió: se revisa y se regraba con
-//! `LCOACH_GOLDEN_WRITE=1`.
-//! `LCOACH_GOLDEN=<archivo>` corre otro archivo con el mismo formato (por ejemplo, capturas propias).
+//! `COACH_GOLDEN_WRITE=1`.
+//! `COACH_GOLDEN=<archivo>` corre otro archivo con el mismo formato (por ejemplo, capturas propias).
 
 use crate::coach::{self, Builds, Catalog, LiveGame, GROUPS, RULES};
 use crate::draft::{self, counters, synergies, Matchups, SelectData};
@@ -63,7 +63,7 @@ fn run(case: &Value, cat: &Catalog) -> Value {
 
 #[test]
 fn same_answers_as_the_recorded_games() {
-    let path = std::env::var("LCOACH_GOLDEN").map_or(fixture("golden.jsonl"), PathBuf::from);
+    let path = std::env::var("COACH_GOLDEN").map_or(fixture("golden.jsonl"), PathBuf::from);
     let cat = catalog();
     let text = fs::read_to_string(&path).unwrap();
     let mut cases: Vec<Value> = text.lines().filter(|l| !l.trim().is_empty()).map(|l| serde_json::from_str(l).unwrap()).collect();
@@ -75,7 +75,7 @@ fn same_answers_as_the_recorded_games() {
             case["out"] = got;
         }
     }
-    if std::env::var_os("LCOACH_GOLDEN_WRITE").is_some() {
+    if std::env::var_os("COACH_GOLDEN_WRITE").is_some() {
         let lines: Vec<String> = cases.iter().map(Value::to_string).collect();
         fs::write(&path, lines.join("\n") + "\n").unwrap();
         return;
@@ -407,12 +407,12 @@ fn reasons_use_the_champion_gender() {
     assert_eq!((reason["champs"][0].as_str(), reason["female"].as_bool()), (Some("Jinx"), Some(true)), "{reason}");
 }
 
-/// Para afinar reglas: muestra el panel de cada captura de una carpeta (las de `%LOCALAPPDATA%\pe.lcoach.app\capturas`).
-/// `LCOACH_REPLAY=<carpeta> cargo test replay -- --ignored --nocapture`
+/// Para afinar reglas: muestra el panel de cada captura de una carpeta (las de `%LOCALAPPDATA%\pe.coach.app\capturas`).
+/// `COACH_REPLAY=<carpeta> cargo test replay -- --ignored --nocapture`
 #[test]
 #[ignore]
 fn replay() {
-    let dir = std::env::var("LCOACH_REPLAY").unwrap();
+    let dir = std::env::var("COACH_REPLAY").unwrap();
     let cat = catalog();
     let b = crate::ddragon::builds().cloned();
     let mut files: Vec<_> = fs::read_dir(&dir).unwrap().map(|e| e.unwrap().path()).collect();

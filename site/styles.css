@@ -352,7 +352,7 @@ kbd {
   box-shadow: 0 24px 48px -16px rgb(0 0 0 / 0.6);
 }
 
-/* El panel de L Coach, como se ve sobre el juego */
+/* El panel de Coach, como se ve sobre el juego */
 .coach {
   padding: 12px 14px;
   border: 1px solid oklch(0.86 0.14 82 / 0.35);

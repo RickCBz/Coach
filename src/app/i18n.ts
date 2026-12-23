@@ -40,18 +40,18 @@ const es = {
     checkFailed: "No se pudo buscar - Reintentar",
     checkUpdate: "Buscar actualización",
     tryTitle: "¿Ya probaste Listo?",
-    tryText: "La app hermana de L Coach: acepta la partida, banea y elige por ti mientras no estás. Gratis y liviana.",
+    tryText: "La app hermana de Coach: acepta la partida, banea y elige por ti mientras no estás. Gratis y liviana.",
     tryButton: "Descargar",
     waiting: "Esperando partida",
     inGame: "En partida",
     donate: "Apoyar",
     donateTitle: "Apoya el proyecto con una donación",
-    lead: "Durante la partida, L Coach mira lo mismo que ves con <kbd>Tab</kbd> y te sugiere ítems para ganarle a lo que arma el enemigo. Tú decides qué comprar.",
+    lead: "Durante la partida, Coach mira lo mismo que ves con <kbd>Tab</kbd> y te sugiere ítems para ganarle a lo que arma el enemigo. Tú decides qué comprar.",
     tips: (hotkey: string) => [
       "Al empezar la partida, el panel muestra tu <b>inicio</b>; luego tu <b>primer ítem</b> y, desde ahí, qué <b>considerar</b> según el enemigo.",
       "Juega con LoL en modo de ventana <b>Sin bordes</b>; en pantalla completa el panel no se ve.",
       `<kbd>${hotkey}</kbd> muestra u oculta el panel.`,
-      "Puedes cerrar esta ventana: L Coach sigue en la bandeja.",
+      "Puedes cerrar esta ventana: Coach sigue en la bandeja.",
     ],
     settings: "Ajustes",
     language: "Idioma",
@@ -65,7 +65,7 @@ const es = {
     saveMove: "Guardar posición",
     moveHint: "Arrastra el panel de ejemplo adonde quieras y guarda.",
     legal:
-      "L Coach no está respaldado por Riot Games y no refleja las opiniones de Riot Games ni de nadie involucrado oficialmente en la producción o gestión de sus propiedades. Riot Games y todas sus propiedades asociadas son marcas comerciales o registradas de Riot Games, Inc.",
+      "Coach no está respaldado por Riot Games y no refleja las opiniones de Riot Games ni de nadie involucrado oficialmente en la producción o gestión de sus propiedades. Riot Games y todas sus propiedades asociadas son marcas comerciales o registradas de Riot Games, Inc.",
   },
 };
 
@@ -112,18 +112,18 @@ const en: Texts = {
     checkFailed: "Couldn't check - Retry",
     checkUpdate: "Check for updates",
     tryTitle: "Have you tried Listo?",
-    tryText: "L Coach's sister app: it accepts the match, bans and picks for you while you're away. Free and lightweight.",
+    tryText: "Coach's sister app: it accepts the match, bans and picks for you while you're away. Free and lightweight.",
     tryButton: "Download",
     waiting: "Waiting for a game",
     inGame: "In game",
     donate: "Support",
     donateTitle: "Support the project with a donation",
-    lead: "During the game, L Coach looks at the same things you see with <kbd>Tab</kbd> and suggests items to beat what the enemy builds. You decide what to buy.",
+    lead: "During the game, Coach looks at the same things you see with <kbd>Tab</kbd> and suggests items to beat what the enemy builds. You decide what to buy.",
     tips: (hotkey: string) => [
       "When the game starts, the panel shows your <b>starting items</b>, then your <b>first item</b> and, from there, what to <b>consider</b> against the enemy.",
       "Play LoL in <b>Borderless</b> window mode; in fullscreen the panel isn't visible.",
       `<kbd>${hotkey}</kbd> shows or hides the panel.`,
-      "You can close this window: L Coach stays in the tray.",
+      "You can close this window: Coach stays in the tray.",
     ],
     settings: "Settings",
     language: "Language",
@@ -137,7 +137,7 @@ const en: Texts = {
     saveMove: "Save position",
     moveHint: "Drag the sample panel wherever you want and save.",
     legal:
-      "L Coach isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.",
+      "Coach isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.",
   },
 };
 
@@ -182,18 +182,18 @@ const pt: Texts = {
     checkFailed: "Falha ao procurar - Tentar de novo",
     checkUpdate: "Procurar atualização",
     tryTitle: "Já experimentou o Listo?",
-    tryText: "O app irmão do L Coach: aceita a partida, bane e escolhe por você enquanto está longe. Grátis e leve.",
+    tryText: "O app irmão do Coach: aceita a partida, bane e escolhe por você enquanto está longe. Grátis e leve.",
     tryButton: "Baixar",
     waiting: "Aguardando partida",
     inGame: "Em partida",
     donate: "Apoiar",
     donateTitle: "Apoie o projeto com uma doação",
-    lead: "Durante a partida, o L Coach olha o mesmo que você vê com <kbd>Tab</kbd> e sugere itens para vencer o que o inimigo monta. Você decide o que comprar.",
+    lead: "Durante a partida, o Coach olha o mesmo que você vê com <kbd>Tab</kbd> e sugere itens para vencer o que o inimigo monta. Você decide o que comprar.",
     tips: (hotkey: string) => [
       "Ao começar a partida, o painel mostra seus <b>itens iniciais</b>, depois seu <b>primeiro item</b> e, a partir daí, o que <b>considerar</b> contra o inimigo.",
       "Jogue o LoL no modo de janela <b>Sem bordas</b>; em tela cheia o painel não aparece.",
       `<kbd>${hotkey}</kbd> mostra ou oculta o painel.`,
-      "Você pode fechar esta janela: o L Coach continua na bandeja.",
+      "Você pode fechar esta janela: o Coach continua na bandeja.",
     ],
     settings: "Configurações",
     language: "Idioma",
@@ -207,7 +207,7 @@ const pt: Texts = {
     saveMove: "Salvar posição",
     moveHint: "Arraste o painel de exemplo para onde quiser e salve.",
     legal:
-      "L Coach não é endossado pela Riot Games e não reflete as opiniões da Riot Games nem de ninguém oficialmente envolvido na produção ou gestão das propriedades da Riot Games. Riot Games e todas as propriedades associadas são marcas comerciais ou registradas da Riot Games, Inc.",
+      "Coach não é endossado pela Riot Games e não reflete as opiniões da Riot Games nem de ninguém oficialmente envolvido na produção ou gestão das propriedades da Riot Games. Riot Games e todas as propriedades associadas são marcas comerciais ou registradas da Riot Games, Inc.",
   },
 };
 
