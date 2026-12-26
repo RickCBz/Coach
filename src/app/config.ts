@@ -9,7 +9,7 @@ export interface Config {
   panel: [number, number] | null;
   /** Campeones por línea (top, jungle, middle, bottom, utility, any), el primero es el principal. */
   pool: Record<string, number[]>;
-  /** Qué pesa más al recomendar en la selección. */
+  /** Qué pesa más al recomendar campeón en la selección e ítems en la partida. */
   priority: Priority;
 }
 

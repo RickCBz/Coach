@@ -48,7 +48,7 @@ pub struct Config {
     pub panel: Option<[f64; 2]>,
     /// Campeones por línea (top, jungle, middle, bottom, utility, any), en orden de preferencia.
     pub pool: HashMap<String, Vec<i64>>,
-    /// Qué pesa más al recomendar: balanced, counter, synergy o comfort (ver draft.ts).
+    /// Qué pesa más al recomendar campeón (draft.rs) e ítems (coach.rs): balanced, counter, synergy o comfort.
     pub priority: String,
 }
 
@@ -167,6 +167,11 @@ fn set_config(app: AppHandle, state: State<Shared>, mut cfg: Config) -> Result<(
     let old = std::mem::replace(&mut *state.cfg.lock().unwrap(), cfg.clone());
     if old.lang != cfg.lang {
         refresh_tray(&app);
+    }
+    if old.priority != cfg.priority {
+        // En plena partida, el enfoque nuevo se ve al momento: ni espera HOLD ni mantiene los ítems del anterior.
+        *state.held.lock().unwrap() = None;
+        state.tips.lock().unwrap().clear();
     }
     refresh(&app);
     Ok(())
@@ -441,7 +446,7 @@ pub fn refresh(app: &AppHandle) {
                 prev.clear(); // Partida nueva, ítems nuevos.
                 return panel::hide();
             };
-            let advice = coach::advise(&g, cat, ddragon::builds(), &prev);
+            let advice = coach::advise(&g, cat, ddragon::builds(), &prev, &cfg.priority);
             *prev = advice.as_ref().map_or(vec![], |a| a.tips.iter().map(|t| t.id.clone()).collect());
             let card = advice.and_then(|a| view::advice(&cfg.lang, &a));
             card.map(|card| hold(&mut st.held.lock().unwrap(), card, coach::my_items(&g), Instant::now()))

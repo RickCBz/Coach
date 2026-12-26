@@ -1,6 +1,6 @@
 //! Lo que muestra el panel, ya en el idioma elegido: el motor da datos y aquí se arman las frases.
 
-use crate::coach::{Advice, Carry, Catalog, Gold, Note, Objective, Player, Reason, StartSet, Threat, Title, WinCondition};
+use crate::coach::{Advice, Carry, Catalog, Gold, Note, Objective, Player, Reason, Room, StartSet, Threat, Tip, Title, WinCondition};
 use crate::draft::{Draft, Why};
 use crate::panel::{Card, Row, Section, Tone};
 
@@ -29,9 +29,30 @@ fn title(lang: &str, t: Title) -> &'static str {
     }
 }
 
-fn share(lang: &str, n: f64) -> String {
+/// «62 % de partidas con Yorick»: cuántos lo arman, no cuánto gana ni algo de esta partida.
+fn share(lang: &str, n: f64, champ: &str) -> String {
     let p = (n * 100.0).round();
-    if lang == "es" || !matches!(lang, "en" | "pt") { format!("{p} %") } else { format!("{p}%") }
+    match lang {
+        "en" => format!("{p}% of {champ} games"),
+        "pt" => format!("{p}% das partidas com {champ}"),
+        _ => format!("{p} % de partidas con {champ}"),
+    }
+}
+
+/// Por qué se sugiere: ya lo está armando, contra quién sirve, con qué ítem mío va o, si no, porque es lo de siempre.
+fn tip_why(lang: &str, t: &Tip, champ: &str) -> String {
+    let against = t.reason.as_ref().map(|r| reason(lang, r));
+    if t.started {
+        let w = pick(lang, "Ya lo estás armando", "You're already building it", "Você já está montando");
+        return against.map_or(w.into(), |r| format!("{w} ({r})"));
+    }
+    let why = against.unwrap_or_else(|| match &t.with {
+        Some(item) => format!("{} {item}", pick(lang, "Va con tu", "Goes with your", "Combina com")),
+        // Lo que casi no arma no es «general».
+        None if t.share.is_some_and(|n| n < 0.1) => pick(lang, "Opción situacional", "Situational pick", "Escolha situacional").into(),
+        None => general(lang).into(),
+    });
+    t.share.map_or(why.clone(), |n| format!("{why} ({})", share(lang, n, champ)))
 }
 
 fn general(lang: &str) -> &'static str {
@@ -184,11 +205,23 @@ pub fn note(lang: &str, n: &Note) -> String {
             }
         }
         Note::NoBoots => pick(lang, "Sin botas te mueves lento: considera unas.", "No boots, you move slowly: consider some.", "Sem botas você anda devagar: considere comprar.").into(),
-        Note::Starter { item } => match lang {
-            "en" => format!("Full inventory: consider selling {item}."),
-            "pt" => format!("Inventário cheio: considere vender {item}."),
-            _ => format!("Inventario lleno: considera vender {item}."),
+        Note::Room { item, next, how } => match (how, lang) {
+            (Room::Use, "en") => format!("Full inventory: use {item} to make room for {next}."),
+            (Room::Use, "pt") => format!("Inventário cheio: use {item} para abrir espaço para {next}."),
+            (Room::Use, _) => format!("Inventario lleno: usa {item} para hacerle sitio a {next}."),
+            (Room::Place, "en") => format!("Full inventory: place {item} to make room for {next}."),
+            (Room::Place, "pt") => format!("Inventário cheio: coloque {item} para abrir espaço para {next}."),
+            (Room::Place, _) => format!("Inventario lleno: coloca {item} para hacerle sitio a {next}."),
+            (Room::Sell, "en") => format!("Full inventory: sell {item} to buy {next}."),
+            (Room::Sell, "pt") => format!("Inventário cheio: venda {item} para comprar {next}."),
+            (Room::Sell, _) => format!("Inventario lleno: vende {item} para comprar {next}."),
         },
+        Note::Swap { item, next, refund } => match lang {
+            "en" => format!("Full build: sell {item} ({refund} gold) and buy {next}."),
+            "pt" => format!("Build completa: venda {item} ({refund} de ouro) e compre {next}."),
+            _ => format!("Build completa: vende {item} ({refund} de oro) y compra {next}."),
+        },
+        Note::Done => pick(lang, "Build completa: ningún cambio te ayuda más por ahora.", "Full build: no swap helps you more for now.", "Build completa: nenhuma troca ajuda mais por enquanto.").into(),
         Note::ControlWard { item } => match lang {
             "en" => format!("No {item}: consider one for vision."),
             "pt" => format!("Sem {item}: considere uma para ter visão."),
@@ -225,21 +258,15 @@ pub fn advice(lang: &str, a: &Advice) -> Option<Card> {
         icons: s.items.iter().map(|i| i.icon.clone()).collect(),
         big: false,
         title: names(s),
-        sub: Some(format!("{} ({})", general(lang), share(lang, s.share))),
+        sub: Some(format!("{} ({})", general(lang), share(lang, s.share, &a.champ))),
     });
     // En «Considera» van por prioridad: 1 es lo que más impacto tiene. «Tu primer ítem» son opciones, sin número.
     let numbered = a.title == Title::Counter;
-    let tips = a.tips.iter().enumerate().map(|(i, t)| {
-        let why = t.reason.as_ref().map_or(general(lang).to_string(), |r| reason(lang, r));
-        Row {
-            icons: vec![t.icon.clone()],
-            big: false,
-            title: if numbered { format!("{}. {}", i + 1, t.name) } else { t.name.clone() },
-            sub: Some(match t.share {
-                Some(n) => format!("{why} ({})", share(lang, n)),
-                None => why,
-            }),
-        }
+    let tips = a.tips.iter().enumerate().map(|(i, t)| Row {
+        icons: vec![t.icon.clone()],
+        big: false,
+        title: if numbered { format!("{}. {}", i + 1, t.name) } else { t.name.clone() },
+        sub: Some(tip_why(lang, t, &a.champ)),
     });
     let rows: Vec<Row> = start.chain(tips).collect();
     // Sin ítems que mostrar, la primera sección hace de título.
@@ -327,7 +354,7 @@ pub fn sample(lang: &str, cat: Option<&Catalog>) -> Card {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::coach::{Carry, ItemRef, Mixed, Note, Objective, Player, Tip, WinCondition};
+    use crate::coach::{Carry, ItemRef, Mixed, Note, Objective, Player, WinCondition};
 
     fn r(threat: Threat, champ: &str, fed: bool) -> Reason {
         Reason { threat, champs: vec![champ.into()], fed, female: false, mixed: None }
@@ -355,18 +382,18 @@ mod tests {
 
     #[test]
     fn counter_tips_are_numbered_by_priority() {
-        let tip = |id: &str, name: &str| Tip { id: id.into(), name: name.into(), icon: String::new(), reason: None, share: Some(0.5) };
-        let a = Advice { title: Title::Counter, start: vec![], tips: vec![tip("3006", "Grebas del Berserker"), tip("6673", "Filo Inmortal")], gold: None, win: None, notes: vec![] };
+        let tip = |id: &str, name: &str| Tip { id: id.into(), name: name.into(), icon: String::new(), reason: None, share: Some(0.5), with: None, started: false };
+        let a = Advice { champ: "Yone".into(), title: Title::Counter, start: vec![], tips: vec![tip("3006", "Grebas del Berserker"), tip("6673", "Filo Inmortal")], gold: None, win: None, notes: vec![] };
         let titles: Vec<String> = advice("es", &a).unwrap().rows.into_iter().map(|r| r.title).collect();
         assert_eq!(titles, ["1. Grebas del Berserker", "2. Filo Inmortal"]);
         // «Tu primer ítem» son opciones, no un orden: sin números.
-        let first = Advice { title: Title::First, ..a };
+        let first = Advice { champ: "Yone".into(), title: Title::First, ..a };
         assert_eq!(advice("es", &first).unwrap().rows[0].title, "Grebas del Berserker");
     }
 
     #[test]
     fn gold_line_lights_up_when_it_is_enough() {
-        let tone = |g: Gold| advice("es", &Advice { title: Title::Counter, start: vec![], tips: vec![], gold: Some(g), win: None, notes: vec![Note::NoBoots] }).unwrap().tone;
+        let tone = |g: Gold| advice("es", &Advice { champ: "Yone".into(), title: Title::Counter, start: vec![], tips: vec![], gold: Some(g), win: None, notes: vec![Note::NoBoots] }).unwrap().tone;
         assert_eq!(tone(Gold::Ready { item: "X".into(), gold: 3000.0 }), Tone::Ready);
         assert_eq!(tone(Gold::Next { part: "Y".into(), item: "X".into(), gold: 900.0 }), Tone::Near);
         assert_eq!(tone(Gold::Short { item: "X".into(), gold: 100.0, need: 3000.0 }), Tone::Muted);
@@ -381,7 +408,12 @@ mod tests {
         assert_eq!(note("es", &Note::AntiHeal { count: 2 }), "Tienen 2 cortacuras: más curación te rinde menos.");
         let boots = Note::Boots { have: "Punteras".into(), better: "Botas de Mercurio".into(), magic: true };
         assert_eq!(note("en", &boots), "Their damage is almost all magic: Botas de Mercurio beat Punteras.");
-        let a = Advice { title: Title::Counter, start: vec![], tips: vec![], gold: None, win: None, notes: vec![Note::NoBoots] };
+        let room = |how| Note::Room { item: "Poción de Vida".into(), next: "Filo del Infinito".into(), how };
+        assert_eq!(note("es", &room(Room::Use)), "Inventario lleno: usa Poción de Vida para hacerle sitio a Filo del Infinito.");
+        assert_eq!(note("es", &room(Room::Sell)), "Inventario lleno: vende Poción de Vida para comprar Filo del Infinito.");
+        let swap = Note::Swap { item: "Cota de Espinas".into(), next: "Presagio de Randuin".into(), refund: 1715.0 };
+        assert_eq!(note("es", &swap), "Build completa: vende Cota de Espinas (1715 de oro) y compra Presagio de Randuin.");
+        let a = Advice { champ: "Yone".into(), title: Title::Counter, start: vec![], tips: vec![], gold: None, win: None, notes: vec![Note::NoBoots] };
         let card = advice("es", &a).unwrap();
         assert_eq!((card.head.as_str(), card.sections[0].lines[0].as_str()), ("Tips", "Sin botas te mueves lento: considera unas."));
     }
@@ -424,6 +456,7 @@ mod tests {
     fn start_items_have_names_and_a_reason() {
         let item = |id: &str, name: &str| ItemRef { id: id.into(), name: name.into(), icon: format!("{id}.png") };
         let a = Advice {
+            champ: "Yone".into(),
             title: Title::Start,
             start: vec![StartSet { items: vec![item("1056", "Anillo de Doran"), item("2003", "Poción de Vida"), item("2003", "Poción de Vida")], share: 0.62 }],
             tips: vec![],
@@ -433,23 +466,40 @@ mod tests {
         };
         let card = advice("es", &a).unwrap();
         assert_eq!(card.rows[0].title, "Anillo de Doran + Poción de Vida ×2");
-        assert_eq!(card.rows[0].sub.as_deref(), Some("Elección general (62 %)"));
+        assert_eq!(card.rows[0].sub.as_deref(), Some("Elección general (62 % de partidas con Yone)"));
+        let rare = Tip { id: "6333".into(), name: "Danza de la Muerte".into(), icon: "6333.png".into(), reason: None, share: Some(0.05), with: None, started: false };
+        assert_eq!(tip_why("es", &rare, "Yorick"), "Opción situacional (5 % de partidas con Yorick)");
         assert_eq!(card.rows[0].icons.len(), 3);
     }
 
     #[test]
     fn first_item_without_reason_says_general_and_share() {
-        let tip = Tip { id: "6672".into(), name: "Matakrakens".into(), icon: String::new(), reason: None, share: Some(0.45) };
-        let a = Advice { title: Title::First, start: vec![], tips: vec![tip], gold: Some(Gold::Next { part: "Arco".into(), item: "Matakrakens".into(), gold: 1250.0 }), win: None, notes: vec![] };
+        let tip = Tip { id: "6672".into(), name: "Matakrakens".into(), icon: String::new(), reason: None, share: Some(0.45), with: None, started: false };
+        let a = Advice { champ: "Yone".into(), title: Title::First, start: vec![], tips: vec![tip], gold: Some(Gold::Next { part: "Arco".into(), item: "Matakrakens".into(), gold: 1250.0 }), win: None, notes: vec![] };
         let card = advice("en", &a).unwrap();
         assert_eq!(card.head, "Your first item");
-        assert_eq!(card.rows[0].sub.as_deref(), Some("Most common choice (45%)"));
+        assert_eq!(card.rows[0].sub.as_deref(), Some("Most common choice (45% of Yone games)"));
         assert_eq!(card.foot.as_deref(), Some("With your gold (1250): Arco → Matakrakens"));
     }
 
     #[test]
+    fn tips_say_why_they_go_with_my_build() {
+        let r = Reason { threat: Threat::Healing, champs: vec!["Sett".into()], fed: false, female: false, mixed: None };
+        let sub = |lang: &str, reason: Option<Reason>, with: Option<&str>, started: bool| {
+            let tip = Tip { id: "3033".into(), name: "X".into(), icon: String::new(), reason, share: None, with: with.map(Into::into), started };
+            let a = Advice { champ: "Yone".into(), title: Title::Counter, start: vec![], tips: vec![tip], gold: None, win: None, notes: vec![] };
+            advice(lang, &a).unwrap().rows.remove(0).sub.unwrap()
+        };
+        assert_eq!(sub("es", None, Some("Cicloespada Voltaica"), false), "Va con tu Cicloespada Voltaica");
+        assert_eq!(sub("en", None, Some("Voltaic Cyclosword"), false), "Goes with your Voltaic Cyclosword");
+        assert_eq!(sub("es", None, None, true), "Ya lo estás armando");
+        assert_eq!(sub("es", Some(r.clone()), None, true), "Ya lo estás armando (Sett se cura mucho)");
+        assert_eq!(sub("es", Some(r), None, false), "Sett se cura mucho");
+    }
+
+    #[test]
     fn empty_advice_shows_nothing() {
-        assert!(advice("es", &Advice { title: Title::Counter, start: vec![], tips: vec![], gold: None, win: None, notes: vec![] }).is_none());
+        assert!(advice("es", &Advice { champ: "Yone".into(), title: Title::Counter, start: vec![], tips: vec![], gold: None, win: None, notes: vec![] }).is_none());
     }
 
     #[test]

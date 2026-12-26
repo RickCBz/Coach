@@ -2,6 +2,26 @@
 
 Lo que cambió en cada versión de Coach. Cada sección es el texto del release en GitHub: el workflow de releases la copia de aquí y falla si falta la de la versión que se publica.
 
+## [Sin publicar]
+
+Al publicar, renombra esta sección a la versión nueva.
+
+### Cambiado
+- «Considera» va con la build que llevas, no solo con lo que más arma tu campeón. Mira qué ítems juntan los jugadores de tu clase: a un Yorick de letalidad ya no le pide la Fuerza de la Trinidad, sino ítems como Filo de la Noche o Rompebastiones, y dice con cuál de los tuyos va («Va con tu Cicloespada Voltaica»).
+- Un enemigo fedeado cuenta siempre, aunque tú vayas muy por delante del resto: pesa al menos la mitad de todo su equipo.
+- Si puntúan parecido, sugiere ítems contra amenazas distintas (daño físico y curación) antes que dos contra lo mismo.
+- Los porcentajes dicen de qué son: «Elección general (62 % de partidas con Yorick)» es cuántas veces lo arman en Challenger y Grandmaster, no cuánto gana.
+
+### Agregado
+- La «Prioridad» de «Opciones» también vale en la partida, y puedes cambiarla mientras juegas: «Equilibrado» mezcla enemigo y build, «Hacer counter» pone todo contra el enemigo y «Tu principal» pone primero lo que va con tu build.
+- **Inventario lleno:** dice qué soltar para comprar lo siguiente: usar una poción, vender el Doran, colocar el Centinela o vender el componente que no te sirve. Antes solo avisaba del Doran, desde el minuto 20 y con todo lo demás terminado.
+- **Build completa:** dice qué ítem vender y cuál comprar en su lugar si te ayuda claramente más en esta partida, y cuánto oro te falta contando lo que devuelve la venta. Si ningún cambio vale la pena, también lo dice.
+- «Ya lo estás armando»: si ya pagaste el 60 % o más de un ítem en componentes, va antes que el resto.
+
+### Arreglado
+- El tipo de daño de tu campeón sale de lo que de verdad arma: a Qiyana la tomaba por mágica, y a Locke, Gwen y Seraphine por físicos, hasta que compraban su primer ítem de daño.
+- El aviso de inventario lleno podía pedirle a un soporte que vendiera su ítem de soporte (Oposición Celestial, Canción de Sangre…).
+
 ## [0.1.5] - 2026-12-23
 
 ### Cambiado

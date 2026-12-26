@@ -45,5 +45,13 @@ export interface Builds {
   champs: Record<string, Record<string, RoleBuild>>;
 }
 
+/** Los jugadores de una clase: cuántos son, cuántos armaron cada ítem completo y qué ítems van juntos. */
+export interface Together {
+  games: number;
+  items: Record<string, number>;
+  /** Par («menor-mayor») → cuánto más se arman juntos que por azar: 1 da igual, 0.2 casi nunca. Sin par, 1. */
+  lift: Record<string, number>;
+}
+
 /** Rol de Match-V5 → campeón → rival de línea → [partidas, victorias]. */
 export type Matchups = Record<string, Record<string, Record<string, [number, number]>>>;

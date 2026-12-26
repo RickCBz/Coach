@@ -2,7 +2,7 @@
 // Uso, una vez por parche: definir RIOT_API_KEY (clave de developer.riotgames.com) y correr `npm run stats`.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import type { DdItem } from "./items.ts";
-import { aggregate, keepPatches, matchups, picksFromMatch, type Picks } from "./builds.ts";
+import { aggregate, keepPatches, matchups, picksFromMatch, together, type Picks } from "./builds.ts";
 
 const KEY = process.env["RIOT_API_KEY"];
 if (!KEY) {
@@ -59,6 +59,8 @@ const dd = "https://ddragon.leagueoflegends.com";
 const version: string = (await (await fetch(`${dd}/api/versions.json`)).json())[0];
 const patch = version.split(".").slice(0, 2).join(".");
 const items: Record<string, DdItem> = (await (await fetch(`${dd}/cdn/${version}/data/en_US/item.json`)).json()).data;
+const champions: Record<string, { tags: string[] }> = (await (await fetch(`${dd}/cdn/${version}/data/en_US/champion.json`)).json()).data;
+const classes = Object.fromEntries(Object.entries(champions).map(([id, c]) => [id.toLowerCase(), c.tags[0]]));
 console.log(`Parche ${patch}: juntando hasta ${TARGET} partidas de Challenger y Grandmaster…`);
 
 const prev = existsSync(CACHE) ? JSON.parse(readFileSync(CACHE, "utf8")) : null;
@@ -69,7 +71,7 @@ const done = new Set<string>(resume ? prev.done : []); // jugadores ya recorrido
 let games: number = resume ? prev.games : 0;
 if (resume) console.log(`Retomando: ${games} partidas ya juntadas`);
 const save = () => {
-  writeFileSync(OUT, JSON.stringify(aggregate(picks, patch)));
+  writeFileSync(OUT, JSON.stringify({ ...aggregate(picks, patch), together: together(picks, classes) }));
   mkdirSync(new URL(".", CACHE), { recursive: true });
   writeFileSync(CACHE, JSON.stringify({ patch, games, picks, seen: [...seen], done: [...done] }));
 };

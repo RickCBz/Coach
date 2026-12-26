@@ -12,18 +12,24 @@ Es la app hermana de [Listo](https://github.com/RickCBz/Listo).
 4. El panel muestra tu inicio, luego tu primer ítem y, desde ahí, qué considerar según lo que arma el enemigo: 3 ítems numerados del más importante al menos.
    - **1, si no tienes botas:** las que más arma tu campeón (Yone, Grebas del Berserker) o, si el enemigo pide otras que tu campeón también arma, esas, con el motivo.
    - **Hasta el minuto 14** pesa más tu rival de línea; después, todo el equipo enemigo. Contra 3 o más campeones con mucho control (Leona, Nautilus, Lissandra…) sugiere tenacidad, como las Botas de Mercurio, y dice quiénes.
-   - **Después, el núcleo que te falta:** lo que tu campeón arma en la mitad o más de sus partidas (Yone, Filo del Infinito). Luego lo que contrarresta, solo entre lo que tu campeón arma: un ítem que solo suma armadura o RM (Jak'Sho) necesita que lo arme en 1 de cada 10 partidas; uno de efecto puntual (antisanación, tenacidad) entra aunque lo arme poco.
-   - **Lo que falta** hasta tres es lo que más arma tu campeón. Un ítem que ya se mostraba se queda en su lugar salvo que otro lo supere con claridad.
+   - **Lo que ya empezaste:** con el 60 % o más de un ítem pagado en componentes, va antes que el resto («Ya lo estás armando»).
+   - **El núcleo que te falta:** lo que tu campeón arma en la mitad o más de sus partidas (Yone, Filo del Infinito), si no choca con lo que ya llevas. A un Yorick con Cicloespada Voltaica no le pide la Fuerza de la Trinidad.
+   - **Dos contra el enemigo:** un enemigo fedeado pesa al menos la mitad de todo su equipo. Solo entra lo que tu campeón arma o lo que va con tu build: un ítem que solo suma armadura o RM (Jak'Sho) necesita que lo arme en 1 de cada 10 partidas; uno de efecto puntual (antisanación, tenacidad) entra aunque lo arme poco.
+   - **Lo que falta** hasta tres va con tu build («Va con tu Cicloespada Voltaica»): lo que más arma tu campeón, según qué ítems juntan los jugadores de su clase con los que ya tienes. Un ítem que ya se mostraba se queda en su lugar salvo que otro lo supere con claridad.
+   - **La prioridad** (en «Opciones») cambia ese orden, también en plena partida: *Hacer counter* pone todo contra el enemigo, aunque tu campeón lo arme poco; *Tu principal* pone primero lo que va con tu build; *Sinergia con tu equipo* es igual que *Equilibrado*.
+   - **«62 % de partidas con Yorick»** es cuántas veces lo arman los jugadores de Challenger y Grandmaster, no cuánto gana.
    - **Solo lo que la tienda te deja comprar:** nada del grupo de un ítem que ya tienes (con la Fuerza de la Trinidad, no el Guantelete del Hijo del Hielo), y los tres se pueden tener juntos (nunca Cuchilla Oscura y Recordatorio Mortal a la vez).
    - Los motivos usan el género del campeón: «Jinx está fedeada».
 
    Debajo van:
    - **Win condition:** siempre hay una en cada equipo. Es el que va por delante; si nadie, el que mejor escala; si tampoco, el que más oro lleva en ítems. En tu equipo puede ser «Tú eres la win condition». La del enemigo cuenta los objetivos que mató.
-   - **Tips:** avisos sobre lo que ya llevas, como un ítem que tu campeón no arma, curación contra cortacuras, botas que no encajan, el inventario lleno con un Doran o la falta de un Centinela de Control.
+   - **Tips:** avisos sobre lo que ya llevas, como un ítem que tu campeón no arma, curación contra cortacuras, botas que no encajan o la falta de un Centinela de Control.
+   - **Inventario lleno:** qué soltar para que entre lo siguiente, del que menos cuesta al que más: usar una poción o un elixir, vender el ítem inicial (Doran), colocar el Centinela de Control o vender un componente que no va a nada de lo que sugiere. Si lo siguiente se arma con algo que ya tienes, no dice nada: al comprarlo se libera la casilla.
+   - **Build completa:** «Vende X y compra Y», si contra este equipo algún ítem te sirve al menos el doble que uno de los tuyos, o si llevas uno que tu campeón no arma. Cambia daño por daño y defensa por defensa, y nunca vende el núcleo de tu campeón ni lo que ya acumuló (Robaalmas de Mejai, Corazón de Acero, Muramaná…). El oro descuenta lo que te devuelve la tienda. Si nada te ayuda más, lo dice.
    - **La línea de oro:** se pone dorada oscura cuando te alcanza para un componente y dorada brillante cuando te alcanza el ítem completo.
 
    Para que alcances a leerlo, el panel cambia como mucho cada 10 segundos. El oro va al día. Si compras o vendes algo, o si ya te alcanza para un ítem, cambia al toque.
-5. En la pestaña «Opciones» de la ventana «Abrir» eliges la prioridad de la selección, el idioma (español, inglés o portugués), la opacidad del panel (50 % al inicio) y dónde va: «Mover panel» muestra un ejemplo que arrastras adonde quieras. «Restablecer» vuelve la opacidad, la posición y la prioridad a las de fábrica, sin tocar tu pool ni el idioma.
+5. En la pestaña «Opciones» de la ventana «Abrir» eliges la prioridad (en la selección y en la partida), el idioma (español, inglés o portugués), la opacidad del panel (50 % al inicio) y dónde va: «Mover panel» muestra un ejemplo que arrastras adonde quieras. «Restablecer» vuelve la opacidad, la posición y la prioridad a las de fábrica, sin tocar tu pool ni el idioma.
 
 ### Champion pool y la selección de campeones
 
@@ -36,7 +42,7 @@ En la selección de campeones, cuando te toca elegir, el panel recomienda el mej
 - **Contra quién:** cada rival pesa según cuánto juega en tu línea (lo dicen las estadísticas del parche). Suma si tu campeón lo contrarresta en la tabla de [counters.json](src-tauri/data/counters.json) o si le gana en las partidas de Challenger y Grandmaster (con 30 o más). Resta si el rival contrarresta a tu campeón.
 - **Con quién:** suma si combina con un aliado ya fijado ([synergies.json](src-tauri/data/synergies.json)) o si tu equipo va casi todo con un solo tipo de daño y tu campeón aporta el otro.
 - **Sin nada de eso** (por ejemplo, si eliges primero): tu principal.
-- **Prioridad** (en «Opciones») cambia qué pesa más: *Equilibrado* (todo lo anterior), *Hacer counter* (ganarle a tu rival de línea), *Sinergia con tu equipo* (combinar con tus aliados y equilibrar el daño) o *Tu principal (salvo counter)* (tu primero de la línea, salvo que el rival lo contrarreste).
+- **Prioridad** (en «Opciones») cambia qué campeón pesa más: *Equilibrado* (todo lo anterior), *Hacer counter* (ganarle a tu rival de línea), *Sinergia con tu equipo* (combinar con tus aliados y equilibrar el daño) o *Tu principal (salvo counter)* (tu primero de la línea, salvo que el rival lo contrarreste).
 - **Si te toca banear:** los que contrarrestan a los primeros de tu línea, y si no hay ninguno conocido, los más jugados de tu línea. Nunca un campeón de tu pool.
 
 No recomienda lo que ya está fijado, baneado o marcado por un aliado, ni campeones que no tienes. En ARAM no hay turnos y el panel no muestra nada.
