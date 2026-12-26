@@ -2,9 +2,7 @@
 
 Lo que cambió en cada versión de Coach. Cada sección es el texto del release en GitHub: el workflow de releases la copia de aquí y falla si falta la de la versión que se publica.
 
-## [Sin publicar]
-
-Al publicar, renombra esta sección a la versión nueva.
+## [0.1.6] - 2026-12-26
 
 ### Cambiado
 - «Considera» va con la build que llevas, no solo con lo que más arma tu campeón. Mira qué ítems juntan los jugadores de tu clase: a un Yorick de letalidad ya no le pide la Fuerza de la Trinidad, sino ítems como Filo de la Noche o Rompebastiones, y dice con cuál de los tuyos va («Va con tu Cicloespada Voltaica»).
