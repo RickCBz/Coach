@@ -2,7 +2,7 @@
 
 Lo que cambió en cada versión de Coach. Cada sección es el texto del release en GitHub: el workflow de releases la copia de aquí y falla si falta la de la versión que se publica.
 
-## [Sin publicar]
+## [0.1.7] - 2026-12-27
 
 ### Cambiado
 - Lo que se compra y lo que se vende sale de tu partida. Coach cuenta la armadura, la resistencia mágica y la vida que ya tienes: con 300 de armadura, más armadura casi no ayuda. También cuenta quién te está matando, y lo dice: «Daño mágico: Viktor, Tahm Kench (Viktor te mató 5 veces)». Los porcentajes de Challenger y Grandmaster quedan solo para el inicio y el primer ítem.
