@@ -221,8 +221,8 @@ fn always_suggests_items_after_the_first_one() {
     // Partida real: Yorick con Fuerza de la Trinidad; nada pasaba el filtro de amenazas y el panel quedaba sin ítems.
     let a = coach::advise(&real("yorick-min09-2.json"), &catalog(), crate::ddragon::builds(), &[], "balanced").unwrap();
     assert!(!a.tips.is_empty(), "sin ítems que sugerir");
-    // Lo que más arma su campeón, con cuántas partidas lo arman.
-    assert!(a.tips.iter().all(|t| t.reason.is_none() && t.share.is_some_and(|s| s > 0.0)));
+    // Cada uno con su motivo de esta partida; las estadísticas quedan para el inicio.
+    assert!(a.tips.iter().all(|t| t.share.is_none() && (t.reason.is_some() || t.with.is_some() || t.gives.is_some())), "{:?}", a.tips);
 }
 
 #[test]
@@ -258,7 +258,12 @@ fn tips_about_what_i_carry() {
     }
     let item = |id: i64| LiveItem { item_id: id };
 
-    // Tal cual: jungla sin Centinela de Control desde el minuto 10.
+    // Tal cual: jungla sin Centinela de Control desde el minuto 10. En esta partida hay 4 enemigos muertos (ver
+    // `a_dead_rival_is_time_to_recall_or_to_push`).
+    let mut base = base;
+    for p in &mut base.all_players {
+        (p.is_dead, p.respawn_timer) = (false, 0.0);
+    }
     assert_eq!(notes(&base), [Note::ControlWard { item: "Centinela de Control".into() }]);
 
     // Rabadon en Bel'Veth: su daño es físico y no lo arma nunca.
@@ -312,10 +317,10 @@ fn yone_without_boots() -> LiveGame {
 fn boots_are_the_ones_my_champion_builds() {
     let g = yone_without_boots();
     let a = coach::advise(&g, &catalog(), crate::ddragon::builds(), &[], "balanced").unwrap();
-    // Yone arma Grebas del Berserker en casi todas sus partidas: van primero, con cuántas partidas las arman.
+    // Yone arma Grebas del Berserker en casi todas sus partidas: van primero.
     // Las Punteras de Acero (menos del 2 % de sus partidas) no aparecen.
     assert_eq!(a.tips[0].id, "3006", "{:?}", a.tips);
-    assert!(a.tips[0].share.is_some_and(|s| s > 0.9));
+    assert_eq!(a.tips[0].gives, Some(coach::Gives::Speed));
     assert!(!a.tips.iter().any(|t| t.id == "3047"), "{:?}", a.tips);
     // Siempre tres, del más importante al menos.
     assert_eq!(a.tips.len(), 3);
@@ -406,12 +411,14 @@ fn replay() {
     files.sort();
     // Lo que mostraba el minuto anterior de la misma partida (los archivos son <partida>-min-NN.json).
     let (mut game, mut prev): (String, Vec<String>) = (String::new(), vec![]);
+    let mut last: Option<LiveGame> = None;
     for f in files {
-        let g: LiveGame = serde_json::from_str(&fs::read_to_string(&f).unwrap()).unwrap();
+        let mut g: LiveGame = serde_json::from_str(&fs::read_to_string(&f).unwrap()).unwrap();
         let id = f.file_name().unwrap().to_string_lossy().split('-').next().unwrap_or("").to_string();
         if id != game {
-            (game, prev) = (id, vec![]);
+            (game, prev, last) = (id, vec![], None);
         }
+        coach::follow(last.as_ref(), &mut g);
         let a = coach::advise(&g, &cat, b.as_ref(), &prev, &focus);
         prev = a.as_ref().map_or(vec![], |a| a.tips.iter().map(|t| t.id.clone()).collect());
         let card = a.as_ref().and_then(|a| crate::view::advice("es", a));
@@ -421,6 +428,7 @@ fn replay() {
             for sec in c.sections { println!("  [{}] {}", sec.head, sec.lines.join(" / ")); }
             if let Some(foot) = c.foot { println!("  > {foot}"); }
         }
+        last = Some(g);
     }
 }
 
@@ -605,13 +613,20 @@ fn a_full_inventory_says_what_to_let_go() {
     ] {
         let ids: Vec<i64> = [3009, 6699].iter().chain(rest).copied().collect();
         let a = yorick_with("balanced", &ids);
-        // Para el primer consejo o, si el oro solo da para una parte, para esa parte.
-        let next = match &a.gold {
-            Some(coach::Gold::Next { part, .. }) => part,
-            _ => &a.tips[0].name,
-        };
-        assert_eq!(room(&a), Some((item, next.as_str(), how)), "{a:?}");
+        // Para el primer consejo o la parte que alcanza con el oro y lo que devuelve la venta.
+        let next = room(&a).map(|r| r.1.to_string());
+        assert_eq!(room(&a), next.as_deref().map(|n| (item, n, how)), "{a:?}");
+        assert!(next.is_some(), "{a:?}");
     }
+    // Sin oro para nada mejor, se queda con lo que tiene.
+    let mut poor = real("yorick-letalidad-min26.json");
+    me_as(&mut poor, "Yorick").items = [3009, 6699, 1055, 3110, 6694, 3161].map(|item_id| coach::LiveItem { item_id }).into();
+    let sells = |g: &mut LiveGame, gold: f64| {
+        g.active_player.as_mut().unwrap().current_gold = gold;
+        room(&coach::advise(g, &catalog(), crate::ddragon::builds(), &[], "balanced").unwrap()).map(|r| r.0.to_string())
+    };
+    assert_eq!(sells(&mut poor, 100.0), None);
+    assert_eq!(sells(&mut poor, 3000.0), Some("Espada de Doran".into()));
     // Con una casilla libre no hay nada que soltar.
     assert_eq!(room(&yorick_with("balanced", &[3009, 6699, 6694, 3161, 1055])), None);
     // Antes del primer ítem también.
@@ -625,13 +640,16 @@ fn what_uses_my_components_makes_its_own_room() {
     let part = |id: &str| cat.item(id).unwrap().from.as_ref().unwrap()[0].parse::<i64>().unwrap();
     let full = [3009, 6699, 6694, 3161, 1055];
     // El primer consejo se arma con un componente que ya tengo: al comprarlo entero se libera su casilla.
-    let first = yorick_with("balanced", &full).tips[0].id.clone();
     let mut g = real("yorick-letalidad-min26.json");
     g.active_player.as_mut().unwrap().current_gold = 5000.0;
-    me_as(&mut g, "Yorick").items = full.iter().chain(&[part(&first)]).map(|&item_id| coach::LiveItem { item_id }).collect();
     let advise = |g: &LiveGame| coach::advise(g, &cat, crate::ddragon::builds(), &[], "balanced").unwrap();
-    let a = advise(&g);
-    assert_eq!((a.tips[0].id.as_str(), room(&a)), (first.as_str(), None), "{a:?}");
+    // El componente también cuenta en mi build: se prueba con el consejo que sigue primero al tenerlo.
+    let a = yorick_with("balanced", &full).tips.iter().find_map(|t| {
+        me_as(&mut g, "Yorick").items = full.iter().chain(&[part(&t.id)]).map(|&item_id| coach::LiveItem { item_id }).collect();
+        Some(advise(&g)).filter(|a| a.tips[0].id == t.id)
+    });
+    let a = a.expect("algún consejo sigue primero");
+    assert_eq!(room(&a), None, "{a:?}");
     // Si el oro solo da para otro componente, ese sí necesita una casilla.
     g.active_player.as_mut().unwrap().current_gold = 1000.0;
     let a = advise(&g);
@@ -711,18 +729,22 @@ fn finished(i: usize, champ: &str, ids: &[i64], cat: &Catalog) {
         // Lo que vende lo tengo y no es mi núcleo; lo que compra es el único consejo y cabe con el resto.
         Some((item, next)) => {
             let sold = ids.iter().copied().find(|&id| name(id) == item).unwrap();
-            let share = role.items.iter().find(|o| o.items[0] == sold).unwrap().games / role.games;
-            assert!(share < 0.7, "{champ}: vende {item} ({share})");
+            // Las botas también, pero no las de quien pelea de lejos.
+            match role.items.iter().find(|o| o.items[0] == sold) {
+                Some(o) => assert!(o.games / role.games < 0.7, "{champ}: vende {item}"),
+                None => assert!(coach::is_boots(cat.item(&sold.to_string())) && !coach::ranged(cat.champs.iter().find(|c| c.id.eq_ignore_ascii_case(champ))), "{champ}: vende {item}"),
+            }
             assert_eq!((a.tips.len(), a.tips[0].name.as_str()), (1, next), "{champ}");
             let buy: u64 = a.tips[0].id.parse().unwrap();
             assert!(!GROUPS.iter().any(|g| g.contains(&buy) && ids.iter().any(|&x| x != sold && g.contains(&(x as u64)))), "{champ}: {next}");
         }
-        None => assert!(a.tips.is_empty() && a.gold.is_none() && a.notes.contains(&coach::Note::Done), "{champ}: {a:?}"),
+        // Sin nada mejor: un elixir si sobra oro.
+        None => assert!(a.tips.is_empty() && a.gold.is_none() && a.notes.iter().any(|n| matches!(n, coach::Note::Done | coach::Note::Elixir { .. })), "{champ}: {a:?}"),
     }
     assert!(room(&a).is_none());
     // Con un ítem que no le sirve en vez del quinto, ese es el que se vende.
-    let ap = cat.champs.iter().find(|c| c.id.eq_ignore_ascii_case(champ)).unwrap().info.magic > 6.0;
-    let wrong = if ap { 6676 } else { 3089 };
+    let sum = |k: &str| ids.iter().map(|id| cat.item(&id.to_string()).unwrap().stat(k)).sum::<f64>();
+    let wrong = if sum("FlatMagicDamageMod") > sum("FlatPhysicalDamageMod") { 6676 } else { 3089 };
     if ids.contains(&wrong) || role.items.iter().any(|o| o.items[0] == wrong) {
         return;
     }
@@ -758,4 +780,266 @@ fn a_swap_counts_what_the_shop_gives_back() {
     let item = a.tips[0].name.clone();
     assert_eq!(a.gold, Some(coach::Gold::Short { item: item.clone(), gold: 0.0, need }));
     assert_eq!(gold(need).gold, Some(coach::Gold::Ready { item, gold: need }));
+}
+
+// --- Lo que pide esta partida (Cho'Gath top contra Viktor 14/10, partida real anonimizada) ---
+
+fn in_game(file: &str, champ: &str, change: impl FnOnce(&mut LiveGame)) -> coach::Advice {
+    let mut g = real(file);
+    me_as(&mut g, champ);
+    change(&mut g);
+    coach::advise(&g, &catalog(), crate::ddragon::builds(), &[], "balanced").unwrap()
+}
+
+#[test]
+fn a_swap_looks_at_what_i_lack() {
+    // 301 de armadura, 112 de RM y Viktor me mató 5 veces: pedía vender mi único ítem de RM por más armadura.
+    let cat = catalog();
+    let a = in_game("chogath-min43.json", "Cho'Gath", |_| {});
+    let (old, new) = swapped(&a).unwrap_or_else(|| panic!("{a:?}"));
+    assert_eq!(old, "Punteras de Acero Revestidas");
+    let next = cat.item(&a.tips[0].id).unwrap();
+    assert!(next.name == new && next.stats.contains_key("FlatSpellBlockMod"), "{a:?}");
+}
+
+#[test]
+fn nothing_is_sold_without_gold_for_something_better() {
+    // 374 de oro: vender la Sortija de Doran solo quita vida y daño.
+    let a = in_game("chogath-min33.json", "Cho'Gath", |_| {});
+    assert_eq!(room(&a), None, "{a:?}");
+}
+
+#[test]
+fn the_quest_slot_is_not_shown_by_the_game() {
+    // Las botas del tirador y los centinelas del soporte van a la casilla de la misión y dejan de verse.
+    let cat = catalog();
+    let a = in_game("chogath-min33.json", "Kai'Sa", |_| {});
+    assert!(!a.tips.iter().any(|t| coach::is_boots(cat.item(&t.id))) && !a.notes.contains(&coach::Note::NoBoots), "{a:?}");
+    let a = in_game("chogath-min33.json", "Morgana", |_| {});
+    assert!(!a.notes.iter().any(|n| matches!(n, coach::Note::ControlWard { .. })), "{a:?}");
+}
+
+/// Los ítems de la fixture con otros ítems míos y sin mis números: salen del campeón, su nivel y sus ítems.
+fn with_items(champ: &str, ids: &[i64]) -> impl FnOnce(&mut LiveGame) {
+    let (champ, items) = (champ.to_string(), ids.iter().map(|&item_id| coach::LiveItem { item_id }).collect::<Vec<_>>());
+    move |g| {
+        g.active_player.as_mut().unwrap().champion_stats = None;
+        me_as(g, &champ).items = items;
+    }
+}
+
+#[test]
+fn boots_go_last_and_only_where_they_can() {
+    // Con cinco ítems de armadura y RM, el mismo tanque puede cambiar las botas en top; en mid no (mejoraron con su misión).
+    let full = [3143, 3075, 3065, 6665, 3068, 3047];
+    let sold = |pos: &str, champ: &str, ids: &[i64]| {
+        let a = in_game("chogath-min43.json", "Cho'Gath", |g| {
+            swap(g, "Cho'Gath", champ);
+            with_items(champ, ids)(g);
+            me_as(g, champ).position = Some(pos.into());
+        });
+        swapped(&a).map(|s| s.0.to_string())
+    };
+    let boots = Some("Punteras de Acero Revestidas".to_string());
+    assert_eq!(sold("TOP", "Malphite", &full), boots);
+    assert_ne!(sold("MIDDLE", "Malphite", &full), boots);
+    // Singed vive de correr y Teemo pelea de lejos: se quedan con ellas.
+    assert_ne!(sold("TOP", "Singed", &full), boots);
+    assert_ne!(sold("TOP", "Teemo", &full), boots);
+}
+
+#[test]
+fn spare_gold_becomes_an_elixir() {
+    use coach::{Elixir, Note};
+    let elixir = |a: &coach::Advice| a.notes.iter().find_map(|n| if let Note::Elixir { gives, .. } = n { Some(*gives) } else { None });
+    let cat = catalog();
+    // Sin nada mejor que cambiar: el elixir que va con cada uno.
+    let mut seen = std::collections::HashSet::new();
+    for (champ, ids) in common_builds(&cat) {
+        let a = in_game("chogath-min43.json", "Cho'Gath", |g| {
+            swap(g, "Cho'Gath", &champ);
+            with_items(&champ, &ids)(g);
+            g.active_player.as_mut().unwrap().current_gold = 500.0;
+        });
+        assert_eq!(elixir(&a).is_some(), swapped(&a).is_none(), "{champ}: {a:?}");
+        seen.extend(elixir(&a).map(|e| format!("{e:?}")));
+    }
+    assert_eq!(seen.len(), 3, "{seen:?}");
+    // Recién tomado, no lo repite; el juego no lo muestra, pero el oro bajó 500.
+    let at = |gold: f64, time: f64| {
+        let mut g = real("chogath-min43.json");
+        me_as(&mut g, "Cho'Gath").items.retain(|i| i.item_id != 3047);
+        me_as(&mut g, "Cho'Gath").items.push(coach::LiveItem { item_id: 4401 });
+        g.active_player.as_mut().unwrap().current_gold = gold;
+        g.game_data.as_mut().unwrap().game_time = Some(time);
+        g
+    };
+    let advise = |g: &LiveGame| coach::advise(g, &cat, crate::ddragon::builds(), &[], "balanced").unwrap();
+    let before = at(1200.0, 2600.0);
+    assert_eq!(elixir(&advise(&before)), Some(Elixir::Iron));
+    let mut after = at(705.0, 2603.0);
+    coach::follow(Some(&before), &mut after);
+    assert_eq!(elixir(&advise(&after)), None);
+    let mut later = at(900.0, 2790.0);
+    coach::follow(Some(&after), &mut later);
+    assert_eq!(elixir(&advise(&later)), Some(Elixir::Iron));
+}
+
+#[test]
+fn quest_boots_are_remembered() {
+    // Minuto 11: las botas del tirador pasan a su casilla. Si las vende, sí le faltan.
+    let cat = catalog();
+    let at = |ids: &[i64], gold: f64, time: f64| {
+        let mut g = real("chogath-min33.json");
+        me_as(&mut g, "Kai'Sa").items = ids.iter().map(|&item_id| coach::LiveItem { item_id }).collect();
+        g.active_player.as_mut().unwrap().current_gold = gold;
+        g.game_data.as_mut().unwrap().game_time = Some(time);
+        g
+    };
+    let asks = |gold: f64| {
+        let before = at(&[1055, 3006, 6672], 300.0, 660.0);
+        let mut now = at(&[1055, 6672], gold, 663.0);
+        coach::follow(Some(&before), &mut now);
+        let a = coach::advise(&now, &cat, crate::ddragon::builds(), &[], "balanced").unwrap();
+        a.tips.iter().any(|t| coach::is_boots(cat.item(&t.id)))
+    };
+    assert!(!asks(610.0), "con los 300 de oro de la misión");
+    assert!(asks(1070.0), "las vendió");
+}
+
+#[test]
+fn the_trinket_follows_who_hides_and_my_role() {
+    use coach::{Note, Vision};
+    let why = |champ: &str, change: &dyn Fn(&mut LiveGame)| {
+        let a = in_game("chogath-min33.json", champ, |g| {
+            // Nadie de mi equipo lleva el Lente; todos, el amarillo.
+            for p in &mut g.all_players {
+                p.items.iter_mut().filter(|i| [3363, 3364].contains(&i.item_id)).for_each(|i| i.item_id = 3340);
+            }
+            change(g);
+        });
+        a.notes.into_iter().find_map(|n| if let Note::Trinket { why, .. } = n { Some(why) } else { None })
+    };
+    let teemo = |g: &mut LiveGame| swap(g, "Nocturne", "Teemo");
+    // Nocturne es mi rival en top: contra Teemo, el Lente. Sin nadie que se oculte, en top no hace falta.
+    assert_eq!(why("Cho'Gath", &teemo), Some(Vision::Stealth(vec!["Teemo".into()])));
+    assert_eq!(why("Cho'Gath", &|_| {}), None);
+    assert_eq!(why("Morgana", &|_| {}), Some(Vision::Clear));
+    // Si alguien ya lo lleva y el que se oculta no es mi rival, no hace falta otro.
+    let covered = |g: &mut LiveGame| {
+        teemo(g);
+        g.all_players.iter_mut().find(|p| p.champion_name == "Morgana").unwrap().items.push(coach::LiveItem { item_id: 3364 });
+    };
+    let at_17 = |change: &dyn Fn(&mut LiveGame)| {
+        why("Kai'Sa", &|g| {
+            change(g);
+            g.game_data.as_mut().unwrap().game_time = Some(1020.0);
+        })
+    };
+    assert_eq!(at_17(&teemo), Some(Vision::Stealth(vec!["Teemo".into()])));
+    assert_eq!(at_17(&covered), None);
+    assert_eq!(why("Kai'Sa", &teemo), None);
+    // Pasado el minuto 20 no se repite a quien no le toca la visión.
+    let at_21 = |g: &mut LiveGame| g.game_data.as_mut().unwrap().game_time = Some(1260.0);
+    assert_eq!(why("Kai'Sa", &at_21), Some(Vision::Far));
+}
+
+#[test]
+fn a_dead_rival_is_time_to_recall_or_to_push() {
+    use coach::{Note, When};
+    let now = |champ: &str, gold: f64, time: f64, change: &dyn Fn(&mut LiveGame)| {
+        let a = in_game("chogath-min33.json", champ, |g| {
+            g.active_player.as_mut().unwrap().current_gold = gold;
+            g.game_data.as_mut().unwrap().game_time = Some(time);
+            for p in &mut g.all_players {
+                (p.is_dead, p.respawn_timer) = (false, 0.0);
+            }
+            change(g);
+        });
+        a.notes.into_iter().find(Note::now)
+    };
+    let kill = |g: &mut LiveGame, champ: &str, s: f64| {
+        let p = g.all_players.iter_mut().find(|p| p.champion_name == champ).unwrap();
+        (p.is_dead, p.respawn_timer) = (true, s);
+    };
+    let top = |g: &mut LiveGame| kill(g, "Nocturne", 25.0);
+    // Con oro para algo que valga la pena, a base; si no, a quedarse.
+    assert!(matches!(now("Cho'Gath", 1300.0, 600.0, &top), Some(Note::Recall { when: When::RivalDead { champs, female: false }, .. }) if champs == ["Nocturne"]));
+    assert!(matches!(now("Cho'Gath", 200.0, 600.0, &top), Some(Note::Stay { short, .. }) if short > 0.0));
+    // Si revive ya, si sigue vivo o si ya no se juega en línea, nada.
+    assert_eq!(now("Cho'Gath", 1300.0, 600.0, &|g| kill(g, "Nocturne", 5.0)), None);
+    assert_eq!(now("Cho'Gath", 1300.0, 600.0, &|_| {}), None);
+    assert_eq!(now("Cho'Gath", 1300.0, 1500.0, &top), None);
+    // En bot, los dos rivales; con uno solo muerto el otro sigue ahí.
+    let bot = |g: &mut LiveGame| {
+        kill(g, "Tryndamere", 25.0);
+        kill(g, "Tahm Kench", 20.0);
+    };
+    assert!(matches!(now("Kai'Sa", 1300.0, 600.0, &|g| kill(g, "Tryndamere", 25.0)), Some(Note::Recall { when: When::Gold { rivals }, .. }) if rivals == ["Tahm Kench"]));
+    assert!(matches!(now("Kai'Sa", 1300.0, 600.0, &bot), Some(Note::Recall { when: When::RivalDead { champs, .. }, .. }) if champs.len() == 2));
+    assert!(now("Morgana", 1300.0, 600.0, &bot).is_some());
+    // Mid contra mid, y la jungla con su rival (en esta partida, Jinx).
+    assert!(now("Malphite", 1300.0, 600.0, &|g| kill(g, "Viktor", 25.0)).is_some());
+    assert_eq!(now("Diana", 1300.0, 600.0, &|g| kill(g, "Jinx", 25.0)), Some(Note::Invade { champ: "Jinx".into(), female: true }));
+    // Tres muertos: un objetivo, juegue lo que juegue.
+    let three = |g: &mut LiveGame| {
+        bot(g);
+        kill(g, "Viktor", 40.0);
+    };
+    assert_eq!(now("Diana", 300.0, 1700.0, &three), Some(Note::Objective { dead: 3, baron: true }));
+    // Poca vida y oro para algo.
+    let hurt = |g: &mut LiveGame| {
+        let s = g.active_player.as_mut().unwrap().champion_stats.as_mut().unwrap();
+        s.current_health = s.max_health * 0.2;
+    };
+    assert!(matches!(now("Cho'Gath", 1300.0, 600.0, &hurt), Some(Note::Recall { when: When::LowHealth, .. })));
+    // Muerto, el juego ya me lleva a base.
+    assert_eq!(now("Cho'Gath", 1300.0, 600.0, &|g| { hurt(g); kill(g, "Cho'Gath", 20.0) }), None);
+}
+
+#[test]
+fn any_champion_in_any_role_gets_what_fits_this_game() {
+    let cat = catalog();
+    let builds: Vec<_> = common_builds(&cat).into_iter().step_by(6).collect();
+    // Todo su equipo de un solo tipo de daño, con sus ítems.
+    let magic = (["Viktor", "Syndra", "Lux", "Veigar", "Karthus"], [3089, 3135, 6655]);
+    let physical = (["Zed", "Jinx", "Talon", "Caitlyn", "Tryndamere"], [3031, 6699, 3036]);
+    std::thread::scope(|s| {
+        for role in ["TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY"] {
+            let (cat, builds) = (&cat, &builds);
+            s.spawn(move || {
+                for (champ, ids) in builds {
+                    for ((team, items), other) in [(magic, coach::Threat::Physical), (physical, coach::Threat::Magic)] {
+                        for own in [&ids[..], &ids[..3]] {
+                            let a = in_game("chogath-min43.json", "Cho'Gath", |g| {
+                                swap(g, "Cho'Gath", champ);
+                                with_items(champ, own)(g);
+                                me_as(g, champ).position = Some(role.into());
+                                g.active_player.as_mut().unwrap().current_gold = 2500.0;
+                                let mine = me_as(g, champ).team.clone();
+                                for (p, name) in g.all_players.iter_mut().filter(|p| p.team != mine).zip(team) {
+                                    p.champion_name = name.into();
+                                    p.raw_champion_name = Some(format!("game_character_displayname_{name}"));
+                                    p.items = items.iter().map(|&item_id| coach::LiveItem { item_id }).collect();
+                                }
+                            });
+                            let at = format!("{champ} en {role} contra {team:?}: {a:?}");
+                            // Nada para protegerse del daño que no hacen.
+                            for t in &a.tips {
+                                assert!(t.reason.as_ref().is_none_or(|r| r.threat != other), "{} {at}", t.name);
+                                assert!(t.share.is_none() || a.title == coach::Title::First, "{} {at}", t.name);
+                            }
+                            // Las del mid mejoran con su misión y las del tirador van en otra casilla.
+                            let boots = |name: &str| cat.items.values().any(|i| i.name == name && coach::is_boots(Some(i)));
+                            if let Some((old, new)) = swapped(&a) {
+                                assert!(!(matches!(role, "MIDDLE" | "BOTTOM") && boots(old)), "{at}");
+                                assert!(!boots(new), "{at}");
+                            }
+                            assert!(role != "BOTTOM" || !a.tips.iter().any(|t| boots(&t.name)), "{at}");
+                        }
+                    }
+                }
+            });
+        }
+    });
 }

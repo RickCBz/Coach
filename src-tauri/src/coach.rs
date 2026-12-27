@@ -40,7 +40,7 @@ pub struct DdItem {
 }
 
 impl DdItem {
-    fn stat(&self, k: &str) -> f64 {
+    pub fn stat(&self, k: &str) -> f64 {
         self.stats.get(k).copied().unwrap_or(0.0)
     }
     fn has(&self, tag: &str) -> bool {
@@ -56,6 +56,19 @@ pub struct DdInfo {
 
 const NO_INFO: DdInfo = DdInfo { attack: 5.0, magic: 5.0 };
 
+/// Lo que da el campeón sin ítems.
+#[derive(Deserialize, Clone, Copy, Default)]
+#[serde(default)]
+pub struct DdStats {
+    hp: f64,
+    hpperlevel: f64,
+    armor: f64,
+    armorperlevel: f64,
+    spellblock: f64,
+    spellblockperlevel: f64,
+    attackrange: f64,
+}
+
 #[derive(Deserialize, Clone)]
 pub struct DdChamp {
     pub id: String,
@@ -69,6 +82,8 @@ pub struct DdChamp {
     #[serde(default)]
     pub tags: Vec<String>,
     pub info: DdInfo,
+    #[serde(default)]
+    pub stats: DdStats,
 }
 
 impl DdChamp {
@@ -195,6 +210,10 @@ pub struct LivePlayer {
     pub runes: Option<Runes>,
     /// TOP, JUNGLE, MIDDLE, BOTTOM, UTILITY; vacío en personalizadas.
     pub position: Option<String>,
+    pub level: f64,
+    pub is_dead: bool,
+    /// Segundos para revivir, los mismos que se ven con Tab.
+    pub respawn_timer: f64,
 }
 
 #[derive(Deserialize, Clone, Default)]
@@ -227,6 +246,17 @@ pub struct ActivePlayer {
     pub riot_id: Option<String>,
     pub summoner_name: Option<String>,
     pub current_gold: f64,
+    pub champion_stats: Option<MyStats>,
+}
+
+/// Mis números de ahora, los que salen en el panel del campeón.
+#[derive(Deserialize, Clone, Copy, Default)]
+#[serde(rename_all = "camelCase", default)]
+pub struct MyStats {
+    pub armor: f64,
+    pub magic_resist: f64,
+    pub max_health: f64,
+    pub current_health: f64,
 }
 
 #[derive(Deserialize, Clone, Default)]
@@ -243,6 +273,18 @@ pub struct LiveGame {
     pub all_players: Vec<LivePlayer>,
     pub game_data: Option<GameData>,
     pub events: Events,
+    /// Lo que el juego dejó de mostrar (ver `follow`).
+    #[serde(skip)]
+    pub seen: Seen,
+}
+
+/// Lo que solo se sabe por haber mirado antes.
+#[derive(Clone, Default)]
+pub struct Seen {
+    /// Ítems que dejé de tener sin venderlos: entre ellos, las botas del tirador cuando pasan a la casilla de la misión.
+    pub gone: Vec<i64>,
+    /// Hasta qué segundo de la partida dura el elixir que tomé.
+    pub elixir: f64,
 }
 
 /// Lo mismo que el registro de muertes del juego: asesinatos, dragones, torres…
@@ -258,6 +300,10 @@ pub struct Event {
     pub name: String,
     #[serde(rename = "KillerName")]
     pub killer: Option<String>,
+    #[serde(rename = "VictimName")]
+    pub victim: Option<String>,
+    #[serde(rename = "Assisters", default)]
+    pub assisters: Vec<String>,
 }
 
 // --- Lo que sale ---
@@ -278,6 +324,9 @@ pub enum Threat {
     Squishy,
     /// Control de masas: aturdimientos, inmovilizaciones, lanzamientos.
     Cc,
+    /// Casi sin armadura o RM en ítems: más daño les duele más. Solo son un motivo, no una amenaza (no van en THREATS).
+    LowArmor,
+    LowMr,
 }
 use Threat::*;
 
@@ -303,6 +352,18 @@ pub struct Reason {
     pub female: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub mixed: Option<Mixed>,
+    /// Quién de ellos me mató más y cuántas veces, desde 2.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub killer: Option<(String, u32)>,
+}
+
+/// Lo que da un ítem cuando no hay un motivo de esta partida que nombrar.
+#[derive(Serialize, Clone, Copy, PartialEq, Debug)]
+#[serde(rename_all = "camelCase")]
+pub enum Gives {
+    Damage,
+    Life,
+    Speed,
 }
 
 #[derive(Serialize, Clone, PartialEq, Debug)]
@@ -328,6 +389,8 @@ pub struct Tip {
     /// Ya pagué buena parte en componentes (STARTED).
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub started: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub gives: Option<Gives>,
 }
 
 #[derive(Serialize, Clone, PartialEq, Debug)]
@@ -412,11 +475,91 @@ pub enum Note {
     NoBoots,
     /// Inventario lleno: qué soltar para que entre `next`.
     Room { item: String, next: String, how: Room },
-    /// Build completa: `next` me ayuda más que `item`, que devuelve `refund` de oro.
-    Swap { item: String, next: String, refund: f64 },
+    /// Build completa: `next` me ayuda más que `item`, que devuelve `refund` de oro; `short` es lo que falta para pagarlo.
+    Swap { item: String, next: String, refund: f64, short: f64, why: Why },
     /// Build completa y ningún cambio ayuda más.
     Done,
     ControlWard { item: String },
+    /// Build completa y oro de sobra.
+    Elixir { item: String, gives: Elixir },
+    /// Otro amuleto me sirve más que el que llevo.
+    Trinket { item: String, why: Vision },
+    /// En línea, con poca vida y sin pociones.
+    Potion { item: String },
+    /// Buen momento para volver a base: alcanza para `buy`.
+    Recall { when: When, buy: String },
+    /// Mi rival está muerto, pero me falta oro para algo que valga la pena.
+    Stay { champs: Vec<String>, female: bool, item: String, short: f64 },
+    /// Juego la jungla y el jungla enemigo está muerto.
+    Invade { champ: String, female: bool },
+    /// Varios enemigos muertos a la vez, y los míos vivos.
+    Objective { dead: u32, baron: bool },
+}
+
+impl Note {
+    /// Vale solo en este momento: se muestra al toque y aparte de los tips.
+    pub fn now(&self) -> bool {
+        matches!(self, Note::Recall { .. } | Note::Stay { .. } | Note::Invade { .. } | Note::Objective { .. })
+    }
+    /// Orden en el panel: lo que se hace ya, lo que se compra y lo que puede esperar.
+    fn rank(&self) -> u8 {
+        match self {
+            n if n.now() => 0,
+            Note::Swap { .. } | Note::Room { .. } => 1,
+            Note::Unfit { .. } => 2,
+            Note::Elixir { .. } => 3,
+            Note::Boots { .. } | Note::NoBoots => 4,
+            Note::AntiHeal { .. } => 5,
+            Note::Trinket { .. } => 6,
+            Note::ControlWard { .. } => 7,
+            Note::Potion { .. } => 8,
+            _ => 9,
+        }
+    }
+}
+
+/// Por qué el cambio, con mis números.
+#[derive(Serialize, Clone, PartialEq, Debug)]
+#[serde(rename_all = "camelCase")]
+pub enum Why {
+    /// Lo que más me entra es el daño de `champs`: tengo `have` de esta resistencia y `other` de la otra.
+    Resist { magic: bool, champs: Vec<String>, have: u32, other: u32 },
+    /// Contra ellos.
+    Enemy(Reason),
+    /// Mi campeón no lo arma.
+    Unfit,
+    /// El nuevo va con este ítem mío.
+    With(String),
+    Gives(Gives),
+}
+
+#[derive(Serialize, Clone, Copy, PartialEq, Debug)]
+#[serde(rename_all = "camelCase")]
+pub enum Elixir {
+    Iron,
+    Wrath,
+    Sorcery,
+}
+
+#[derive(Serialize, Clone, PartialEq, Debug)]
+#[serde(rename_all = "camelCase")]
+pub enum Vision {
+    /// Se ocultan o ponen trampas que no se ven.
+    Stealth(Vec<String>),
+    /// Soporte o jungla: limpiar la visión enemiga.
+    Clear,
+    /// De lejos, sin arriesgarse.
+    Far,
+}
+
+#[derive(Serialize, Clone, PartialEq, Debug)]
+#[serde(rename_all = "camelCase")]
+pub enum When {
+    /// Mi rival de línea (o los dos, en bot) está muerto.
+    RivalDead { champs: Vec<String>, female: bool },
+    LowHealth,
+    /// En línea y ya alcanza para el ítem entero, con mis rivales vivos.
+    Gold { rivals: Vec<String> },
 }
 
 /// Cómo se libera una casilla.
@@ -499,6 +642,12 @@ pub const RULES: &[(&str, &[Effect])] = &[
     ("3091", &[AntiCc]),    // Al Filo de la Cordura: tenacidad
     ("3222", &[AntiCc]),    // Bendición de Mikael: limpia el control de un aliado
 ];
+
+/// Armadura y RM que un ítem da en pelea y que sus stats no traen: Fuerza de la Naturaleza da 70 de RM tras 8 golpes mágicos;
+/// cuenta la mitad porque hay que recibirlos.
+fn resists(id: &str, item: &DdItem) -> (f64, f64) {
+    (item.stat("FlatArmorMod"), item.stat("FlatSpellBlockMod") + if id == "4401" { 35.0 } else { 0.0 })
+}
 
 fn rules(id: &str) -> &'static [Effect] {
     RULES.iter().find(|(k, _)| *k == id).map_or(&[], |(_, e)| e)
@@ -626,7 +775,7 @@ pub fn is_completed(id: &str, it: Option<&DdItem>) -> bool {
 
 // --- Motor ---
 
-const MAX_NOTES: usize = 2;
+const MAX_NOTES: usize = 3;
 const STEELCAPS: &str = "3047";
 const MERCURY: &str = "3111";
 const CONTROL_WARD: &str = "2055";
@@ -640,6 +789,55 @@ const SLOTS: usize = 6;
 const GROWS: &[&str] = &["3041", "3084", "6657", "6697", "3032", "3003", "3004", "3119", "2526"];
 /// Con la build completa, un cambio vale la pena si lo nuevo me sirve al menos esto por lo que vendo.
 const SWAP: f64 = 2.0;
+/// Lo que valen unas botas por moverse más rápido, en puntos como los de los ítems, y lo que recupera de eso un ítem que
+/// también da velocidad (Fuerza de la Naturaleza, Placa del Hombre Muerto).
+const MOVE: f64 = 0.5;
+const MOVE_BACK: f64 = 0.3;
+/// Las botas cuestan menos de la mitad que un ítem y su efecto también es menor (Punteras: 10 % menos daño de los ataques).
+const FEET: f64 = 0.5;
+/// Cambiar las botas pide menos que cambiar un ítem: lo que sobra de oro ya no tiene otro uso y se pierde poco al venderlas.
+/// En la jungla no: recorre todo el mapa (en las partidas guardadas, 11 de 12 terminan con botas).
+const SWAP_FEET: f64 = 1.5;
+/// Cuánto puntúa aguantar el doble contra su daño: con las resistencias normales de media partida, un ítem de armadura da
+/// casi lo mismo que su armadura entre 60, y con 300 de armadura, casi nada.
+const TOUGH: f64 = 3.5;
+/// Quien pelea de lejos recibe menos golpes: aguantar le sirve menos que hacer daño.
+const FAR: f64 = 0.75;
+/// Quien me mata pesa más: con 4 muertes, un tercio del peso va según quién me mató; nunca más de la mitad.
+const DEATHS: f64 = 8.0;
+const KILLER_SHARE: f64 = 0.5;
+/// Por menos de esto en ítems no se vuelve a base.
+const WORTH: f64 = 700.0;
+/// Si revive antes, no da tiempo de empujar la oleada y volver a base (el regreso tarda 8 s).
+const AWAY_S: f64 = 12.0;
+/// Hasta aquí se habla de la línea.
+const LANE_CALLS_S: f64 = 1200.0;
+const LOW_HEALTH: f64 = 0.35;
+/// Con menos de esto en armadura o RM de sus ítems, un enemigo todavía es blando.
+const SOFT: f64 = 40.0;
+/// La armadura o la RM de un ítem sirve si protege de al menos esta parte de su daño.
+const USEFUL: f64 = 0.35;
+const POTION: &str = "2003";
+const ELIXIR_GOLD: f64 = 500.0;
+const YELLOW: &str = "3340";
+const FARSIGHT: &str = "3363";
+const ORACLE: &str = "3364";
+
+/// Campeones que se vuelven invisibles o ponen trampas que no se ven (wiki de LoL, «Stealth», diciembre de 2026): el
+/// Lente del Oráculo los detecta. Sin los que se ocultan solo un instante.
+const STEALTH: &[&str] = &["akali", "akshan", "evelynn", "jhin", "khazix", "nidalee", "pyke", "rengar", "shaco", "talon", "teemo", "twitch"];
+
+/// Cuerpo a cuerpo con un salto o una embestida: sin botas igual llegan. Los demás solo las cambian por un ítem que
+/// también dé velocidad.
+const MOBILE: &[&str] = &[
+    "aatrox", "akali", "alistar", "ambessa", "amumu", "belveth", "braum", "briar", "camille", "diana", "ekko", "fiora", "fizz",
+    "galio", "gnar", "gragas", "gwen", "irelia", "jarvaniv", "jax", "kassadin", "katarina", "kayn", "khazix", "kled", "ksante",
+    "leesin", "leona", "malphite", "maokai", "masteryi", "monkeyking", "naafiri", "nautilus", "nilah", "nocturne", "ornn",
+    "pantheon", "poppy", "pyke", "qiyana", "rakan", "reksai", "rell", "renekton", "rengar", "riven", "sejuani", "shaco", "shen",
+    "shyvana", "sylas", "talon", "tryndamere", "vi", "viego", "warwick", "xinzhao", "yasuo", "yone", "zaahen", "zac", "zed",
+];
+/// Su daño o su habilidad principal sale de la velocidad de movimiento.
+const NEEDS_BOOTS: &[&str] = &["hecarim", "singed"];
 
 /// Puntaje mínimo para mostrar un ítem; por debajo, la partida no pide nada especial.
 const MIN_SCORE: f64 = 0.25;
@@ -883,13 +1081,11 @@ fn fit(item: &DdItem, style: Style, uses_mana: bool, crit: bool) -> f64 {
     }
 }
 
-/// Contra qué amenazas sirve un ítem y cuánto: `stats` sale de la armadura y la RM, `special` de RULES.
-fn counters(id: &str, item: &DdItem, covered: &HashSet<Effect>) -> (Profile, Profile) {
+/// Contra qué amenazas sirve un ítem por lo que hace (RULES). Lo que aguanta por su armadura y su RM depende de lo que ya
+/// tengo: ver `Body`.
+fn counters(id: &str, item: &DdItem, covered: &HashSet<Effect>) -> Profile {
     let armor = item.stat("FlatArmorMod");
     let mr = item.stat("FlatSpellBlockMod");
-    let mut stats = [0.0; 12];
-    stats[Physical as usize] = armor / 60.0;
-    stats[Magic as usize] = mr / 50.0;
     let mut special = [0.0; 12];
     for &e in rules(id) {
         if covered.contains(&e) {
@@ -907,7 +1103,72 @@ fn counters(id: &str, item: &DdItem, covered: &HashSet<Effect>) -> (Profile, Pro
             }
         }
     }
-    (stats, special)
+    special
+}
+
+/// Lo que aguanto: mi armadura, mi RM y mi vida de ahora.
+#[derive(Clone, Copy)]
+struct Body {
+    armor: f64,
+    mr: f64,
+    hp: f64,
+}
+
+impl Body {
+    /// Los números que da el juego; si no vienen, los del campeón a su nivel más sus ítems.
+    fn of(game: &LiveGame, me: &LivePlayer, champ: Option<&DdChamp>, cat: &Catalog) -> Self {
+        if let Some(s) = game.active_player.as_ref().and_then(|a| a.champion_stats).filter(|s| s.max_health > 0.0) {
+            return Self { armor: s.armor, mr: s.magic_resist, hp: s.max_health };
+        }
+        let s = Stats::of(&ids(me), cat);
+        let c = champ.map_or(DdStats::default(), |c| c.stats);
+        let up = (if me.level > 0.0 { me.level } else { 11.0 }) - 1.0;
+        let grown = |base: f64, per: f64| base + per * up * (0.7025 + 0.0175 * up);
+        Self {
+            armor: grown(c.armor, c.armorperlevel) + s.get("FlatArmorMod"),
+            mr: grown(c.spellblock, c.spellblockperlevel) + s.get("FlatSpellBlockMod"),
+            hp: (grown(c.hp, c.hpperlevel) + s.get("FlatHPPoolMod")).max(500.0),
+        }
+    }
+    fn plus(self, armor: f64, mr: f64) -> Self {
+        Self { armor: self.armor + armor, mr: self.mr + mr, ..self }
+    }
+    fn without(self, it: &DdItem) -> Self {
+        Self { hp: self.hp - it.stat("FlatHPPoolMod"), ..self.plus(-it.stat("FlatArmorMod"), -it.stat("FlatSpellBlockMod")) }
+    }
+    /// Qué parte de su daño me entra, si `physical` y `magic` es cuánto hacen de cada uno.
+    fn taken(self, physical: f64, magic: f64) -> f64 {
+        let through = |r: f64| 100.0 / (100.0 + r.max(0.0));
+        physical * through(self.armor) + magic * through(self.mr)
+    }
+}
+
+/// Cuántas veces me mató cada enemigo y en cuántas muertes mías ayudó, como en el registro de muertes.
+fn deaths_by(game: &LiveGame, me: &LivePlayer, enemies: &[&LivePlayer]) -> Vec<(u32, u32)> {
+    let mine: Vec<&Event> = game.events.list.iter().filter(|e| e.name == "ChampionKill" && e.victim.as_deref().is_some_and(|v| named(me, v))).collect();
+    let count = |f: &dyn Fn(&Event) -> bool| mine.iter().filter(|e| f(e)).count() as u32;
+    enemies.iter().map(|p| (count(&|e| e.killer.as_deref().is_some_and(|k| named(p, k))), count(&|e| e.assisters.iter().any(|a| named(p, a))))).collect()
+}
+
+/// El juego solo cuenta lo de este momento: aquí se recuerda lo que se vio en la lectura anterior. Al completar su misión,
+/// las botas del tirador pasan a otra casilla que no se ve; y con el inventario lleno, un elixir se toma al comprarlo, así
+/// que solo se nota en el oro.
+pub fn follow(prev: Option<&LiveGame>, now: &mut LiveGame) {
+    let time = |g: &LiveGame| g.game_data.as_ref().and_then(|d| d.game_time).unwrap_or(0.0);
+    let Some(prev) = prev.filter(|p| time(p) <= time(now)) else { return };
+    now.seen = prev.seen.clone();
+    let gold = |g: &LiveGame| g.active_player.as_ref().map_or(0.0, |a| a.current_gold);
+    let spent = gold(prev) - gold(now);
+    let (before, after) = (my_items(prev), my_items(now));
+    let gone: Vec<i64> = before.iter().copied().filter(|i| !after.contains(i)).collect();
+    let elixir = |i: &i64| (2138..=2140).contains(i);
+    if (before == after && (400.0..=ELIXIR_GOLD + 20.0).contains(&spent)) || gone.iter().any(elixir) {
+        now.seen.elixir = time(now) + 180.0;
+    }
+    // Al vender unas botas el oro sube al menos 600; la misión da 300.
+    if spent > -600.0 {
+        now.seen.gone.extend(gone.into_iter().filter(|i| !elixir(i)));
+    }
 }
 
 fn candidates<'a>(cat: &'a Catalog, owned: &HashSet<String>) -> Vec<(String, &'a DdItem)> {
@@ -939,21 +1200,32 @@ fn shop_price(id: &str, cat: &Catalog, left: &mut Vec<String>) -> f64 {
     it.gold.base + it.from.iter().flatten().map(|c| shop_price(c, cat, left)).sum::<f64>()
 }
 
-fn gold_line(id: &str, cat: &Catalog, mine: &[String], gold: f64) -> Gold {
+/// Lo que falta pagar del ítem y de cada componente, en orden, gastando lo que tengo (dos Arcos y una Daga: la Daga va a
+/// uno solo).
+fn receipt<'a>(id: &str, cat: &'a Catalog, mine: &[String]) -> (f64, Vec<(&'a str, f64)>) {
     let item = cat.item(id).expect("los consejos salen del catálogo");
     let mut left = mine.to_vec();
-    // Lo que falta de cada componente, en orden, gastando lo que tengo (dos Arcos y una Daga: la Daga va a uno solo).
-    let parts: Vec<(&String, f64)> = item.from.iter().flatten().map(|c| (c, shop_price(c, cat, &mut left))).collect();
-    let need = item.gold.base + parts.iter().map(|p| p.1).sum::<f64>();
-    let g = gold.floor();
-    if g >= need {
-        return Gold::Ready { item: item.name.clone(), gold: g };
+    let parts: Vec<(&str, f64)> = item.from.iter().flatten().map(|c| (c.as_str(), shop_price(c, cat, &mut left))).collect();
+    (item.gold.base + parts.iter().map(|p| p.1).sum::<f64>(), parts)
+}
+
+/// Lo que se puede comprar ya: el ítem entero o el componente más caro que alcanza.
+fn affordable<'a>(id: &'a str, cat: &'a Catalog, mine: &[String], gold: f64) -> Option<&'a str> {
+    let (need, parts) = receipt(id, cat, mine);
+    if gold.floor() >= need {
+        return Some(id);
     }
-    // El más caro que alcanza; si empatan, el primero de la receta (max_by da el último, por eso rev).
-    let next = parts.iter().rev().filter(|p| p.1 > 0.0 && p.1 <= g).max_by(|a, b| a.1.total_cmp(&b.1));
-    match next.and_then(|p| cat.item(p.0)) {
-        Some(p) => Gold::Next { part: p.name.clone(), item: item.name.clone(), gold: g },
-        None => Gold::Short { item: item.name.clone(), gold: g, need },
+    // Si empatan, el primero de la receta (max_by da el último, por eso rev).
+    parts.iter().rev().filter(|p| p.1 > 0.0 && p.1 <= gold.floor()).max_by(|a, b| a.1.total_cmp(&b.1)).map(|p| p.0)
+}
+
+fn gold_line(id: &str, cat: &Catalog, mine: &[String], gold: f64) -> Gold {
+    let name = |id: &str| cat.item(id).map_or(id.to_string(), |i| i.name.clone());
+    let (item, g) = (name(id), gold.floor());
+    match affordable(id, cat, mine, gold) {
+        Some(x) if x == id => Gold::Ready { item, gold: g },
+        Some(part) => Gold::Next { part: name(part), item, gold: g },
+        None => Gold::Short { item, gold: g, need: receipt(id, cat, mine).0 },
     }
 }
 
@@ -980,6 +1252,7 @@ fn notes(
     team: &Profile,
     enemies: &[&LivePlayer],
     cat: &Catalog,
+    owned: &HashSet<String>,
     built: &dyn Fn(&str) -> f64,
 ) -> Vec<Note> {
     let mine = ids(me);
@@ -1023,17 +1296,42 @@ fn notes(
         out.push(Note::Boots { have: name(MERCURY), better: name(STEELCAPS), magic: false });
     }
     // Cassiopeia no puede comprar botas.
-    if time >= 900.0 && !mine.iter().any(|id| is_boots(item(id))) && my_champ.is_none_or(|c| c.id != "Cassiopeia") {
+    if time >= 900.0 && !owned.iter().any(|id| is_boots(item(id))) && my_champ.is_none_or(|c| c.id != "Cassiopeia") {
         out.push(Note::NoBoots);
     }
 
-    // Visión: jungla y soporte desde el minuto 10, si les cabe.
+    // Visión: la jungla desde el minuto 10, si le cabe. Los centinelas del soporte van a la casilla de su misión, que el
+    // juego no muestra: no se sabe si lleva.
     let role = me.position.as_deref().unwrap_or("");
-    if time >= 600.0 && slots(&mine, cat) < SLOTS && matches!(role, "JUNGLE" | "UTILITY") && !mine.iter().any(|id| id == CONTROL_WARD) {
+    if time >= 600.0 && slots(&mine, cat) < SLOTS && role == "JUNGLE" && !mine.iter().any(|id| id == CONTROL_WARD) {
         out.push(Note::ControlWard { item: name(CONTROL_WARD) });
     }
-    out.truncate(MAX_NOTES);
+    // El amuleto: gratis de cambiar en base.
+    if mine.iter().any(|id| id == YELLOW || id == FARSIGHT) {
+        let index = champ_index(cat);
+        let hides = |p: &LivePlayer| champ_of(&index, p).filter(|c| STEALTH.contains(&c.id.to_lowercase().as_str())).map(|c| c.name.clone());
+        let hidden: Vec<String> = enemies.iter().filter_map(|p| hides(p)).take(3).collect();
+        let rival = enemies.iter().any(|p| rivals(role, p.position.as_deref().unwrap_or("")) && hides(p).is_some());
+        let covered = game.all_players.iter().any(|p| p.team == me.team && ids(p).iter().any(|id| id == ORACLE));
+        let vision = matches!(role, "JUNGLE" | "UTILITY");
+        let why = if !hidden.is_empty() && time >= 300.0 && (vision || rival || (!covered && (900.0..1200.0).contains(&time))) {
+            Some(Vision::Stealth(hidden))
+        } else if time >= 600.0 && (role == "UTILITY" || (role == "JUNGLE" && !covered)) {
+            Some(Vision::Clear)
+        } else {
+            // shortcut: solo del minuto 20 al 23, para no repetirlo toda la partida a quien prefiere el amarillo. Arriba,
+            // igual: a quien no le toca la visión se lo dice del 15 al 20.
+            let far = matches!(role, "BOTTOM" | "MIDDLE") && ranged(my_champ) && me.level >= 9.0 && (1200.0..1380.0).contains(&time);
+            (far && mine.iter().any(|id| id == YELLOW)).then_some(Vision::Far)
+        };
+        out.extend(why.map(|why| Note::Trinket { item: name(if why == Vision::Far { FARSIGHT } else { ORACLE }), why }));
+    }
     out
+}
+
+/// Ataca de lejos.
+pub fn ranged(champ: Option<&DdChamp>) -> bool {
+    champ.is_some_and(|c| c.stats.attackrange > 300.0)
 }
 
 /// Casillas ocupadas, sin contar el amuleto.
@@ -1152,6 +1450,18 @@ pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>, prev: &[S
             *w *= total.max(1.0) * if f { share / in_fed } else { (1.0 - share) / (total - in_fed) };
         }
     }
+    // Quien me viene matando pesa más, vaya como vaya en el marcador.
+    let killers = deaths_by(game, me, &enemies);
+    let hits: Vec<f64> = killers.iter().map(|k| k.0 as f64 + k.1 as f64 / 2.0).collect();
+    let all_hits: f64 = hits.iter().sum();
+    if all_hits > 0.0 {
+        let deaths = killers.iter().map(|k| k.0 as f64).sum::<f64>();
+        let share = (deaths / (deaths + DEATHS)).min(KILLER_SHARE);
+        let sum: f64 = weights.iter().sum();
+        for (w, h) in weights.iter_mut().zip(&hits) {
+            *w = (1.0 - share) * *w + share * sum * h / all_hits;
+        }
+    }
     // El control inmoviliza aunque quien lo tira vaya detrás: pesa la mitad como los demás y la mitad igual para
     // todos. En línea solo cuenta el de mi rival; el del resto es de las peleas en equipo.
     let n = enemies.len() as f64;
@@ -1169,7 +1479,13 @@ pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>, prev: &[S
     }
     let many_cc = cc_champs >= MANY_CC;
 
-    let owned: HashSet<String> = ids(me).into_iter().collect();
+    let mut owned: HashSet<String> = ids(me).into_iter().collect();
+    // Las botas del tirador, en la casilla de la misión: las que tenía o, si Coach se abrió después, unas cualquiera.
+    if my_pos == "BOTTOM" && !owned.iter().any(|id| is_boots(cat.item(id))) {
+        let had = game.seen.gone.iter().rev().map(|i| i.to_string()).find(|id| is_boots(cat.item(id)) && id != "1001");
+        owned.extend(had.or((time >= 900.0).then(|| "3006".into())));
+    }
+    let owned = owned;
     // Cortacuras: no hace falta si en mi equipo ya hay uno armándose por cada curador enemigo.
     let healers = profiles.iter().filter(|pr| pr[Healing as usize] >= 0.5).count();
     let arming = game
@@ -1225,19 +1541,30 @@ pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>, prev: &[S
     };
     let tip = |id: &str, reason: Option<Reason>, share: Option<f64>| {
         let r = item_ref(id);
-        Tip { id: r.id, name: r.name, icon: r.icon, reason, share, with: None, started: false }
+        Tip { id: r.id, name: r.name, icon: r.icon, reason, share, with: None, started: false, gives: None }
     };
 
     let part = |v: &Profile, t: Threat| v[t as usize] * team[t as usize];
     let top = |v: &Profile| THREATS[1..].iter().fold(THREATS[0], |a, &t| if part(v, t) > part(v, a) { t } else { a });
     // Cuánto sirve contra el enemigo, contra qué y si es por un efecto especial.
-    let against = |id: &str, item: &DdItem, covered: &HashSet<Effect>| {
-        let (stats, special) = counters(id, item, covered);
+    // Lo que aguanta: cuánto menos daño suyo me entra si le sumo la armadura y la RM del ítem a las que ya tengo.
+    let body = Body::of(game, me, my_champ, cat);
+    let (physical, magic) = (team[Physical as usize], team[Magic as usize]);
+    let tough = TOUGH * if ranged(my_champ) { FAR } else { 1.0 };
+    let tougher = |b: Body, armor: f64, mr: f64| match b.plus(armor, mr).taken(physical, magic) {
+        after if after > 0.0 => tough * (physical + magic) * (b.taken(physical, magic) / after - 1.0),
+        _ => 0.0,
+    };
+    let against = |id: &str, item: &DdItem, covered: &HashSet<Effect>, body: Body| {
+        let special = counters(id, item, covered);
         let s = top(&special);
         let on_point = part(&special, s) >= 0.1;
-        let score = THREATS.iter().fold(0.0, |sum, &t| sum + part(&stats, t) + part(&special, t)) * fit(item, style, uses_mana, crit);
+        let (armor, mr) = resists(id, item);
+        let effects = THREATS.iter().map(|&t| part(&special, t)).sum::<f64>();
+        let score = (tougher(body, armor, mr) + effects) * fit(item, style, uses_mana, crit);
+        let stats = if tougher(body, 0.0, mr) > tougher(body, armor, 0.0) { Magic } else { Physical };
         // El motivo es el efecto especial del ítem si pesa algo (Corazón de Hielo: velocidad de ataque, no armadura).
-        (score, if on_point { s } else { top(&stats) }, on_point)
+        (score, if on_point { s } else { stats }, on_point)
     };
     // Con datos del parche, solo lo que este campeón arma de verdad (botas incluidas: Yone, Grebas del Berserker) o lo que
     // va con mi build. Contra mucho control, la tenacidad entra aunque casi no la arme; con «Hacer counter», todo lo que
@@ -1249,7 +1576,7 @@ pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>, prev: &[S
     let mut scored: Vec<(String, f64, Threat)> = candidates(cat, &owned)
         .into_iter()
         .filter_map(|(id, item)| {
-            let (score, best, on_point) = against(&id, item, &covered);
+            let (score, best, on_point) = against(&id, item, &covered, body);
             if !suits(&done, &id, on_point) {
                 return None;
             }
@@ -1271,7 +1598,7 @@ pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>, prev: &[S
         // Vida, armadura y RM: manda lo tanque que es, no cómo le va (un Sion 2/4 sigue teniendo más vida que una Morgana 3/0).
         // El control, igual: no depende de cómo le va.
         let tank = matches!(best, Armor | Mr | Health | Cc);
-        let rank = |j: usize| if tank { profiles[j][t] } else { profiles[j][t] * kda(enemies[j]) };
+        let rank = |j: usize| if tank { profiles[j][t] } else { profiles[j][t] * kda(enemies[j]) * (1.0 + killers[j].0 as f64 / 3.0) };
         let mut order: Vec<usize> = (0..enemies.len()).collect();
         order.sort_by(|&a, &b| desc(rank(a), rank(b)).then(desc(weights[a], weights[b])));
         // Los que la aportan de verdad: buena parte de su perfil y, salvo en lo tanque, al menos un 10 % del total del equipo.
@@ -1290,7 +1617,7 @@ pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>, prev: &[S
                 champs.push(n); // En «Uno para todos» puede haber dos con el mismo campeón.
             }
         }
-        let mut r = Reason { threat: best, champs, fed, female, mixed: None };
+        let mut r = Reason { threat: best, champs, fed, female, mixed: None, killer: None };
         let st = cat.item(id);
         let hybrid = st.is_some_and(|s| s.stat("FlatArmorMod") != 0.0 && s.stat("FlatSpellBlockMod") != 0.0);
         if (best == Physical || best == Magic) && hybrid {
@@ -1308,20 +1635,33 @@ pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>, prev: &[S
                 r.mixed = Some(mixed);
             }
         }
+        if matches!(best, Physical | Magic | PhysicalBurst | MagicBurst | Crit | AttackSpeed) {
+            let shown = |j: usize| named.contains(&j) || r.mixed.as_ref().is_some_and(|m| m.physical.iter().chain(&m.magic).any(|c| *c == name(enemies[j])));
+            r.killer = (0..enemies.len()).filter(|&j| shown(j) && killers[j].0 >= 2).max_by_key(|&j| killers[j].0).map(|j| (name(enemies[j]), killers[j].0));
+        }
         r
+    };
+    // Más daño les duele más a los que casi no llevan armadura o RM en sus ítems.
+    let soft = |ap: bool| {
+        let (stat, threat) = if ap { ("FlatSpellBlockMod", LowMr) } else { ("FlatArmorMod", LowArmor) };
+        let mut list: Vec<usize> = (0..enemies.len()).filter(|&j| Stats::of(&ids(enemies[j]), cat).get(stat) < SOFT).collect();
+        list.sort_by(|&a, &b| desc(powers[a], powers[b]));
+        let mut champs: Vec<String> = vec![];
+        for n in list.into_iter().map(|j| name(enemies[j])) {
+            if !champs.contains(&n) {
+                champs.push(n);
+            }
+        }
+        champs.truncate(3);
+        (!champs.is_empty()).then_some(Reason { threat, champs, fed: false, female: false, mixed: None, killer: None })
     };
     let gold = |tips: &[Tip]| tips.first().map(|t| gold_line(&t.id, cat, &mine, ap.current_gold));
     // Con el inventario lleno, lo que se compra ahora (el primer consejo o el componente para el que alcanza) necesita una
     // casilla, salvo que se arme con algo que ya tengo.
     let make_room = |tips: &mut Vec<Tip>, notes: &mut Vec<Note>| {
-        let Some(first) = tips.first() else { return };
+        let Some(first) = tips.first().map(|t| t.id.clone()) else { return };
         let uses = |id: &str| mine.iter().any(|o| made_from(cat, id, o));
-        let parts = cat.item(&first.id).and_then(|i| i.from.as_ref());
-        let next = match gold_line(&first.id, cat, &mine, ap.current_gold) {
-            Gold::Next { part, .. } => parts.and_then(|f| f.iter().find(|c| cat.item(c).is_some_and(|i| i.name == part))).unwrap_or(&first.id),
-            _ => &first.id,
-        };
-        if slots(&mine, cat) < SLOTS || uses(next) {
+        if slots(&mine, cat) < SLOTS || uses(affordable(&first, cat, &mine, ap.current_gold).unwrap_or(&first)) {
             return;
         }
         let found = spare(&mine, cat, |id| tips.iter().any(|t| made_from(cat, &t.id, id)));
@@ -1330,9 +1670,14 @@ pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>, prev: &[S
             tips[..=i].rotate_right(1);
             return;
         }
-        if let Some((_, id, how)) = found {
-            notes.insert(0, Note::Room { item: item_ref(id).name, next: item_ref(next).name, how });
-            notes.truncate(MAX_NOTES);
+        // Soltar algo sin oro para comprar solo quita lo que da: se avisa cuando alcanza, contando lo que devuelve la venta, y
+        // lo nuevo vale más. Un Doran da más de lo que cuesta: lo que lo reemplaza tiene que costar el doble.
+        let Some((kind, id, how)) = found else { return };
+        let price = |id: &str| cat.item(id).map_or(0.0, |i| i.gold.total);
+        let refund = if how == Room::Sell { cat.item(id).map_or(0.0, |i| i.gold.sell) } else { 0.0 };
+        let Some(next) = affordable(&first, cat, &mine, ap.current_gold + refund) else { return };
+        if how != Room::Sell || price(next) >= price(id) * if kind == 1 { 2.0 } else { 1.0 } {
+            notes.push(Note::Room { item: item_ref(id).name, next: item_ref(next).name, how });
         }
     };
 
@@ -1368,7 +1713,7 @@ pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>, prev: &[S
     };
     let (ours, our_kind) = carry(&me.team, false);
     let (theirs, their_kind) = carry(&enemies[0].team, true);
-    let mut notes = notes(game, me, my_champ, style, &team, &enemies, cat, &built);
+    let mut notes = notes(game, me, my_champ, style, &team, &enemies, cat, &owned, &built);
     let win = theirs.first().map(|&enemy| WinCondition {
         me: ours.iter().any(|&p| std::ptr::eq(p, me)),
         allies: ours.iter().filter(|&&p| !std::ptr::eq(p, me)).map(|&p| player(p)).collect(),
@@ -1378,9 +1723,79 @@ pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>, prev: &[S
         theirs: their_kind,
     });
 
+    // Para qué volver a base: lo mejor de `id` que alcanza ahora o, si nada que valga la pena alcanza, lo más barato y cuánto
+    // falta.
+    let goal = |id: &str| {
+        let (need, parts) = receipt(id, cat, &mine);
+        let g = ap.current_gold.floor();
+        let all: Vec<(&str, f64)> = parts.into_iter().filter(|p| p.1 >= WORTH).chain([(id, need)]).collect();
+        let can = all.iter().filter(|x| x.1 <= g).max_by(|a, b| a.1.total_cmp(&b.1));
+        let (id, price) = can.or(all.iter().min_by(|a, b| a.1.total_cmp(&b.1))).copied().unwrap_or((id, need));
+        (item_ref(id).name, (price - g).max(0.0))
+    };
+    let health = ap.champion_stats.filter(|s| s.max_health > 0.0).map_or(1.0, |s| s.current_health / s.max_health);
+    // Lo que vale solo ahora. El juego no dice dónde están los súbditos ni los enemigos: solo quién está muerto, por cuánto
+    // tiempo, mi vida y mi oro.
+    let call = |tips: &[Tip]| -> Option<Note> {
+        if me.is_dead {
+            return None;
+        }
+        let away = |j: usize| enemies[j].is_dead && enemies[j].respawn_timer >= AWAY_S;
+        let female = |list: &[usize]| list.iter().all(|&j| champ_of(&index, enemies[j]).is_some_and(|c| FEMALE.contains(&c.id.to_lowercase().as_str())));
+        let facing: Vec<usize> = (0..enemies.len()).filter(|&j| lane[j]).collect();
+        let dead = (0..enemies.len()).filter(|&j| away(j)).count() as u32;
+        let alive = game.all_players.iter().filter(|p| p.team == me.team && !p.is_dead).count();
+        if dead >= 3 && alive >= 3 {
+            return Some(Note::Objective { dead, baron: time >= 1200.0 });
+        }
+        let down = !facing.is_empty() && facing.iter().all(|&j| away(j));
+        if my_pos == "JUNGLE" {
+            return (down && time >= 180.0).then(|| Note::Invade { champ: name(enemies[facing[0]]), female: female(&facing) });
+        }
+        if time >= LANE_CALLS_S {
+            return None;
+        }
+        let (buy, short) = goal(&tips.first()?.id);
+        if down {
+            let champs = facing.iter().map(|&j| name(enemies[j])).collect();
+            let female = female(&facing);
+            return Some(if short > 0.0 { Note::Stay { champs, female, item: buy, short } } else { Note::Recall { when: When::RivalDead { champs, female }, buy } });
+        }
+        if short > 0.0 {
+            return None;
+        }
+        let whole = time < LANE_S && buy == tips[0].name;
+        if health <= LOW_HEALTH {
+            return Some(Note::Recall { when: When::LowHealth, buy });
+        }
+        let rivals = facing.iter().filter(|&&j| !enemies[j].is_dead).map(|&j| name(enemies[j])).collect();
+        whole.then_some(Note::Recall { when: When::Gold { rivals }, buy })
+    };
+    // Sin pociones en línea y con poca vida, si no hay nada más urgente que decir.
+    let thirsty = (START_S..LANE_S).contains(&time)
+        && !matches!(my_pos, "" | "JUNGLE")
+        && health < 0.7
+        && slots(&mine, cat) < SLOTS
+        && ap.current_gold >= 50.0
+        && !mine.iter().any(|id| id == COOKIE || cat.item(id).is_some_and(|i| i.has("Consumable") && i.has("HealthRegen")));
+    let finish = |title: Title, mut tips: Vec<Tip>, gold: Option<Gold>, mut notes: Vec<Note>| {
+        // Quién me viene matando se dice una vez, en el primer ítem que protege de él.
+        let mut said: HashSet<String> = HashSet::new();
+        for r in tips.iter_mut().filter_map(|t| t.reason.as_mut()) {
+            r.killer = r.killer.take().filter(|k| said.insert(k.0.clone()));
+        }
+        notes.extend(call(&tips));
+        if notes.is_empty() && thirsty {
+            notes.push(Note::Potion { item: item_ref(POTION).name });
+        }
+        notes.sort_by_key(Note::rank);
+        notes.truncate(MAX_NOTES);
+        Some(Advice { champ: champ.clone(), title, start: vec![], tips, gold, win: win.clone(), notes })
+    };
+
     if let (Some(role), true) = (role, time < START_S) {
         return Some(Advice {
-            champ,
+            champ: champ.clone(),
             title: Title::Start,
             start: role
                 .start
@@ -1431,14 +1846,29 @@ pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>, prev: &[S
         let mut tips: Vec<Tip> = started.into_iter().chain(options).take(MAX_TIPS).collect();
         make_room(&mut tips, &mut notes);
         let gold = gold(&tips);
-        return Some(Advice { champ, title: Title::First, start: vec![], tips, gold, win, notes });
+        return finish(Title::First, tips, gold, notes);
     }
 
     // Lo de mi build: lo que arma mi campeón y lo que va muy bien con lo que ya terminé.
     let goes_with = |own: &[&String], id: &str| own.iter().map(|o| (*o, class.map_or(1.0, |t| t.lift(o, id)))).filter(|x| x.1 >= GOES).max_by(|a, b| a.1.total_cmp(&b.1)).map(|x| x.0.clone());
-    let build_tip = |own: &[&String], id: &str| match goes_with(own, id) {
-        Some(o) => Tip { with: cat.item(&o).map(|i| i.name.clone()), ..tip(id, None, None) },
-        None => tip(id, None, Some(share_of(id))),
+    // De qué parte de su daño protege la armadura o la RM de un ítem; None si no da ninguna.
+    let shields = |id: &str, it: &DdItem| {
+        let (armor, mr) = resists(id, it);
+        let from = (if armor > 0.0 { physical } else { 0.0 }) + (if mr > 0.0 { magic } else { 0.0 });
+        (armor + mr > 0.0).then_some(from / (physical + magic).max(f64::EPSILON))
+    };
+    // El motivo es de esta partida, no de las estadísticas: contra quién protege, con qué ítem mío va o a quién le duele más.
+    let build_tip = |own: &[&String], id: &str| {
+        let Some(it) = cat.item(id) else { return tip(id, None, None) };
+        if shields(id, it).is_some_and(|part| part >= USEFUL) {
+            return tip(id, Some(reason(id, against(id, it, &covered, body).1)), None);
+        }
+        if let Some(o) = goes_with(own, id) {
+            return Tip { with: cat.item(&o).map(|i| i.name.clone()), ..tip(id, None, None) };
+        }
+        let why = if deals(it) { soft(it.stat("FlatMagicDamageMod") > 0.0) } else { None };
+        let gives = why.is_none().then_some(if deals(it) { Gives::Damage } else { Gives::Life });
+        Tip { gives, ..tip(id, why, None) }
     };
 
     // Build completa: ya no cabe nada, así que el único consejo es cambiar el que menos me sirve por el que más ganaría en
@@ -1452,40 +1882,77 @@ pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>, prev: &[S
             _ => (1.0, 1.0),
         };
         // Primero lo que mi campeón no arma; si todo le sirve, el cambio con el que más gana.
-        let mut best: Option<((bool, f64), &String, Tip)> = None;
-        for &old in done.iter().filter(|id| !GROWS.contains(&id.as_str())) {
+        let mut best: Option<((bool, f64), &String, Tip, Why)> = None;
+        // Las botas también se cambian al final por un sexto ítem, si llego igual a las peleas. Las del mid mejoraron con su
+        // misión y las del tirador no ocupan casilla: esas se quedan. Quien pelea de lejos las necesita para que no lo alcancen.
+        let id_of = my_champ.map_or(String::new(), |c| c.id.to_lowercase());
+        let walks = !matches!(my_pos, "TOP" | "JUNGLE" | "UTILITY") || ranged(my_champ) || NEEDS_BOOTS.contains(&id_of.as_str());
+        let mobile = MOBILE.contains(&id_of.as_str());
+        let feet = mine.iter().filter(|id| !walks && boots(id));
+        for old in done.iter().copied().filter(|id| !GROWS.contains(&id.as_str())).chain(feet) {
+            let feet = boots(old);
             let own: Vec<&String> = done.iter().copied().filter(|o| *o != old).collect();
             // El núcleo de mi campeón se queda, si va con lo demás.
-            if share_of(old) >= CORE && goes_in(&own, old) >= CLASH {
+            if !feet && share_of(old) >= CORE && goes_in(&own, old) >= CLASH {
                 continue;
             }
             let rest: HashSet<String> = owned.iter().filter(|o| *o != old).cloned().collect();
             let covered = cover(&rest);
             let Some(it) = cat.item(old) else { continue };
-            let worth = |score: f64, id: &str| vs * score + mine_too * likely_in(&own, id).min(1.0);
-            let now = worth(against(old, it, &covered).0, old);
-            // Daño por daño y defensa por defensa, salvo que venda algo que mi campeón no arma.
-            let odd = !suits(&own, old, false) || (fit(it, style, uses_mana, crit) == 0.0 && built(old) < MIN_BUILT_STATS);
+            // Sin él, lo que aguanto; lo que da cada uno se mide desde ahí. La vida también cuenta: los dos la dan.
+            let body = body.without(it);
+            let worth = |score: f64, id: &str, i: &DdItem| {
+                let life = tough * (physical + magic) * i.stat("FlatHPPoolMod") / body.hp.max(500.0) * fit(i, style, uses_mana, crit);
+                vs * (score + life) + mine_too * likely_in(&own, id).min(1.0)
+            };
+            let now = if feet {
+                let guard = tougher(body, it.stat("FlatArmorMod"), it.stat("FlatSpellBlockMod"));
+                vs * (guard + FEET * (against(old, it, &covered, body).0 - guard)) + MOVE
+            } else {
+                worth(against(old, it, &covered, body).0, old, it)
+            };
+            // Daño por daño y defensa por defensa, salvo que venda las botas o algo que no le sirve (poder de habilidad en un
+            // campeón físico). Que en Challenger lo armen poco no alcanza para venderlo.
+            let odd = !feet && fit(it, style, uses_mana, crit) == 0.0 && built(old) < MIN_BUILT_STATS;
             for (id, new) in candidates(cat, &rest) {
-                if &id == old || boots(&id) || !(odd || if deals(it) { deals(new) } else { guards(new) }) {
+                let swaps = if feet { mobile || new.has("NonbootsMovement") } else { odd || if deals(it) { deals(new) } else { guards(new) } };
+                if &id == old || boots(&id) || !swaps {
                     continue;
                 }
-                let (score, threat, on_point) = against(&id, new, &covered);
+                let (score, threat, on_point) = against(&id, new, &covered, body);
                 if !(suits(&own, &id, on_point) || (odd && share_of(&id) > 0.0)) || fit(new, style, uses_mana, crit) == 0.0 {
                     continue;
                 }
-                let value = worth(score, &id) * if prev.contains(&id) { KEEP } else { 1.0 };
+                let moves = if feet && new.has("NonbootsMovement") { MOVE_BACK } else { 0.0 };
+                let value = (worth(score, &id, new) + moves) * if prev.contains(&id) { KEEP } else { 1.0 };
                 let gain = value - now;
                 // Cambiar cuesta oro: que responda al enemigo y se note, salvo que lo viejo no le sirva a mi campeón.
                 let clear = odd || (score >= MIN_SCORE && gain >= MIN_SCORE);
-                if value >= SWAP * now && gain > 0.0 && clear && best.as_ref().is_none_or(|b| (odd, gain) > b.0) {
-                    best = Some(((odd, gain), old, if score >= MIN_SCORE { tip(&id, Some(reason(&id, threat)), None) } else { build_tip(&own, &id) }));
+                if value >= if feet && my_pos != "JUNGLE" { SWAP_FEET } else { SWAP } * now && gain > 0.0 && clear && best.as_ref().is_none_or(|b| (odd, gain) > b.0) {
+                    let new = if score >= MIN_SCORE { tip(&id, Some(reason(&id, threat)), None) } else { build_tip(&own, &id) };
+                    let why = match &new.reason {
+                        _ if odd => Why::Unfit,
+                        Some(r) if matches!(r.threat, Physical | Magic) => {
+                            let now = Body::of(game, me, my_champ, cat);
+                            let (armor, mr) = (now.armor.round() as u32, now.mr.round() as u32);
+                            let magic = r.threat == Magic;
+                            let champs = match &r.mixed {
+                                Some(m) if magic => m.magic.clone(),
+                                Some(m) => m.physical.clone(),
+                                None => r.champs.clone(),
+                            };
+                            Why::Resist { magic, champs, have: if magic { mr } else { armor }, other: if magic { armor } else { mr } }
+                        }
+                        Some(r) => Why::Enemy(r.clone()),
+                        None => new.with.clone().map_or(Why::Gives(new.gives.unwrap_or(Gives::Damage)), Why::With),
+                    };
+                    best = Some(((odd, gain), old, new, why));
                 }
             }
         }
         let (mut tips, mut gold) = (vec![], None);
         let note = match best {
-            Some((_, old, new)) => {
+            Some((_, old, new, why)) => {
                 let refund = cat.item(old).map_or(0.0, |i| i.gold.sell);
                 let (have, need) = (ap.current_gold.floor(), cat.item(&new.id).map_or(0.0, |i| i.gold.total) - refund);
                 let item = new.name.clone();
@@ -1493,15 +1960,29 @@ pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>, prev: &[S
                 let old = item_ref(old).name;
                 // «No le sirve a mi campeón: considera venderlo» ya lo dice este aviso.
                 notes.retain(|n| !matches!(n, Note::Unfit { item, .. } if *item == old));
-                let note = Note::Swap { item: old, next: new.name.clone(), refund };
+                let note = Note::Swap { item: old, next: new.name.clone(), refund, short: (need - have).max(0.0), why };
                 tips.push(new);
                 note
             }
+            // Ya no hay en qué gastar: un elixir, que con el inventario lleno se toma al comprarlo. Dura 3 minutos.
+            None if ap.current_gold >= ELIXIR_GOLD && me.level >= 9.0 && time >= game.seen.elixir => {
+                let kind = match style {
+                    Style::Tank => Elixir::Iron,
+                    Style::Bruiser if many_cc => Elixir::Iron,
+                    Style::Ap => Elixir::Sorcery,
+                    _ => Elixir::Wrath,
+                };
+                let id = match kind {
+                    Elixir::Iron => "2138",
+                    Elixir::Sorcery => "2139",
+                    Elixir::Wrath => "2140",
+                };
+                Note::Elixir { item: item_ref(id).name, gives: kind }
+            }
             None => Note::Done,
         };
-        notes.insert(0, note);
-        notes.truncate(MAX_NOTES);
-        return Some(Advice { champ, title: Title::Counter, start: vec![], tips, gold, win, notes });
+        notes.push(note);
+        return finish(Title::Counter, tips, gold, notes);
     }
 
     // Del más importante al menos. 1: las botas si no tengo: las que mejor contrarrestan entre las que arma mi
@@ -1511,7 +1992,7 @@ pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>, prev: &[S
         Some((id, _, best)) => vec![tip(id, Some(reason(id, *best)), None)],
         None => role
             .and_then(|r| r.boots.iter().filter_map(|o| Some((first_id(o)?, o.games / r.games))).find(|x| free.contains(&x.0)))
-            .map(|(id, s)| tip(&id, None, Some(s)))
+            .map(|(id, _)| Tip { gives: Some(Gives::Speed), ..tip(&id, None, None) })
             .into_iter()
             .collect(),
     };
@@ -1520,7 +2001,8 @@ pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>, prev: &[S
     let mut build: Vec<(&String, f64)> = free
         .iter()
         .filter(|id| !boots(id) && (share_of(id) > 0.0 || (goes_with(&done, id).is_some() && cat.item(id).is_some_and(|i| fit(i, style, uses_mana, crit) > 0.0))))
-        .map(|id| (id, likely(id)))
+        // Por más que mi campeón lo arme siempre, la armadura contra magos (o la RM contra físicos) va al final.
+        .map(|id| (id, likely(id) * if cat.item(id).is_some_and(|i| !deals(i) && shields(id, i).is_some_and(|p| p < USEFUL)) { 0.05 } else { 1.0 }))
         .filter(|x| x.1 > 0.0)
         .collect();
     build.sort_by(|a, b| desc(a.1, b.1).then(desc(share_of(a.0), share_of(b.0))).then(rank(a.0).cmp(&rank(b.0))).then(a.0.cmp(b.0)));
@@ -1536,8 +2018,8 @@ pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>, prev: &[S
         "comfort" => &[(false, 2), (true, 3), (false, 3)],
         _ => &[(true, 2), (false, 3), (true, 3)],
     };
-    for &(against, upto) in plan {
-        if against {
+    for &(versus, upto) in plan {
+        if versus {
             while tips.len() < MAX_TIPS {
                 let seen: Vec<Threat> = tips.iter().filter(|t| !boots(&t.id)).filter_map(|t| t.reason.as_ref()).map(|r| r.threat).collect();
                 if seen.len() >= upto {
@@ -1546,7 +2028,12 @@ pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>, prev: &[S
                 // Contra el control alcanza con una fuente de tenacidad (las Botas de Mercurio ya cuentan).
                 let tenacity = tips.iter().any(|t| rules(&t.id).contains(&AntiCc));
                 // Si puntúan parecido, antes lo que cubre otra amenaza (curación, críticos…) que dos contra lo mismo.
-                let points = |x: &(String, f64, Threat)| if seen.contains(&x.2) { x.1 } else { x.1 * KEEP };
+                // Se compran en orden: el segundo ya cuenta con la armadura y la RM que da el primero.
+                let then = tips.iter().filter_map(|t| cat.item(&t.id).map(|i| resists(&t.id, i))).fold(body, |b, (armor, mr)| b.plus(armor, mr));
+                let points = |x: &(String, f64, Threat)| {
+                    let worth = |b: Body| cat.item(&x.0).map_or(0.0, |i| against(&x.0, i, &covered, b).0);
+                    x.1 * worth(then) / worth(body).max(f64::EPSILON) * if seen.contains(&x.2) { 1.0 } else { KEEP }
+                };
                 let next = scored.iter().filter(|x| !boots(&x.0) && !(x.2 == Cc && tenacity) && !clash(&tips, &x.0)).rev().max_by(|a, b| points(a).total_cmp(&points(b)));
                 let Some((id, _, best)) = next else { break };
                 tips.push(tip(id, Some(reason(id, *best)), None));
@@ -1564,5 +2051,5 @@ pub fn advise(game: &LiveGame, cat: &Catalog, builds: Option<&Builds>, prev: &[S
     }
     make_room(&mut tips, &mut notes);
     let gold = gold(&tips);
-    Some(Advice { champ, title: Title::Counter, start: vec![], tips, gold, win, notes })
+    finish(Title::Counter, tips, gold, notes)
 }

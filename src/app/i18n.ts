@@ -49,6 +49,7 @@ const es = {
     lead: "Durante la partida, Coach mira lo mismo que ves con <kbd>Tab</kbd> y te sugiere ítems para ganarle a lo que arma el enemigo. Tú decides qué comprar.",
     tips: (hotkey: string) => [
       "Al empezar la partida, el panel muestra tu <b>inicio</b>; luego tu <b>primer ítem</b> y, desde ahí, qué <b>considerar</b> según el enemigo y la build que llevas.",
+      "En <b>naranja</b>, lo que vale solo ahora, como volver a base; en <b>celeste</b>, los tips de compra.",
       "Cambia la <b>Prioridad</b> en plena partida y el panel se adapta al momento.",
       "«62 % de partidas con Yorick» es cuántas veces lo arman en Challenger y Grandmaster, no cuánto gana.",
       "Juega con LoL en modo de ventana <b>Sin bordes</b>; en pantalla completa el panel no se ve.",
@@ -123,6 +124,7 @@ const en: Texts = {
     lead: "During the game, Coach looks at the same things you see with <kbd>Tab</kbd> and suggests items to beat what the enemy builds. You decide what to buy.",
     tips: (hotkey: string) => [
       "When the game starts, the panel shows your <b>starting items</b>, then your <b>first item</b> and, from there, what to <b>consider</b> against the enemy.",
+      "In <b>orange</b>, what only matters right now, like recalling; in <b>light blue</b>, buying tips.",
       "Play LoL in <b>Borderless</b> window mode; in fullscreen the panel isn't visible.",
       `<kbd>${hotkey}</kbd> shows or hides the panel.`,
       "You can close this window: Coach stays in the tray.",
@@ -193,6 +195,7 @@ const pt: Texts = {
     lead: "Durante a partida, o Coach olha o mesmo que você vê com <kbd>Tab</kbd> e sugere itens para vencer o que o inimigo monta. Você decide o que comprar.",
     tips: (hotkey: string) => [
       "Ao começar a partida, o painel mostra seus <b>itens iniciais</b>, depois seu <b>primeiro item</b> e, a partir daí, o que <b>considerar</b> contra o inimigo.",
+      "Em <b>laranja</b>, o que só vale agora, como voltar à base; em <b>azul-claro</b>, as dicas de compra.",
       "Jogue o LoL no modo de janela <b>Sem bordas</b>; em tela cheia o painel não aparece.",
       `<kbd>${hotkey}</kbd> mostra ou oculta o painel.`,
       "Você pode fechar esta janela: o Coach continua na bandeja.",

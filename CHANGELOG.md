@@ -2,6 +2,27 @@
 
 Lo que cambió en cada versión de Coach. Cada sección es el texto del release en GitHub: el workflow de releases la copia de aquí y falla si falta la de la versión que se publica.
 
+## [Sin publicar]
+
+### Cambiado
+- Lo que se compra y lo que se vende sale de tu partida. Coach cuenta la armadura, la resistencia mágica y la vida que ya tienes: con 300 de armadura, más armadura casi no ayuda. También cuenta quién te está matando, y lo dice: «Daño mágico: Viktor, Tahm Kench (Viktor te mató 5 veces)». Los porcentajes de Challenger y Grandmaster quedan solo para el inicio y el primer ítem.
+- Cada cambio dice por qué: «Vende Punteras de Acero Revestidas y compra Fuerza de la Naturaleza. Tienes 301 de armadura y solo 112 de resistencia mágica».
+- Con la build completa ya no pide vender un ítem solo porque en Challenger lo arman poco con tu campeón.
+- Los avisos tienen su color: naranja y en negrita lo que vale solo ahora, celeste los tips. Ambos van antes de la «Win condition».
+- Contra un equipo que casi no hace daño físico ya no sugiere armadura solo porque tu campeón la arme siempre, ni resistencia mágica en el caso contrario.
+
+### Agregado
+- **Cuándo volver a base:** si tu rival de línea está muerto y te alcanza para algo que valga la pena, si tienes poca vida y oro, o si ya puedes pagar el ítem entero. Si está muerto y te falta oro, te dice que te quedes y cuánto falta. En la jungla avisa cuando el jungla enemigo está muerto y, en cualquier rol, cuando hay tres enemigos muertos o más.
+- **Botas al final:** con la build completa puede sugerir cambiarlas por un sexto ítem en top, jungla y soporte, si tu campeón pelea cuerpo a cuerpo y llega igual a las peleas. En mid nunca, porque mejoran con su misión, ni en bot, porque van en otra casilla.
+- **Elixires:** con la build completa y oro de sobra, el de Hierro, Furia o Brujería según tu campeón.
+- **Amuleto:** el Lente del Oráculo contra campeones que se ocultan o ponen trampas invisibles (Teemo, Shaco, Evelynn…) y para soporte y jungla; la Alteración de Visión Lejana para tiradores y magos.
+- **Pociones:** en línea, cuando te falta vida y no llevas ninguna.
+
+### Arreglado
+- Ya no pide vender el ítem inicial sin oro para algo mejor: espera a que te alcance para una parte que valga al menos el doble.
+- Al tirador le pedía unas botas que ya tenía: al completar su misión pasan a una casilla que el juego no muestra.
+- Al soporte le recordaba comprar un Centinela de Control aunque ya lo llevara en la casilla de su misión.
+
 ## [0.1.6] - 2026-12-26
 
 ### Cambiado

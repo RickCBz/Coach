@@ -40,6 +40,18 @@ pub struct Row {
 pub struct Section {
     pub head: String,
     pub lines: Vec<String>,
+    pub kind: Kind,
+}
+
+/// De qué color va un bloque de texto.
+#[derive(Clone, Copy, PartialEq, Default, Debug)]
+pub enum Kind {
+    #[default]
+    Plain,
+    /// Avisos: en celeste, para que se noten.
+    Tip,
+    /// Vale solo en este momento: en naranja y más grande.
+    Now,
 }
 
 /// Cómo se pinta la línea de abajo.
@@ -92,6 +104,8 @@ const LINE: COLORREF = rgb(54, 50, 44);
 const TEXT: COLORREF = rgb(241, 238, 233);
 const MUTED: COLORREF = rgb(175, 170, 161);
 const ACCENT: COLORREF = rgb(255, 199, 90);
+const TIP: COLORREF = rgb(112, 224, 232);
+const NOW: COLORREF = rgb(255, 154, 92);
 /// Fondo de la línea de oro cuando alcanza para un componente.
 const NEAR: COLORREF = rgb(70, 55, 25);
 
@@ -309,7 +323,14 @@ unsafe fn layout(dc: HDC, w: &Wanted, width: i32, draw: bool) -> (i32, Vec<(Stri
     let inner = width - 2 * x0;
     let mut y = 1 + pad_y;
     unsafe {
-        y += text(dc, fonts.head, ACCENT, &card.head.to_uppercase(), x0, y, inner, draw);
+        // Sin ítems, el título es el de la primera sección: va de su color.
+        let first = card.sections.first().filter(|_| card.rows.is_empty()).map_or(Kind::Plain, |s| s.kind);
+        let head = match first {
+            Kind::Plain => ACCENT,
+            Kind::Tip => TIP,
+            Kind::Now => NOW,
+        };
+        y += text(dc, fonts.head, head, &card.head.to_uppercase(), x0, y, inner, draw);
         if !card.rows.is_empty() || !card.sections.is_empty() || card.foot.is_some() {
             y += px(6.0, s);
         }
@@ -341,12 +362,17 @@ unsafe fn layout(dc: HDC, w: &Wanted, width: i32, draw: bool) -> (i32, Vec<(Stri
             y += row_h + px(4.0, s);
         }
         for (i, sec) in card.sections.iter().enumerate() {
+            let (head, line, font) = match sec.kind {
+                Kind::Plain => (ACCENT, TEXT, fonts.sub),
+                Kind::Tip => (TIP, TIP, fonts.sub),
+                Kind::Now => (NOW, NOW, fonts.title),
+            };
             if !sec.head.is_empty() {
                 y += px(if i == 0 && card.rows.is_empty() { 0.0 } else { 8.0 }, s);
-                y += text(dc, fonts.head, ACCENT, &sec.head.to_uppercase(), x0, y, inner, draw) + px(3.0, s);
+                y += text(dc, fonts.head, head, &sec.head.to_uppercase(), x0, y, inner, draw) + px(3.0, s);
             }
-            for line in &sec.lines {
-                y += text(dc, fonts.sub, TEXT, line, x0, y, inner, draw) + px(2.0, s);
+            for l in &sec.lines {
+                y += text(dc, font, line, l, x0, y, inner, draw) + px(2.0, s);
             }
         }
         if let Some(foot) = &card.foot {

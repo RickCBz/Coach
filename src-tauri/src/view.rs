@@ -1,8 +1,9 @@
 //! Lo que muestra el panel, ya en el idioma elegido: el motor da datos y aquí se arman las frases.
 
-use crate::coach::{Advice, Carry, Catalog, Gold, Note, Objective, Player, Reason, Room, StartSet, Threat, Tip, Title, WinCondition};
+use crate::coach::{Advice, Carry, Catalog, Elixir, Gives, Gold, Note, Objective, Player, Reason, Room, StartSet, Threat, Tip, Title, Vision, When, WinCondition};
+use crate::coach::Why as SwapWhy;
 use crate::draft::{Draft, Why};
-use crate::panel::{Card, Row, Section, Tone};
+use crate::panel::{Card, Kind, Row, Section, Tone};
 
 /// Data Dragon en el idioma del panel.
 pub fn locale(lang: &str) -> &'static str {
@@ -39,18 +40,19 @@ fn share(lang: &str, n: f64, champ: &str) -> String {
     }
 }
 
-/// Por qué se sugiere: ya lo está armando, contra quién sirve, con qué ítem mío va o, si no, porque es lo de siempre.
+/// Por qué se sugiere: ya lo está armando, contra quién sirve, con qué ítem mío va, qué me da o, si no, porque es lo de
+/// siempre.
 fn tip_why(lang: &str, t: &Tip, champ: &str) -> String {
-    let against = t.reason.as_ref().map(|r| reason(lang, r));
     if t.started {
         let w = pick(lang, "Ya lo estás armando", "You're already building it", "Você já está montando");
-        return against.map_or(w.into(), |r| format!("{w} ({r})"));
+        return t.reason.as_ref().map_or(w.into(), |r| format!("{w} ({})", [Some(against(lang, r)), killer(lang, r)].into_iter().flatten().collect::<Vec<_>>().join(" - ")));
     }
-    let why = against.unwrap_or_else(|| match &t.with {
-        Some(item) => format!("{} {item}", pick(lang, "Va con tu", "Goes with your", "Combina com")),
+    let why = t.reason.as_ref().map(|r| reason(lang, r)).unwrap_or_else(|| match (&t.with, t.gives) {
+        (Some(item), _) => format!("{} {item}", pick(lang, "Va con tu", "Goes with your", "Combina com")),
+        (_, Some(g)) => gives(lang, g).into(),
         // Lo que casi no arma no es «general».
-        None if t.share.is_some_and(|n| n < 0.1) => pick(lang, "Opción situacional", "Situational pick", "Escolha situacional").into(),
-        None => general(lang).into(),
+        _ if t.share.is_some_and(|n| n < 0.1) => pick(lang, "Opción situacional", "Situational pick", "Escolha situacional").into(),
+        _ => general(lang).into(),
     });
     t.share.map_or(why.clone(), |n| format!("{why} ({})", share(lang, n, champ)))
 }
@@ -59,8 +61,36 @@ fn general(lang: &str) -> &'static str {
     pick(lang, "Elección general", "Most common choice", "Escolha geral")
 }
 
-/// «Vayne está fedeado y pega con críticos»; con varios, «Mucha vida: Sion, Garen»; en Jak'Sho, quién pega con cada tipo de daño.
+fn gives(lang: &str, g: Gives) -> &str {
+    match g {
+        Gives::Damage => pick(lang, "Te da más daño", "It gives you more damage", "Te dá mais dano"),
+        Gives::Life => pick(lang, "Te da más vida para aguantar", "It gives you more health to survive", "Te dá mais vida para aguentar"),
+        Gives::Speed => pick(lang, "Te da velocidad para moverte y pelear", "It gives you speed to move and fight", "Te dá velocidade para se mover e lutar"),
+    }
+}
+
+/// El motivo y, si alguno me viene matando, cuántas veces: «Daño mágico: Viktor, Lux (Viktor te mató 5 veces)».
 pub fn reason(lang: &str, r: &Reason) -> String {
+    let main = against(lang, r);
+    killer(lang, r).map_or(main.clone(), |k| format!("{main} ({k})"))
+}
+
+fn killer(lang: &str, r: &Reason) -> Option<String> {
+    let (champ, n) = r.killer.as_ref()?;
+    // Con uno solo ya se sabe quién.
+    let alone = r.mixed.is_none() && r.champs.len() == 1;
+    Some(match (lang, alone) {
+        ("en", true) => format!("Killed you {n} times"),
+        ("en", _) => format!("{champ} killed you {n} times"),
+        ("pt", true) => format!("Te matou {n} vezes"),
+        ("pt", _) => format!("{champ} te matou {n} vezes"),
+        (_, true) => format!("Te mató {n} veces"),
+        _ => format!("{champ} te mató {n} veces"),
+    })
+}
+
+/// «Vayne está fedeado y pega con críticos»; con varios, «Mucha vida: Sion, Garen»; en Jak'Sho, quién pega con cada tipo de daño.
+fn against(lang: &str, r: &Reason) -> String {
     if let Some(m) = &r.mixed {
         let (p, g) = (m.physical.join(", "), m.magic.join(", "));
         return match lang {
@@ -83,6 +113,8 @@ pub fn reason(lang: &str, r: &Reason) -> String {
             Threat::PhysicalBurst | Threat::MagicBurst => ("Te pueden matar de un combo", "Can kill you in one combo", "Podem te matar num combo"),
             Threat::Squishy => ("Frágiles: los matas más rápido", "Squishy: you kill them faster", "Frágeis: você os mata mais rápido"),
             Threat::Cc => ("Te inmovilizan mucho", "Heavy crowd control", "Te imobilizam muito"),
+            Threat::LowArmor => ("Llevan poca armadura", "Low armor", "Têm pouca armadura"),
+            Threat::LowMr => ("Llevan poca resistencia mágica", "Low magic resist", "Têm pouca resistência mágica"),
         };
         return format!("{}: {}", pick(lang, es, en, pt), r.champs.join(", "));
     }
@@ -111,6 +143,8 @@ pub fn reason(lang: &str, r: &Reason) -> String {
         Threat::Squishy if f => ("es frágil: la matas más rápido", "is squishy: you kill them faster", "é frágil: você a mata mais rápido"),
         Threat::Squishy => ("es frágil: lo matas más rápido", "is squishy: you kill them faster", "é frágil: você o mata mais rápido"),
         Threat::Cc => ("te inmoviliza mucho", "crowd-controls you a lot", "te imobiliza muito"),
+        Threat::LowArmor => ("lleva poca armadura", "has low armor", "tem pouca armadura"),
+        Threat::LowMr => ("lleva poca resistencia mágica", "has low magic resist", "tem pouca resistência mágica"),
     };
     format!("{w} {}", pick(lang, es, en, pt))
 }
@@ -175,6 +209,43 @@ pub fn win_lines(lang: &str, w: &WinCondition) -> Vec<String> {
     vec![format!("{}: {team}", pick(lang, "Equipo", "Team", "Equipe")), format!("{}: {enemy}", pick(lang, "Enemigo", "Enemy", "Inimigo"))]
 }
 
+/// Por qué ese cambio, en una frase.
+fn swap_why(lang: &str, item: &str, why: &SwapWhy) -> String {
+    match why {
+        SwapWhy::Resist { magic, champs, have, other } => {
+            let who = champs.join(", ");
+            let (armor, mr) = (pick(lang, "armadura", "armor", "armadura"), pick(lang, "resistencia mágica", "magic resist", "resistência mágica"));
+            let (this, that) = if *magic { (mr, armor) } else { (armor, mr) };
+            match (lang, have < other) {
+                ("en", true) => format!("You have {other} {that} and only {have} {this}."),
+                ("en", _) => format!("What hurts you most is the {} damage from {who}.", if *magic { "magic" } else { "physical" }),
+                ("pt", true) => format!("Você tem {other} de {that} e só {have} de {this}."),
+                ("pt", _) => format!("O que mais te machuca é o dano {} de {who}.", if *magic { "mágico" } else { "físico" }),
+                (_, true) => format!("Tienes {other} de {that} y solo {have} de {this}."),
+                _ => format!("Lo que más te duele es el daño {} de {who}.", if *magic { "mágico" } else { "físico" }),
+            }
+        }
+        SwapWhy::Enemy(r) => format!("{}.", reason(lang, r)),
+        SwapWhy::Unfit => match lang {
+            "en" => format!("{item} doesn't suit your champion."),
+            "pt" => format!("{item} não combina com seu campeão."),
+            _ => format!("{item} no va con tu campeón."),
+        },
+        SwapWhy::With(mine) => format!("{} {mine}.", pick(lang, "Va con tu", "It goes with your", "Combina com")),
+        SwapWhy::Gives(g) => format!("{}.", gives(lang, *g)),
+    }
+}
+
+/// «Viktor está muerto», «Jinx y Nami están muertas».
+fn dead(lang: &str, champs: &[String], female: bool) -> String {
+    let who = champs.join(pick(lang, " y ", " and ", " e "));
+    match (lang, champs.len() > 1) {
+        ("en", many) => format!("{who} {} dead", if many { "are" } else { "is" }),
+        ("pt", many) => format!("{who} {} {}{}", if many { "estão" } else { "está" }, if female { "morta" } else { "morto" }, if many { "s" } else { "" }),
+        (_, many) => format!("{who} {} {}{}", if many { "están" } else { "está" }, if female { "muerta" } else { "muerto" }, if many { "s" } else { "" }),
+    }
+}
+
 /// Un tip: «Tienen 2 cortacuras: más curación te rinde menos.»
 pub fn note(lang: &str, n: &Note) -> String {
     match n {
@@ -212,14 +283,104 @@ pub fn note(lang: &str, n: &Note) -> String {
             (Room::Place, "en") => format!("Full inventory: place {item} to make room for {next}."),
             (Room::Place, "pt") => format!("Inventário cheio: coloque {item} para abrir espaço para {next}."),
             (Room::Place, _) => format!("Inventario lleno: coloca {item} para hacerle sitio a {next}."),
-            (Room::Sell, "en") => format!("Full inventory: sell {item} to buy {next}."),
-            (Room::Sell, "pt") => format!("Inventário cheio: venda {item} para comprar {next}."),
-            (Room::Sell, _) => format!("Inventario lleno: vende {item} para comprar {next}."),
+            (Room::Sell, "en") => format!("Full inventory: sell {item} and buy {next}. You can afford it and it gives you more."),
+            (Room::Sell, "pt") => format!("Inventário cheio: venda {item} e compre {next}. Já dá para comprar e rende mais."),
+            (Room::Sell, _) => format!("Inventario lleno: vende {item} y compra {next}. Ya te alcanza y te da más."),
         },
-        Note::Swap { item, next, refund } => match lang {
-            "en" => format!("Full build: sell {item} ({refund} gold) and buy {next}."),
-            "pt" => format!("Build completa: venda {item} ({refund} de ouro) e compre {next}."),
-            _ => format!("Build completa: vende {item} ({refund} de oro) y compra {next}."),
+        Note::Swap { item, next, refund, short, why } => {
+            let what = match (lang, *short > 0.0) {
+                ("en", false) => format!("Full build: sell {item} ({refund} gold) and buy {next}."),
+                ("en", true) => format!("Full build: save {short} more gold and swap {item} for {next}."),
+                ("pt", false) => format!("Build completa: venda {item} ({refund} de ouro) e compre {next}."),
+                ("pt", true) => format!("Build completa: junte mais {short} de ouro e troque {item} por {next}."),
+                (_, false) => format!("Build completa: vende {item} ({refund} de oro) y compra {next}."),
+                (_, true) => format!("Build completa: junta {short} de oro más y cambia {item} por {next}."),
+            };
+            format!("{what} {}", swap_why(lang, item, why))
+        }
+        Note::Elixir { item, gives } => {
+            let (es, en, pt) = match gives {
+                Elixir::Iron => ("Más vida y menos control", "More health and less crowd control", "Mais vida e menos controle"),
+                Elixir::Wrath => ("Más daño físico y te curas al pegar", "More physical damage and healing when you hit", "Mais dano físico e cura ao bater"),
+                Elixir::Sorcery => ("Más poder de habilidad y daño extra", "More ability power and bonus damage", "Mais poder de habilidade e dano extra"),
+            };
+            match lang {
+                "en" => format!("Gold to spare: buy {item}. {en} for 3 minutes."),
+                "pt" => format!("Sobra ouro: compre {item}. {pt} por 3 minutos."),
+                _ => format!("Te sobra oro: compra {item}. {es} por 3 minutos."),
+            }
+        }
+        Note::Trinket { item, why } => {
+            let why = match why {
+                Vision::Stealth(champs) => {
+                    let (who, one) = (champs.join(", "), champs.len() == 1);
+                    match lang {
+                        "en" => format!("{who} {}", if one { "goes unseen or sets hidden traps" } else { "go unseen or set hidden traps" }),
+                        "pt" => format!("{who} {}", if one { "se esconde ou põe armadilhas invisíveis" } else { "se escondem ou põem armadilhas invisíveis" }),
+                        _ => format!("{who} {}", if one { "se oculta o pone trampas invisibles" } else { "se ocultan o ponen trampas invisibles" }),
+                    }
+                }
+                Vision::Clear => pick(lang, "encuentra y apaga sus centinelas", "it finds and disables their wards", "encontra e desativa as sentinelas deles").into(),
+                Vision::Far => pick(lang, "pones visión de lejos, sin arriesgarte", "you ward from afar, without risk", "você põe visão de longe, sem se arriscar").into(),
+            };
+            match lang {
+                "en" => format!("Swap your trinket for {item}: {why}."),
+                "pt" => format!("Troque seu amuleto por {item}: {why}."),
+                _ => format!("Cambia tu amuleto por {item}: {why}."),
+            }
+        }
+        Note::Potion { item } => match lang {
+            "en" => format!("Low on health and no potions: get a {item} on your next recall."),
+            "pt" => format!("Pouca vida e sem poções: leve uma {item} na próxima volta à base."),
+            _ => format!("Te falta vida y no llevas pociones: compra una {item} al volver a base."),
+        },
+        Note::Recall { when: When::RivalDead { champs, female }, buy } => {
+            let who = dead(lang, champs, *female);
+            match lang {
+                "en" => format!("{who}: push the wave and recall. You can afford {buy}."),
+                "pt" => format!("{who}: empurre a onda e volte à base. Já dá para {buy}."),
+                _ => format!("{who}: empuja la oleada y vuelve a base. Te alcanza para {buy}."),
+            }
+        }
+        Note::Recall { when: When::LowHealth, buy } => match lang {
+            "en" => format!("Low health and you can afford {buy}: good time to recall."),
+            "pt" => format!("Pouca vida e já dá para {buy}: bom momento para voltar à base."),
+            _ => format!("Tienes poca vida y te alcanza para {buy}: buen momento para volver a base."),
+        },
+        Note::Recall { when: When::Gold { rivals }, buy } => {
+            let who = rivals.join(pick(lang, " y ", " and ", " e "));
+            match (lang, rivals.len()) {
+                ("en", 0) => format!("You can afford {buy}: push the wave and recall."),
+                ("en", n) => format!("You can afford {buy}. {who} {} still in lane: stay until you push the wave, then recall.", if n > 1 { "are" } else { "is" }),
+                ("pt", 0) => format!("Já dá para {buy}: empurre a onda e volte à base."),
+                ("pt", n) => format!("Já dá para {buy}. {who} {} na rota: fique até empurrar a onda e depois volte à base.", if n > 1 { "continuam" } else { "continua" }),
+                (_, 0) => format!("Ya te alcanza para {buy}: empuja la oleada y vuelve a base."),
+                (_, n) => format!("Ya te alcanza para {buy}. {who} {} en línea: quédate hasta empujar la oleada y luego vuelve a base.", if n > 1 { "siguen" } else { "sigue" }),
+            }
+        }
+        Note::Stay { champs, female, item, short } => {
+            let who = dead(lang, champs, *female);
+            match lang {
+                "en" => format!("{who}: stay, push the wave and hit the tower. You need {short} more gold for {item}."),
+                "pt" => format!("{who}: fique, empurre a onda e bata na torre. Faltam {short} de ouro para {item}."),
+                _ => format!("{who}: quédate, empuja la oleada y pega a la torre. Te faltan {short} de oro para {item}."),
+            }
+        }
+        Note::Invade { champ, female } => {
+            let who = dead(lang, std::slice::from_ref(champ), *female);
+            match lang {
+                "en" => format!("{who}: good time for a dragon, a gank or their jungle."),
+                "pt" => format!("{who}: bom momento para um dragão, um gank ou a selva deles."),
+                _ => format!("{who}: buen momento para un dragón, un gank o su jungla."),
+            }
+        }
+        Note::Objective { dead, baron } => match (lang, baron) {
+            ("en", true) => format!("{dead} enemies dead: good time for Baron, a dragon or a tower."),
+            ("en", _) => format!("{dead} enemies dead: good time for a dragon or a tower."),
+            ("pt", true) => format!("{dead} inimigos mortos: bom momento para Barão, um dragão ou uma torre."),
+            ("pt", _) => format!("{dead} inimigos mortos: bom momento para um dragão ou uma torre."),
+            (_, true) => format!("{dead} enemigos muertos: buen momento para Barón, un dragón o una torre."),
+            _ => format!("{dead} enemigos muertos: buen momento para un dragón o una torre."),
         },
         Note::Done => pick(lang, "Build completa: ningún cambio te ayuda más por ahora.", "Full build: no swap helps you more for now.", "Build completa: nenhuma troca ajuda mais por enquanto.").into(),
         Note::ControlWard { item } => match lang {
@@ -244,12 +405,16 @@ fn names(s: &StartSet) -> String {
 
 /// Consejo de ítems; None si no hay nada que mostrar.
 pub fn advice(lang: &str, a: &Advice) -> Option<Card> {
+    // Primero lo que vale solo ahora, luego los tips; quién lleva la partida puede esperar.
     let mut sections: Vec<Section> = vec![];
-    if let Some(w) = &a.win {
-        sections.push(Section { head: "Win condition".into(), lines: win_lines(lang, w) });
+    for (now, head, kind) in [(true, pick(lang, "Ahora", "Now", "Agora"), Kind::Now), (false, pick(lang, "Tips", "Tips", "Dicas"), Kind::Tip)] {
+        let lines: Vec<String> = a.notes.iter().filter(|n| n.now() == now).map(|n| note(lang, n)).collect();
+        if !lines.is_empty() {
+            sections.push(Section { head: head.into(), lines, kind });
+        }
     }
-    if !a.notes.is_empty() {
-        sections.push(Section { head: pick(lang, "Tips", "Tips", "Dicas").into(), lines: a.notes.iter().map(|n| note(lang, n)).collect() });
+    if let Some(w) = &a.win {
+        sections.push(Section { head: "Win condition".into(), lines: win_lines(lang, w), kind: Kind::Plain });
     }
     if a.start.is_empty() && a.tips.is_empty() && sections.is_empty() {
         return None;
@@ -344,7 +509,7 @@ pub fn sample(lang: &str, cat: Option<&Catalog>) -> Card {
                 icons: vec![format!("{}/cdn/{version}/img/item/{id}.png", crate::coach::DDRAGON)],
                 big: false,
                 title: it.map_or(id.into(), |i| i.name.clone()),
-                sub: Some(reason(lang, &Reason { threat, champs: vec![champ.into()], fed, female: false, mixed: None })),
+                sub: Some(reason(lang, &Reason { threat, champs: vec![champ.into()], fed, female: false, mixed: None, killer: None })),
             }
         })
         .collect();
@@ -357,7 +522,7 @@ mod tests {
     use crate::coach::{Carry, ItemRef, Mixed, Note, Objective, Player, WinCondition};
 
     fn r(threat: Threat, champ: &str, fed: bool) -> Reason {
-        Reason { threat, champs: vec![champ.into()], fed, female: false, mixed: None }
+        Reason { threat, champs: vec![champ.into()], fed, female: false, mixed: None, killer: None }
     }
 
     #[test]
@@ -382,7 +547,7 @@ mod tests {
 
     #[test]
     fn counter_tips_are_numbered_by_priority() {
-        let tip = |id: &str, name: &str| Tip { id: id.into(), name: name.into(), icon: String::new(), reason: None, share: Some(0.5), with: None, started: false };
+        let tip = |id: &str, name: &str| Tip { id: id.into(), name: name.into(), icon: String::new(), reason: None, share: Some(0.5), with: None, started: false, gives: None };
         let a = Advice { champ: "Yone".into(), title: Title::Counter, start: vec![], tips: vec![tip("3006", "Grebas del Berserker"), tip("6673", "Filo Inmortal")], gold: None, win: None, notes: vec![] };
         let titles: Vec<String> = advice("es", &a).unwrap().rows.into_iter().map(|r| r.title).collect();
         assert_eq!(titles, ["1. Grebas del Berserker", "2. Filo Inmortal"]);
@@ -410,12 +575,48 @@ mod tests {
         assert_eq!(note("en", &boots), "Their damage is almost all magic: Botas de Mercurio beat Punteras.");
         let room = |how| Note::Room { item: "Poción de Vida".into(), next: "Filo del Infinito".into(), how };
         assert_eq!(note("es", &room(Room::Use)), "Inventario lleno: usa Poción de Vida para hacerle sitio a Filo del Infinito.");
-        assert_eq!(note("es", &room(Room::Sell)), "Inventario lleno: vende Poción de Vida para comprar Filo del Infinito.");
-        let swap = Note::Swap { item: "Cota de Espinas".into(), next: "Presagio de Randuin".into(), refund: 1715.0 };
-        assert_eq!(note("es", &swap), "Build completa: vende Cota de Espinas (1715 de oro) y compra Presagio de Randuin.");
+        assert_eq!(note("es", &room(Room::Sell)), "Inventario lleno: vende Poción de Vida y compra Filo del Infinito. Ya te alcanza y te da más.");
+        let swap = |short: f64, why| Note::Swap { item: "Punteras".into(), next: "Fuerza de la Naturaleza".into(), refund: 840.0, short, why };
+        let mr = SwapWhy::Resist { magic: true, champs: vec!["Viktor".into()], have: 112, other: 301 };
+        assert_eq!(note("es", &swap(0.0, mr.clone())), "Build completa: vende Punteras (840 de oro) y compra Fuerza de la Naturaleza. Tienes 301 de armadura y solo 112 de resistencia mágica.");
+        assert_eq!(note("es", &swap(461.0, mr)), "Build completa: junta 461 de oro más y cambia Punteras por Fuerza de la Naturaleza. Tienes 301 de armadura y solo 112 de resistencia mágica.");
+        assert_eq!(swap_why("es", "X", &SwapWhy::Resist { magic: false, champs: vec!["Jinx".into(), "Vi".into()], have: 200, other: 90 }), "Lo que más te duele es el daño físico de Jinx, Vi.");
+        assert_eq!(swap_why("es", "X", &SwapWhy::With("Filo del Infinito".into())), "Va con tu Filo del Infinito.");
+        assert_eq!(swap_why("es", "X", &SwapWhy::Gives(Gives::Damage)), "Te da más daño.");
+        assert_eq!(swap_why("es", "X", &SwapWhy::Enemy(r(Threat::Healing, "Aatrox", false))), "Aatrox se cura mucho.");
         let a = Advice { champ: "Yone".into(), title: Title::Counter, start: vec![], tips: vec![], gold: None, win: None, notes: vec![Note::NoBoots] };
         let card = advice("es", &a).unwrap();
         assert_eq!((card.head.as_str(), card.sections[0].lines[0].as_str()), ("Tips", "Sin botas te mueves lento: considera unas."));
+    }
+
+    #[test]
+    fn what_matters_now_goes_first_and_on_its_own() {
+        let down = |champs: &[&str], female| When::RivalDead { champs: champs.iter().map(|c| c.to_string()).collect(), female };
+        let recall = |when| Note::Recall { when, buy: "Cota de Malla".into() };
+        assert_eq!(note("es", &recall(down(&["Viktor"], false))), "Viktor está muerto: empuja la oleada y vuelve a base. Te alcanza para Cota de Malla.");
+        assert_eq!(note("es", &recall(down(&["Jinx", "Nami"], true))), "Jinx y Nami están muertas: empuja la oleada y vuelve a base. Te alcanza para Cota de Malla.");
+        assert_eq!(note("pt", &recall(down(&["Jinx"], true))), "Jinx está morta: empurre a onda e volte à base. Já dá para Cota de Malla.");
+        let stay = Note::Stay { champs: vec!["Viktor".into()], female: false, item: "Cota de Malla".into(), short: 250.0 };
+        assert_eq!(note("es", &stay), "Viktor está muerto: quédate, empuja la oleada y pega a la torre. Te faltan 250 de oro para Cota de Malla.");
+        let gold = |rivals: &[&str]| recall(When::Gold { rivals: rivals.iter().map(|r| r.to_string()).collect() });
+        assert_eq!(note("es", &gold(&["Viktor"])), "Ya te alcanza para Cota de Malla. Viktor sigue en línea: quédate hasta empujar la oleada y luego vuelve a base.");
+        assert_eq!(note("es", &gold(&["Jinx", "Nami"])), "Ya te alcanza para Cota de Malla. Jinx y Nami siguen en línea: quédate hasta empujar la oleada y luego vuelve a base.");
+        assert_eq!(note("es", &gold(&[])), "Ya te alcanza para Cota de Malla: empuja la oleada y vuelve a base.");
+        let w = WinCondition { me: true, allies: vec![], ours: Carry::Best, enemy: Player { champ: "Viktor".into(), team: "CHAOS".into(), kills: 1.0, deaths: 0.0 }, theirs: Carry::Best, objectives: vec![] };
+        let a = Advice { champ: "Yone".into(), title: Title::Counter, start: vec![], tips: vec![], gold: None, win: Some(w), notes: vec![stay, Note::NoBoots] };
+        let card = advice("es", &a).unwrap();
+        assert_eq!((card.head.as_str(), card.sections[0].kind), ("Ahora", Kind::Now));
+        assert_eq!(card.sections[1..].iter().map(|s| (s.head.as_str(), s.kind)).collect::<Vec<_>>(), [("Tips", Kind::Tip), ("Win condition", Kind::Plain)]);
+    }
+
+    #[test]
+    fn reasons_say_who_kills_me() {
+        let one = Reason { killer: Some(("Viktor".into(), 5)), ..r(Threat::Magic, "Viktor", false) };
+        assert_eq!(reason("es", &one), "Viktor pega con daño mágico (Te mató 5 veces)");
+        let many = Reason { champs: vec!["Lux".into(), "Viktor".into()], ..one.clone() };
+        assert_eq!(reason("es", &many), "Daño mágico: Lux, Viktor (Viktor te mató 5 veces)");
+        let tip = Tip { id: "1".into(), name: "X".into(), icon: String::new(), reason: Some(many), share: None, with: None, started: true, gives: None };
+        assert_eq!(tip_why("es", &tip, "Yone"), "Ya lo estás armando (Daño mágico: Lux, Viktor - Viktor te mató 5 veces)");
     }
 
     #[test]
@@ -467,14 +668,14 @@ mod tests {
         let card = advice("es", &a).unwrap();
         assert_eq!(card.rows[0].title, "Anillo de Doran + Poción de Vida ×2");
         assert_eq!(card.rows[0].sub.as_deref(), Some("Elección general (62 % de partidas con Yone)"));
-        let rare = Tip { id: "6333".into(), name: "Danza de la Muerte".into(), icon: "6333.png".into(), reason: None, share: Some(0.05), with: None, started: false };
+        let rare = Tip { id: "6333".into(), name: "Danza de la Muerte".into(), icon: "6333.png".into(), reason: None, share: Some(0.05), with: None, started: false, gives: None };
         assert_eq!(tip_why("es", &rare, "Yorick"), "Opción situacional (5 % de partidas con Yorick)");
         assert_eq!(card.rows[0].icons.len(), 3);
     }
 
     #[test]
     fn first_item_without_reason_says_general_and_share() {
-        let tip = Tip { id: "6672".into(), name: "Matakrakens".into(), icon: String::new(), reason: None, share: Some(0.45), with: None, started: false };
+        let tip = Tip { id: "6672".into(), name: "Matakrakens".into(), icon: String::new(), reason: None, share: Some(0.45), with: None, started: false, gives: None };
         let a = Advice { champ: "Yone".into(), title: Title::First, start: vec![], tips: vec![tip], gold: Some(Gold::Next { part: "Arco".into(), item: "Matakrakens".into(), gold: 1250.0 }), win: None, notes: vec![] };
         let card = advice("en", &a).unwrap();
         assert_eq!(card.head, "Your first item");
@@ -484,9 +685,9 @@ mod tests {
 
     #[test]
     fn tips_say_why_they_go_with_my_build() {
-        let r = Reason { threat: Threat::Healing, champs: vec!["Sett".into()], fed: false, female: false, mixed: None };
+        let r = Reason { threat: Threat::Healing, champs: vec!["Sett".into()], fed: false, female: false, mixed: None, killer: None };
         let sub = |lang: &str, reason: Option<Reason>, with: Option<&str>, started: bool| {
-            let tip = Tip { id: "3033".into(), name: "X".into(), icon: String::new(), reason, share: None, with: with.map(Into::into), started };
+            let tip = Tip { id: "3033".into(), name: "X".into(), icon: String::new(), reason, share: None, with: with.map(Into::into), started, gives: None };
             let a = Advice { champ: "Yone".into(), title: Title::Counter, start: vec![], tips: vec![tip], gold: None, win: None, notes: vec![] };
             advice(lang, &a).unwrap().rows.remove(0).sub.unwrap()
         };

@@ -237,7 +237,15 @@ pub fn set_selecting(app: &AppHandle, data: Option<Value>) {
 
 /// La partida en curso (None al terminar); llega cada pocos segundos.
 pub fn set_game(app: &AppHandle, game: Option<&Value>) {
-    *app.state::<Shared>().game.lock().unwrap() = game.and_then(|g| coach::LiveGame::deserialize(g).ok());
+    {
+        let st = app.state::<Shared>();
+        let mut cur = st.game.lock().unwrap();
+        let mut next = game.and_then(|g| coach::LiveGame::deserialize(g).ok());
+        if let Some(g) = &mut next {
+            coach::follow(cur.as_ref(), g);
+        }
+        *cur = next;
+    }
     refresh(app);
 }
 
@@ -407,7 +415,12 @@ fn hold(held: &mut Option<Held>, card: panel::Card, items: Vec<i64>, now: Instan
         if h.card == card {
             return card;
         }
-        if h.items == items && h.card.tone == card.tone && now - h.at < HOLD {
+        // Lo que vale solo ahora (tu rival está muerto) entra y se va al toque; que cambie el oro que falta, no.
+        let urgent = |c: &panel::Card| {
+            let now = c.sections.iter().find(|s| s.kind == panel::Kind::Now);
+            now.map(|s| s.lines.concat().replace(|c: char| c.is_ascii_digit(), ""))
+        };
+        if h.items == items && h.card.tone == card.tone && urgent(&h.card) == urgent(&card) && now - h.at < HOLD {
             let mut shown = h.card.clone();
             if shown.rows.first().map(|r| &r.title) == card.rows.first().map(|r| &r.title) {
                 shown.foot = card.foot;
@@ -635,6 +648,12 @@ mod tests {
         // Si compró o vendió, también: lo de antes puede sugerir lo que ya tiene.
         let e = card("Jak'Sho, el Proteico", "Daño físico: Garen", "Con tu oro (100)", Tone::Muted);
         assert_eq!(hold(&mut held, e.clone(), vec![1055, 3091], t0 + HOLD + s(6)), e);
+        // Lo que vale solo ahora entra y se va al toque.
+        let stay = |gold: &str| Card { sections: vec![crate::panel::Section { kind: crate::panel::Kind::Now, lines: vec![format!("Viktor está muerto. Te faltan {gold}")], ..Default::default() }], ..e.clone() };
+        let now = stay("90");
+        assert_eq!(hold(&mut held, now.clone(), vec![1055, 3091], t0 + HOLD + s(7)), now);
+        assert_eq!(hold(&mut held, stay("60"), vec![1055, 3091], t0 + HOLD + s(7)), now);
+        assert_eq!(hold(&mut held, e.clone(), vec![1055, 3091], t0 + HOLD + s(8)), e);
     }
 
     #[test]
